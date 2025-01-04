@@ -1,4 +1,4 @@
 # Legal-AI
 
-we will be creating a legal aide ai agent .
-Hii I am vidhan chandra ray
+We will be creating a legal aide ai agent using GPT model.
+Hii I am vidhan chandra ray. Hi Omar here.
