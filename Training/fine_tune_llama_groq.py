@@ -1,30 +1,67 @@
-from Model.LLama import agent  # Import the initialized agent from LLama.py
-from datasets import load_dataset
-from transformers import TrainingArguments, Trainer
+from dotenv import load_dotenv
+from phi.agent import Agent
+from phi.model.groq import Groq
+from datasets import Dataset
+from transformers import AutoTokenizer, TrainingArguments, Trainer
+from peft import get_peft_model, LoraConfig, TaskType
+import os
 
-# Extract the underlying model and tokenizer from the agent
-model = agent.model
-tokenizer = agent.tokenizer
+# Load environment variables (e.g., GROQ_API_KEY)
+load_dotenv()
 
-# Load dataset
-dataset_path = "employmentlaw.json"  # Path to your JSON file
-dataset = load_dataset("json", data_files={"train": dataset_path, "validation": dataset_path})
+# Initialize Groq agent and model
+agent = Agent(model=Groq(id="llama-3.3-70b-versatile"))  # Replace with your Groq model ID
 
-# Tokenize dataset
+# Extract the underlying model
+model = agent.model  # Direct access to the model from the Agent
+
+# Initialize the tokenizer explicitly
+tokenizer = AutoTokenizer.from_pretrained("llama-3.3-70b-versatile")  # Use the same model ID
+
+# Apply LoRA configuration
+lora_config = LoraConfig(
+    task_type=TaskType.CAUSAL_LM,  # For causal language modeling
+    inference_mode=False,
+    r=4,  # Low-rank parameter
+    lora_alpha=32,
+    lora_dropout=0.1,
+)
+model = get_peft_model(model, lora_config)
+
+# Load and preprocess the dataset
+text_file_path = "../Data/Large_text_corpus.txt"  # Path to the text file
+if not os.path.exists(text_file_path):
+    raise FileNotFoundError(f"Dataset file not found at {text_file_path}")
+
+# Prepare the dataset
+with open(text_file_path, 'r', encoding='utf-8') as f:
+    lines = f.readlines()
+
+data = {"text": [line.strip() for line in lines if line.strip()]}
+raw_dataset = Dataset.from_dict(data)
+
+# Tokenize the dataset
 def tokenize_function(examples):
     return tokenizer(
-        examples["prompt"],
-        text_pair=examples["completion"],
+        examples["text"],
         truncation=True,
         padding="max_length",
         max_length=512,
     )
 
-tokenized_dataset = dataset.map(tokenize_function, batched=True)
+tokenized_dataset = raw_dataset.map(tokenize_function, batched=True)
+
+# Split the dataset into training and validation
+split = tokenized_dataset.train_test_split(test_size=0.1)
+train_dataset = split["train"]
+validation_dataset = split["test"]
 
 # Define fine-tuning arguments
+output_dir = "../FineTuned/fine_tuned_llama_lora_labor_law"
+os.makedirs(output_dir, exist_ok=True)
+
 training_args = TrainingArguments(
-    output_dir="./fine_tuned_llama_employmentlaw",
+    output_dir=output_dir,
     evaluation_strategy="epoch",
     learning_rate=2e-5,
     per_device_train_batch_size=4,
@@ -38,10 +75,10 @@ training_args = TrainingArguments(
 
 # Fine-tune using Hugging Face Trainer
 trainer = Trainer(
-    model=model,  # Use the model extracted from the agent
+    model=model,  # Use the model with LoRA applied
     args=training_args,
-    train_dataset=tokenized_dataset["train"],
-    eval_dataset=tokenized_dataset["validation"],
+    train_dataset=train_dataset,
+    eval_dataset=validation_dataset,
     tokenizer=tokenizer,
 )
 
@@ -49,7 +86,7 @@ trainer = Trainer(
 trainer.train()
 
 # Save the fine-tuned model
-model.save_pretrained("./fine_tuned_llama_employmentlaw")
-tokenizer.save_pretrained("./fine_tuned_llama_employmentlaw")
+model.save_pretrained(output_dir)
+tokenizer.save_pretrained(output_dir)
 
-print("Fine-tuning completed and model saved.")
+print("LoRA fine-tuning completed and model saved.")

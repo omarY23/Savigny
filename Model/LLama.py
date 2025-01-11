@@ -9,4 +9,9 @@ agent = Agent(
     model = Groq(id="llama-3.3-70b-versatile")
  )
 
-agent.print_response("How much fine do I have to pay if I do not wear a helmet In India")
+def main():
+    agent.print_response("How much fine do I have to pay if I do not wear a helmet In India")
+
+# Run the example only if this file is executed directly
+if __name__ == "__main__":
+    main()
