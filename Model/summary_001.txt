@@ -1,0 +1,58 @@
+
+
+1. **Case Title**: Surender Singh vs Union Of India And Ors  
+2. **Key Issues**:  
+   - Challenge to the constitution of the Internal Complaints Committee (ICC).  
+   - Procedural fairness in sexual harassment inquiries under the POSH Act, 2013, and CCS (CCA) Rules, 1965.  
+   - Compliance with legal provisions for departmental inquiries and natural justice.  
+
+3. **Background**:  
+   - The petitioner, Surender Singh, filed a writ petition challenging the constitution of the ICC, the rejection of his representation, and a suspension order.  
+   - The High Court initially disposed of the petition by setting aside certain orders and directing a fresh inquiry by the ICC.  
+   - The respondents filed a review petition arguing that the ICC's preliminary findings should not have been set aside and that the two-stage inquiry process (fact-finding and departmental inquiry) was legally sound.  
+
+4. **Legal Provisions**:  
+   - **Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013 (POSH Act)**: Section 11 requires inquiries to follow service rules.  
+   - **Central Civil Services (Classification, Control and Appeal) Rules, 1965 (CCS CCA Rules)**: Rule 14 governs the procedure for imposing major penalties, including sexual harassment inquiries.  
+   - **Vishaka & Ors. vs State of Rajasthan (1997)** and **Medha Kotwal Lele vs Union of India (2013)**: Supreme Court judgments on sexual harassment at the workplace.  
+
+5. **Core Findings**:  
+   - The ICC is the appropriate authority for conducting the first-stage fact-finding inquiry under the POSH Act and CCS CCA Rules.  
+   - The two-stage inquiry process (fact-finding and departmental inquiry) is legally valid and ensures procedural fairness.  
+   - The petitioner's rights under natural justice must be upheld, including the opportunity to participate in the inquiry.  
+
+6. **Resolution**:  
+   - The review petition was dismissed, and the original order setting aside the ICC's constitution and preliminary findings was upheld.  
+   - The ICC was directed to conduct a fresh inquiry ensuring compliance with legal provisions and natural justice.  
+
+7. **Significance**:  
+   - The judgment reinforces the importance of adhering to the POSH Act and CCS CCA Rules in sexual harassment inquiries.  
+   - It emphasizes the need for procedural fairness and natural justice in workplace inquiries, particularly in cases involving serious allegations like sexual harassment.
+
+
+
+
+**Case Title**: W.P.(C) 16373/2022
+
+**Key Issues**:
+- Procedural compliance under the POSH Rules and CCS (CCA) Rules, 1965.
+- Requirement for a chargesheet in sexual harassment inquiries.
+- Adherence to natural justice principles by the Internal Complaints Committee (ICC).
+
+**Background**:
+The respondent conducted a Fact-Finding Enquiry under CCS (CCA) Rules, 1965, and served a Memorandum of Charges. However, under POSH Rule 11, the complaint itself serves as the chargesheet, and the ICC should handle the inquiry without a separate chargesheet.
+
+**Legal Provisions**:
+- Rule 11 of the POSH Rules.
+- Proviso 2 of Rule 14(2) of CCS (CCA) Rules, 1965.
+- Case of Aureliano Fernandes.
+
+**Core Findings**:
+- The Fact-Finding Enquiry and Charge-sheet were unnecessary and set aside.
+- The ICC should conduct fresh proceedings following the correct procedure, ensuring fairness and natural justice.
+
+**Resolution**:
+The court set aside the Fact-Finding Report and Charge-sheet, directing the ICC to start a fresh inquiry according to the law, ensuring the petitioner's participation.
+
+**Significance**:
+Reinforces the importance of following POSH procedures, ensuring natural justice, and balancing the rights of all parties in sexual harassment cases.
