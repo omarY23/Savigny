@@ -53,7 +53,7 @@ class IKApi:
     def call_api(self, url):
         count = 0
 
-        while count < 10:
+        while count < 5:
             try:
                 results = self.call_api_direct(url)
             except Exception as e:
@@ -228,15 +228,17 @@ class IKApi:
 
 #             return docids
     
-    def save_search_results(self, q):
+    def save_search_results(self, q, maxpages=None):
+        if maxpages is None:
+            maxpages = self.maxpages  # Use the instance's maxpages if not provided
+
         datadir = self.storage.get_search_path(q)
         tocwriter = self.storage.get_tocwriter(datadir)
         pagenum = 0
         current = 1
         docids = []
-        # Limit the search to 5 pages
-        max_pages_limit = 1
-        while pagenum < max_pages_limit:  # Break the loop if pagenum reaches 5
+
+        while pagenum < maxpages:  # Use the maxpages parameter
             results = self.search(q, pagenum, self.maxpages)
             obj = json.loads(results)
             if 'errmsg' in obj:
@@ -261,21 +263,19 @@ class IKApi:
                 if self.download_doc(docid, docpath):
                     docids.append(docid)
                 current += 1
-            # Increment the page number for the next iteration
             pagenum += 1
         return docids
 
 
-
     def worker(self):
-      while True:
-        q = self.queue.get()
-        if q is None:
-            break
+        while True:
+            q = self.queue.get()
+            if q is None:
+                break
 
-        self.logger.info('Processing %s', q)
-        self.save_search_results(q, self.maxpages)
-        self.logger.info('Done with query %s', q)
+            self.logger.info('Processing %s', q)
+            self.save_search_results(q, self.maxpages)  # Pass maxpages as the second argument
+            self.logger.info('Done with query %s', q)
 
 
     def execute_tasks(self, queries):
@@ -379,9 +379,10 @@ class FileStorage:
     def get_json_path(self, q):
         jsonpath = os.path.join(self.datadir, '%s.json' % q)
         return jsonpath
-
     def get_search_path(self, q):
-        datadir = os.path.join(self.datadir, q)
+        # Create a unique directory name based on the query
+        safe_query = re.sub(r'[^\w\-_]', '_', q)  # Replace special characters with underscores
+        datadir = os.path.join(self.datadir, safe_query)
         mk_dir(datadir)
         return datadir
 
@@ -507,7 +508,55 @@ if __name__ == '__main__':
         ikapi.execute_tasks(queries)
     elif args.q:
         q = args.q
-        num_pages = 10
+        num_pages = 4
+        ikapi.save_search_results(q)
+    elif args.docid:
+        ikapi.download_doc(args.docid, filestorage.get_docpath_by_docid(args.docid))
+    else:
+        # New logic to read keywords from keyword.csv and process them
+        if not os.path.exists('keyword.csv'):
+            ikapi.logger.error('keyword.csv file not found!')
+            exit(1)
+
+        # Read keywords from keyword.csv
+        queries = []
+        with open('keyword.csv', 'r', encoding='utf8') as filehandle:
+            reader = csv.reader(filehandle)
+            for row in reader:
+                if row:  # Ensure the row is not empty
+                    queries.append(row[0].strip())
+
+        if not queries:
+            ikapi.logger.error('No keywords found in keyword.csv!')
+            exit(1)
+
+        # Process each keyword in parallel
+        ikapi.execute_tasks(queries)
+    parser = get_arg_parser()
+    args = parser.parse_args()
+
+    setup_logging(args.loglevel, args.logfile)
+
+    filestorage = FileStorage(args.datadir)
+    ikapi = IKApi(args, filestorage)
+
+    if args.addedtoday:
+        q = 'added:today'
+        ikapi.logger.warning('Search q: %s', q)
+        num_pages = int(input("Enter the number of pages to retrieve: "))
+        ikapi.save_search_results(q, num_pages)
+
+    elif args.doctype:
+        ikapi.download_doctype(args.doctype)
+    elif args.qfile:
+        queries = []
+        with open(args.qfile, 'r', encoding='utf8') as filehandle:
+            for line in filehandle:
+                queries.append(line.strip())
+        ikapi.execute_tasks(queries)
+    elif args.q:
+        q = args.q
+        num_pages = 4
         ikapi.save_search_results(q)
     elif args.docid:
         ikapi.download_doc(args.docid, filestorage.get_docpath_by_docid(args.docid))
