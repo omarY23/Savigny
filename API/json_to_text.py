@@ -28,28 +28,24 @@ def process_json_files(input_dir, output_dir):
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
 
-    extracted_files = []
-
     for root, _, files in os.walk(input_dir):
         for file in files:
             if file.endswith(".json"):
                 json_file_path = os.path.join(root, file)
                 extracted_text = extract_text_from_json(json_file_path)
 
-                # Store the extracted text with its size for sorting later
-                extracted_files.append((json_file_path, extracted_text, len(extracted_text)))
+                # Create corresponding directory structure in output_dir
+                relative_path = os.path.relpath(json_file_path, input_dir)
+                output_text_file = os.path.join(output_dir, os.path.splitext(relative_path)[0] + ".txt")
+                output_text_dir = os.path.dirname(output_text_file)
 
-    # Sort the extracted files based on the size of the text
-    extracted_files.sort(key=lambda x: x[2])
+                if not os.path.exists(output_text_dir):
+                    os.makedirs(output_text_dir)
 
-    # Save the files with names based on their size (1.txt, 2.txt, etc.)
-    for index, (json_file_path, extracted_text, _) in enumerate(extracted_files, start=1):
-        output_text_file = os.path.join(output_dir, f"{index}.txt")
+                with open(output_text_file, "w", encoding="utf-8") as text_file:
+                    text_file.write(extracted_text)
 
-        with open(output_text_file, "w", encoding="utf-8") as text_file:
-            text_file.write(extracted_text)
-
-        print(f"Processed: {json_file_path} -> {output_text_file}")
+                print(f"Processed: {json_file_path} -> {output_text_file}")
 
 
 # Define input and output directories

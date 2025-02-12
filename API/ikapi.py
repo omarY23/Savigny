@@ -31,7 +31,7 @@ class IKApi:
         self.maxpages   = args.maxpages
         self.pathbysrc  = args.pathbysrc
         self.queue      = multiprocessing.Queue(20)
-        self.num_workers= args.numworkers 
+        self.num_workers= args.numworkers
         self.addedtoday = args.addedtoday
         self.fromdate   = args.fromdate
         self.todate     = args.todate
@@ -48,8 +48,8 @@ class IKApi:
 
         if isinstance(results, bytes):
             results = results.decode('utf8')
-        return results 
-   
+        return results
+
     def call_api(self, url):
         count = 0
 
@@ -68,7 +68,7 @@ class IKApi:
                 count += 1
                 time.sleep(count * 100)
             else:
-                break 
+                break
 
         return results
 
@@ -126,9 +126,9 @@ class IKApi:
 
         jsonpath = self.storage.get_json_path('%d q: %s' % (docid, q))
         success = self.storage.save_json(jsonstr, jsonpath)
-        return success    
+        return success
 
-    def download_doc(self, docid, docpath):    
+    def download_doc(self, docid, docpath):
         success = False
         orig_needed = self.orig
         jsonpath, origpath = self.storage.get_json_orig_path(docpath, docid)
@@ -145,7 +145,7 @@ class IKApi:
             if 'errmsg' in d:
                 self.logger.error('Error in getting doc %s', docid)
                 return success
-        
+
             self.logger.info('Saved %s', d['title'])
             self.storage.save_json(jsonstr, jsonpath)
             success = True
@@ -158,7 +158,7 @@ class IKApi:
             orig = self.fetch_orig_doc(docid)
             if orig and self.storage.save_original(orig, origpath):
                 self.logger.info('Saved original %s', docid)
-        return success        
+        return success
 
     def make_query(self, q):
         if self.fromdate:
@@ -184,7 +184,7 @@ class IKApi:
         while 1:
             results = self.search(q, pagenum, self.maxpages)
             obj = json.loads(results)
- 
+
             if 'docs' not in obj or len(obj['docs']) <= 0:
                 break
             docs = obj['docs']
@@ -194,51 +194,22 @@ class IKApi:
                 if self.download_doc(doc['tid'], docpath):
                     docids.append(doc['tid'])
 
-            pagenum += self.maxpages 
+            pagenum += self.maxpages
 
         return docids
 
-# def save_search_results(self, q, num_pages):  # Move this method inside the I       KApi class
-#         datadir = self.storage.get_search_path(q)
-#         tocwriter = self.storage.get_tocwriter(datadir)
 
-#         pagenum = 0
-#         current = 1
-#         docids  = []
-
-#         for _ in range(num_pages):
-#             results = self.search(q, pagenum, self.maxpages)
-#             obj = json.loads(results)
-
-#             if 'errmsg' in obj:
-#                 self.logger.warning('Error: %s, pagenum: %d q: %s', obj['errmsg'], pagenum, q)
-#                 break
-
-#             if 'docs' not in obj or len(obj['docs']) <= 0:
-#                 break
-#             docs = obj['docs']
-#             if len(docs) <= 0:
-#                 break
-#             self.logger.warning('Num results: %d, pagenum: %d found: %s q: %s', len(docs), pagenum, obj['found'], q)
-
-#             for doc in docs:
-#                 docids.append(doc['tid'])
-
-#             pagenum += self.maxpages
-
-#             return docids
-    
-    def save_search_results(self, q, maxpages=None):
+    def save_search_results(self, q, maxpages=None, limit=3):  # Added 'limit' parameter
         if maxpages is None:
-            maxpages = self.maxpages  # Use the instance's maxpages if not provided
-
+            maxpages = self.maxpages
         datadir = self.storage.get_search_path(q)
         tocwriter = self.storage.get_tocwriter(datadir)
         pagenum = 0
         current = 1
         docids = []
+        processed_count = 0  # Counter to track processed documents
 
-        while pagenum < maxpages:  # Use the maxpages parameter
+        while pagenum < maxpages:
             results = self.search(q, pagenum, self.maxpages)
             obj = json.loads(results)
             if 'errmsg' in obj:
@@ -246,26 +217,33 @@ class IKApi:
                 break
             if 'docs' not in obj or len(obj['docs']) <= 0:
                 break
-            docs = obj['docs']
-            if len(docs) <= 0:
-                break
-            self.logger.warning('Num results: %d, pagenum: %d found: %s q: %s', len(docs), pagenum, obj['found'], q)
+            docs = obj['docs'][:limit]  # Slice the list to process only the first 'limit' docs
+            self.logger.warning('Num results: %d (limited to %d), pagenum: %d found: %s q: %s',
+                                len(docs), limit, pagenum, obj['found'], q)
+
             for doc in docs:
+                if processed_count >= limit:  # Check limit before processing each doc
+                    break
+
                 docid = doc['tid']
                 title = doc['title']
-                toc = {'docid': docid, 'title': title, 'position': current, \
-                    'date': doc['publishdate'], 'court': doc['docsource']}
+                toc = {'docid': docid, 'title': title, 'position': current,
+                       'date': doc['publishdate'], 'court': doc['docsource']}
                 tocwriter.writerow(toc)
+
                 if self.pathbysrc:
                     docpath = self.storage.get_docpath(doc['docsource'], doc['publishdate'])
                 else:
                     docpath = self.storage.get_docpath_by_position(datadir, current)
+
                 if self.download_doc(docid, docpath):
                     docids.append(docid)
+                    processed_count += 1  # Increment counter after successful download
                 current += 1
-            pagenum += 1
-        return docids
 
+            pagenum += 1
+
+        return docids
 
     def worker(self):
         while True:
@@ -284,7 +262,7 @@ class IKApi:
             process =  multiprocessing.Process(target = self.worker)
             process.start()
             workers.append(process)
-      
+
         for q in queries:
             q = self.make_query(q)
             self.queue.put(q)
@@ -338,7 +316,7 @@ class FileStorage:
     def get_file_extension(self, mtype):
         t = 'unkwn'
         if not mtype:
-            pass 
+            pass
         elif re.match('text/html', mtype):
             t = 'html'
         elif re.match('application/postscript', mtype):
@@ -349,7 +327,7 @@ class FileStorage:
             t = 'txt'
         elif re.match('image/png', mtype):
             t = 'png'
-        return t 
+        return t
 
     def save_original(self, orig, origpath):
         obj = json.loads(orig)
@@ -407,7 +385,7 @@ def get_arg_parser():
 
     parser.add_argument('-g', '--logfile', dest='logfile', action='store',\
                         required = False, default = None, help='log file')
-   
+
     parser.add_argument('-c', '--doctype', dest='doctype', action='store',\
                         required= False, help='doctype')
     parser.add_argument('-f', '--fromdate', dest='fromdate', action='store',\
