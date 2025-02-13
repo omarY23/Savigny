@@ -8,7 +8,6 @@ from dotenv import load_dotenv
 from groq import Groq
 from tenacity import retry, wait_exponential, stop_after_attempt, retry_if_exception_type
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor, as_completed
-from multiprocessing import Manager
 
 # Load environment variables (for API keys and other configurations)
 load_dotenv()
@@ -38,9 +37,11 @@ system_prompt = """You are a legal expert assistant. Summarize documents using t
    - [Outcome]
 7. Significance: 
    - [Impact]
+STRICT RULES:
+1. Do NOT add "<think>" or any reasoning steps in the summary.
+4. Ensure the summary is AT LEAST 500 characters.
 
 Use clear, concise language. Highlight statutory references like GDPR/SOX."""
-
 
 # Extract readable text from HTML content using BeautifulSoup
 def extract_text_from_html(html_content):
@@ -66,7 +67,11 @@ def extract_text_from_json(json_file):
 def chunk_text(text, max_tokens=4000):  # Adjust max_tokens based on the API limits
     encoder = tiktoken.get_encoding("cl100k_base")
     tokens = encoder.encode(text)
-    return [encoder.decode(tokens[i:i + max_tokens]) for i in range(0, len(tokens), max_tokens)]
+    chunks = []
+    for i in range(0, len(tokens), max_tokens):
+        chunk = tokens[i:i + max_tokens]
+        chunks.append(encoder.decode(chunk))
+    return chunks
 
 
 # Summarize a chunk of text using the API
@@ -94,32 +99,29 @@ def summarize_chunk(chunk):
 
 # Process and summarize a single JSON file
 def process_json_file(json_file_path, output_dir, index, processed_files):
-    if json_file_path in processed_files:
-        print(f"Skipping already processed file: {json_file_path}")
-        return  # Skip already processed files
-
-    print(f"Processing: {json_file_path}")
-
     try:
+        if json_file_path in processed_files:
+            print(f"Skipping already processed file: {json_file_path}")
+            return  # Skip already processed files
+
+        print(f"Processing: {json_file_path}")
+
         # Extract text from JSON file
         extracted_text = extract_text_from_json(json_file_path)
 
-        # Chunk the extracted text for summarization (parallelized)
-        with ProcessPoolExecutor() as executor:
-            document_chunks = list(executor.map(chunk_text, [extracted_text]))
+        # Chunk the extracted text for summarization
+        document_chunks = chunk_text(extracted_text, max_tokens=4000)
 
-        # Flatten nested list of chunks (if necessary)
-        document_chunks = sum(document_chunks, [])
-
-        # Summarize each chunk in parallel using ThreadPoolExecutor
+        # Summarize each chunk
         summaries = []
-        with ThreadPoolExecutor(max_workers=5) as executor:
-            future_to_chunk = {executor.submit(summarize_chunk, chunk): chunk for chunk in document_chunks}
-            for future in as_completed(future_to_chunk):
-                try:
-                    summaries.append(future.result())
-                except Exception as e:
-                    logging.error(f"Error processing chunk: {e}")
+        for chunk in document_chunks:
+            try:
+                summary = summarize_chunk(chunk)
+                summaries.append(summary)
+                time.sleep(20)  # Delay to respect rate limits
+            except Exception as e:
+                logging.error(f"Error processing chunk: {e}")
+                continue  # Skip this chunk and process others
 
         # Combine all summaries
         final_summary = "\n".join(summaries)
@@ -133,7 +135,7 @@ def process_json_file(json_file_path, output_dir, index, processed_files):
 
         print(f"Summary saved: {summary_file_path}")
 
-        # Mark file as processed (thread-safe)
+        # Mark file as processed
         processed_files.add(json_file_path)
 
     except Exception as e:
@@ -164,16 +166,15 @@ def process_json_directory(input_dir, output_dir):
     # Collect all JSON file paths
     json_files = collect_json_files(input_dir)
 
-    # Keep track of processed files using a shared Manager object (thread-safe)
-    with Manager() as manager:
-        processed_files = manager.list()
+    # Keep track of processed files
+    processed_files = set()
 
-        # Use ThreadPoolExecutor to handle I/O bound tasks (JSON file reading and writing)
-        with ThreadPoolExecutor(max_workers=5) as executor:
-            futures = [executor.submit(process_json_file, json_file, output_dir, idx, processed_files) for
-                       json_file, idx in json_files]
-            for future in as_completed(futures):
-                future.result()
+    # Use ThreadPoolExecutor to handle I/O bound tasks (JSON file reading and writing)
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        futures = [executor.submit(process_json_file, json_file, output_dir, idx, processed_files) for json_file, idx in
+                   json_files]
+        for future in as_completed(futures):
+            future.result()
 
 
 # Main function to execute the entire workflow

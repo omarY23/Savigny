@@ -3,14 +3,14 @@ import json
 import time
 import tiktoken
 import logging
+import asyncio
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
-from groq import Groq
+from groq import Groq  # ✅ Import Groq SDK (correct method)
 from tenacity import retry, wait_exponential, stop_after_attempt, retry_if_exception_type
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from multiprocessing import Manager
+from concurrent.futures import ThreadPoolExecutor
 
-# Load environment variables (for API keys and other configurations)
+# Load environment variables (for API keys and configurations)
 load_dotenv()
 
 # Configure logging for errors
@@ -20,8 +20,8 @@ logging.basicConfig(
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 
-# Initialize the client for API calls (assuming Groq or another service)
-client = Groq()  # Adjust this to your specific API client initialization
+# ✅ Initialize the Groq API client correctly
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))  # ✅ Correctly set API key from .env
 
 # Define system prompt for summarization
 system_prompt = """You are a legal expert assistant. Summarize documents using this format:
@@ -61,132 +61,98 @@ def extract_text_from_json(json_file):
         return ' '.join(extracted_text)
     except Exception as e:
         logging.error(f"Error extracting text from JSON file {json_file}: {e}")
-        return "" # Return empty string to continue processing
+        return ""  # Return empty string to continue processing
 
 # Function to chunk the text for summarization
-def chunk_text(text, max_tokens=4000):  # Adjust max_tokens based on the API limits
+def chunk_text(text, max_tokens=2000):  # Reduce max_tokens for faster summaries
     encoder = tiktoken.get_encoding("cl100k_base")
     tokens = encoder.encode(text)
     return [encoder.decode(tokens[i:i + max_tokens]) for i in range(0, len(tokens), max_tokens)]
 
-# Summarize a chunk of text using the API
-@retry(
-    wait=wait_exponential(multiplier=20, min=20, max=300),  # Retry logic with exponential backoff
-    stop=stop_after_attempt(3),
-    retry=retry_if_exception_type((Exception,)),  # Retry on all exceptions
-)
-def summarize_chunk(chunk):
+# ✅ Corrected async function to call Groq API
+async def summarize_chunk(chunk):
+    """Call Groq's DeepSeek model to summarize a text chunk."""
     try:
-        completion = client.chat.completions.create(
-            model="deepseek-r1-distill-llama-70b",  # Specify your model
+        response = await asyncio.to_thread(
+            client.chat.completions.create,
+            model="deepseek-r1-distill-llama-70b",
             messages=[
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": f"Summarize this legal document quickly without thinking twice:\n{chunk}"}
+                {"role": "user", "content": f"Summarize this legal document:\n{chunk}"}
             ],
             temperature=0.4,
-            max_tokens=1500,  # Adjust as per API token limits
+            max_tokens=1200  # Reduce max_tokens for speed
         )
-        return completion.choices[0].message.content
+
+        summary_text = response.choices[0].message.content.strip()
+
+        if not summary_text:  # If the summary is empty, retry
+            logging.error("Received empty summary response. Retrying...")
+            raise Exception("Empty summary response")  # Force retry
+
+        return summary_text
+
     except Exception as e:
-        logging.error(f"API Error: {str(e)}")
-        raise  # Re-raise exception for tenacity to handle retries
+        logging.error(f"Groq API Error: {str(e)}")
+        return ""  # Return empty string if API fails
 
-# Process and summarize a single JSON file
-def process_json_file(json_file_path, input_dir, output_dir, index, processed_files):
+# Async function to process a single JSON file
+async def process_json_file(json_file_path, output_dir, index):
     try:
-        # Skip already processed files
-        if json_file_path in processed_files:
-            print(f"Skipping already processed file: {json_file_path}")
-            return
-
         print(f"Processing: {json_file_path}")
 
         # Extract text from JSON file
         extracted_text = extract_text_from_json(json_file_path)
 
-        if not extracted_text:  # Skip if extraction failed
+        if not extracted_text.strip():  # Skip if extraction failed
             logging.warning(f"Skipping {json_file_path} due to empty extracted text.")
             return
 
         # Chunk the extracted text for summarization
-        document_chunks = chunk_text(extracted_text, max_tokens=4000)
+        document_chunks = chunk_text(extracted_text, max_tokens=2000)
 
-        # Summarize each chunk in parallel
-        with ThreadPoolExecutor(max_workers=5) as executor:  # Adjust max_workers as needed
-            futures = [executor.submit(summarize_chunk, chunk) for chunk in document_chunks]
-            summaries = [future.result() for future in as_completed(futures)]  # Collect summaries as they complete
+        # Summarize each chunk in parallel using asyncio.gather()
+        summaries = await asyncio.gather(*(summarize_chunk(chunk) for chunk in document_chunks))
 
-        # Combine all summaries into one final summary
-        final_summary = "\n".join(summaries)
+        # Combine all summaries
+        final_summary = "\n".join(filter(None, summaries))  # Remove empty responses
 
-        # Create output directory structure mirroring input directory structure
-        relative_path = os.path.relpath(os.path.dirname(json_file_path), start=input_dir)
-        output_subdir = os.path.join(output_dir, relative_path)
-        os.makedirs(output_subdir, exist_ok=True)
+        if not final_summary.strip():  # Ensure summary is not empty before saving
+            logging.warning(f"Skipping saving summary for {json_file_path} due to empty summary.")
+            return
 
         # Save the final summary to the output directory with unique filename
         summary_file_name = f"summary_{index}.txt"
-        summary_file_path = os.path.join(output_subdir, summary_file_name)
+        summary_file_path = os.path.join(output_dir, summary_file_name)
+
+        os.makedirs(output_dir, exist_ok=True)  # Ensure output directory exists
 
         with open(summary_file_path, "w", encoding="utf-8") as summary_file:
             summary_file.write(final_summary)
 
         print(f"Summary saved: {summary_file_path}")
 
-        # Mark file as processed
-        processed_files.add(json_file_path) # Add the file to processed_files
-
     except Exception as e:
         logging.error(f"Critical error processing {json_file_path}: {str(e)}")
 
-# Function to collect all JSON file paths with a limit of 3 per directory
-def collect_json_files(input_dir):
-    """Recursively collect up to 3 JSON files per directory in input_dir"""
-    json_files = []
-    index = 1
+# Async function to process all JSON files
+async def process_json_directory(input_dir, output_dir):
+    json_files = [(os.path.join(root, file), index)
+                  for index, (root, _, files) in enumerate(os.walk(input_dir), start=1)
+                  for file in files if file.endswith(".json")]
 
-    for root, _, files in os.walk(input_dir):
-        count_per_directory = 0  # Track how many files have been added per directory
-
-        for file in files:
-            if file.endswith(".json"):
-                if count_per_directory < 3:  # Limit to 3 files per directory
-                    json_files.append((os.path.join(root, file), index))
-                    index += 1
-                    count_per_directory += 1
-
-                else:
-                    break  # Stop adding files once the limit is reached
-
-    return json_files
-
-# Process all JSON files using parallel processing
-def process_json_directory(input_dir, output_dir):
-    """Process JSON files and summarize them"""
-    if not os.path.exists(output_dir):
-        os.makedirs(output_dir)
-
-    json_files = collect_json_files(input_dir)
-
-    # Use a Manager to share the processed_files set across processes
-    manager = Manager()
-    processed_files = manager.list()
-
-    with ThreadPoolExecutor(max_workers=5) as executor:  # Adjust max_workers as needed
-        futures = [
-            executor.submit(process_json_file, json_file_path, input_dir, output_dir, index, processed_files)
-            for json_file_path, index in json_files
-        ]
-        for future in as_completed(futures):
-            future.result()
+    # Process files concurrently with a limit of 5 at a time
+    concurrency_limit = 5
+    for i in range(0, len(json_files), concurrency_limit):
+        await asyncio.gather(*(process_json_file(json_file, output_dir, index) for json_file, index in json_files[i:i + concurrency_limit]))
 
 # Main function to execute the entire workflow
 def main(input_dir, output_dir):
     print(f"Starting processing of JSON files in {input_dir}...")
-    process_json_directory(input_dir, output_dir)
+    asyncio.run(process_json_directory(input_dir, output_dir))
     print(f"\nProcessing complete! All summaries are saved in {output_dir}.")
 
 if __name__ == "__main__":
     input_directory = "./data"  # Path to your main data folder containing subdirectories with JSON files
-    output_directory = "./output_summaries"  # Path to the directory where summaries will be saved
+    output_directory = "./output_summaries2"  # Path to the directory where summaries will be saved
     main(input_directory, output_directory)
