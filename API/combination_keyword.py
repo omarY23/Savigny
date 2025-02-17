@@ -1,28 +1,28 @@
 import csv
 import itertools
 
-# Read the input.csv file
+# Read the keywords.csv file
 try:
-    with open('input.csv', 'r') as file:
+    with open('keywords.csv', 'r') as file:
         reader = csv.reader(file)
-        text_cells = [cell for row in reader for cell in row if cell.strip()]
+        keywords = [row[0] for row in reader if row]
 except FileNotFoundError:
-    print("Error: input.csv file not found.")
+    print("Error: keywords.csv file not found.")
     exit(1)
 
-if not text_cells:
-    print("Error: input.csv is empty or contains no valid data.")
+if not keywords:
+    print("Error: keywords.csv is empty or contains no valid data.")
     exit(1)
 
-# Generate all possible combinations
+# Generate combinations with a maximum length of 4
 all_combinations = []
-for r in range(1, len(text_cells) + 1):
-    all_combinations.extend(itertools.combinations(text_cells, r))
+for r in range(1, min(len(keywords), 4) + 1):  # Limiting to max 4 elements
+    all_combinations.extend(itertools.combinations(keywords, r))
 
-# Write combinations to keywords.csv
-with open('keywords.csv', 'w', newline='') as file:
+# Write combinations to output.csv
+with open('keywords_combinations.csv', 'w', newline='') as file:
     writer = csv.writer(file)
     for combination in all_combinations:
-        writer.writerow([' '.join(combination)])
+        writer.writerow([','.join(combination)])
 
-print(f"All combinations have been written to keywords.csv")
+print("Combinations (up to 4 elements) have been written to keywords_combinations.csv")
