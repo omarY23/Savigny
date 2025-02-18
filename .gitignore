@@ -3,3 +3,7 @@ API/output_summaries
 API/output_summaries2
 Model/legal_docs
 Model/llama-aprh2.py
+.env
+API/input.csv
+API/keywords.csv
+API/keywords_combinations.csv
