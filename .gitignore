@@ -7,3 +7,5 @@ Model/llama-aprh2.py
 API/input.csv
 API/keywords.csv
 API/keywords_combinations.csv
+Model/deepseek_interface.py
+Model/keywordll.py
