@@ -199,51 +199,62 @@ class IKApi:
         return docids
 
 
-    def save_search_results(self, q, maxpages=None, limit=3):  # Added 'limit' parameter
+    def save_search_results(self, q, maxpages=None, limit=3):
         if maxpages is None:
             maxpages = self.maxpages
-        datadir = self.storage.get_search_path(q)
+
+        datadir = os.path.join(self.storage.datadir, 'search_results')
+        if not os.path.exists(datadir):
+            os.makedirs(datadir)
+
         tocwriter = self.storage.get_tocwriter(datadir)
         pagenum = 0
         current = 1
         docids = []
-        processed_count = 0  # Counter to track processed documents
+        processed_count = 0
 
         while pagenum < maxpages:
             results = self.search(q, pagenum, self.maxpages)
             obj = json.loads(results)
+
             if 'errmsg' in obj:
                 self.logger.warning('Error: %s, pagenum: %d q: %s', obj['errmsg'], pagenum, q)
                 break
+
             if 'docs' not in obj or len(obj['docs']) <= 0:
                 break
-            docs = obj['docs'][:limit]  # Slice the list to process only the first 'limit' docs
+
+            docs = obj['docs'][:limit]
             self.logger.warning('Num results: %d (limited to %d), pagenum: %d found: %s q: %s',
                                 len(docs), limit, pagenum, obj['found'], q)
 
             for doc in docs:
-                if processed_count >= limit:  # Check limit before processing each doc
+                if processed_count >= limit:
                     break
 
                 docid = doc['tid']
                 title = doc['title']
+                
                 toc = {'docid': docid, 'title': title, 'position': current,
-                       'date': doc['publishdate'], 'court': doc['docsource']}
+                    'date': doc['publishdate'], 'court': doc['docsource']}
                 tocwriter.writerow(toc)
 
-                if self.pathbysrc:
-                    docpath = self.storage.get_docpath(doc['docsource'], doc['publishdate'])
-                else:
-                    docpath = self.storage.get_docpath_by_position(datadir, current)
+                filepath = os.path.join(datadir, f"{docid}.json")
+                jsonstr = self.fetch_doc(docid)
 
-                if self.download_doc(docid, docpath):
+                if self.storage.save_json(jsonstr, filepath):
+                    self.logger.info('Saved %s', title)
                     docids.append(docid)
-                    processed_count += 1  # Increment counter after successful download
+                    processed_count += 1
+                else:
+                    self.logger.info('Duplicate document %s, skipping', title)
+
                 current += 1
 
             pagenum += 1
 
         return docids
+
 
     def worker(self):
         while True:
@@ -286,10 +297,12 @@ class FileStorage:
         self.datadir = datadir
 
     def save_json(self, results, filepath):
-        json_doc  = results
-        json_file = codecs.open(filepath, mode = 'w', encoding = 'utf-8')
-        json_file.write(json_doc)
-        json_file.close()
+        if not self.is_duplicate_content(results, filepath):
+            with codecs.open(filepath, mode='w', encoding='utf-8') as json_file:
+                json_file.write(results)
+            return True
+        return False
+
 
     def exists(self, filepath):
         if os.path.exists(filepath):
@@ -376,6 +389,15 @@ class FileStorage:
         docpath = os.path.join(datadir, '%d' % current)
         mk_dir(docpath)
         return docpath
+    
+    def is_duplicate_content(self, new_content, filepath):
+        if os.path.exists(filepath):
+            with open(filepath, 'r', encoding='utf-8') as existing_file:
+                existing_content = existing_file.read()
+                return existing_content == new_content
+        return False
+    
+
 
 def get_arg_parser():
     parser = argparse.ArgumentParser(description='For downloading from the api.indiankanoon.org endpoint', add_help=True)
