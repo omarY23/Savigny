@@ -3,3 +3,4 @@ API/output_summaries
 API/output_summaries2
 Model/legal_docs
 Model/llama-aprh2.py
+API/summary_errors.log
