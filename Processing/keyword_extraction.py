@@ -3,11 +3,14 @@ import re
 from phi.agent import Agent
 from phi.model.groq import Groq
 from dotenv import load_dotenv
-from LLama import case_details  # Import case details
+from fetch_prompt import user_prompt  # Import case details
 
 # Load environment variables
 load_dotenv()
 
+case_details=user_prompt
+
+print(case_details)
 
 def clean_response(text):
     """Cleans and formats AI responses by removing unwanted escape characters."""
