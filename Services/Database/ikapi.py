@@ -15,11 +15,13 @@ import multiprocessing
 import sys
 import os
 
+
 # Add the parent directory to the Python path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from database import db
 from models import APIResult
+from app import app  # Import the Flask app
 
 def print_usage(progname):
     print ('''python %s -t token -o offset -n limit -d datadir''' % progname)
@@ -303,17 +305,14 @@ class FileStorage:
 
     def save_json_to_db(self, results, chat_thread_id):
         try:
-            api_result = APIResult(chat_thread_id=chat_thread_id, result=results)
-            db.session.add(api_result)
-            db.session.commit()
-            print(f"Saved API result for chat_thread_id {chat_thread_id}")
+            with app.app_context():  # ✅ Ensure database operations are within context
+                api_result = APIResult(chat_thread_id=chat_thread_id, result=results)
+                db.session.add(api_result)
+                db.session.commit()
             return True
         except Exception as e:
-            db.session.rollback()  # Rollback in case of error
             logging.error(f"Failed to save JSON to database: {str(e)}")
-            print(f"Error saving to DB: {e}")
             return False
-
 
     def exists(self, filepath):
         if os.path.exists(filepath):
