@@ -18,8 +18,8 @@ import os
 # Add the parent directory to the Python path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from database import db
-from Database.models import APIResult
+from ..Database.database import db
+from ..Database.models import APIResult
 
 def print_usage(progname):
     print ('''python %s -t token -o offset -n limit -d datadir''' % progname)
