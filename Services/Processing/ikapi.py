@@ -12,6 +12,14 @@ import csv
 import datetime
 import time
 import multiprocessing
+import sys
+import os
+
+# Add the parent directory to the Python path
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+from database import db
+from Database.models import APIResult
 
 def print_usage(progname):
     print ('''python %s -t token -o offset -n limit -d datadir''' % progname)
@@ -128,7 +136,7 @@ class IKApi:
         success = self.storage.save_json(jsonstr, jsonpath)
         return success
 
-    def download_doc(self, docid, docpath):
+    def download_doc(self, docid, docpath, chat_thread_id):
         success = False
         orig_needed = self.orig
         jsonpath, origpath = self.storage.get_json_orig_path(docpath, docid)
@@ -147,7 +155,7 @@ class IKApi:
                 return success
 
             self.logger.info('Saved %s', d['title'])
-            self.storage.save_json(jsonstr, jsonpath)
+            self.storage.save_json_to_db(jsonstr, chat_thread_id)
             success = True
 
             if orig_needed:
@@ -158,8 +166,9 @@ class IKApi:
             orig = self.fetch_orig_doc(docid)
             if orig and self.storage.save_original(orig, origpath):
                 self.logger.info('Saved original %s', docid)
-        return success
 
+        return success
+    
     def make_query(self, q):
         if self.fromdate:
             q += ' fromdate: %s' % self.fromdate
@@ -199,46 +208,53 @@ class IKApi:
         return docids
 
 
-    def save_search_results(self, q, maxpages=None, limit=3):  # Added 'limit' parameter
+    def save_search_results(self, q, chat_thread_id, maxpages=None, limit=3):
         if maxpages is None:
             maxpages = self.maxpages
-        datadir = self.storage.get_search_path(q)
+
+        datadir = os.path.join(self.storage.datadir, 'search_results')
+        if not os.path.exists(datadir):
+            os.makedirs(datadir)
+
         tocwriter = self.storage.get_tocwriter(datadir)
         pagenum = 0
         current = 1
         docids = []
-        processed_count = 0  # Counter to track processed documents
+        processed_count = 0
 
         while pagenum < maxpages:
             results = self.search(q, pagenum, self.maxpages)
             obj = json.loads(results)
+
             if 'errmsg' in obj:
                 self.logger.warning('Error: %s, pagenum: %d q: %s', obj['errmsg'], pagenum, q)
                 break
+
             if 'docs' not in obj or len(obj['docs']) <= 0:
                 break
-            docs = obj['docs'][:limit]  # Slice the list to process only the first 'limit' docs
+
+            docs = obj['docs'][:limit]
             self.logger.warning('Num results: %d (limited to %d), pagenum: %d found: %s q: %s',
                                 len(docs), limit, pagenum, obj['found'], q)
 
             for doc in docs:
-                if processed_count >= limit:  # Check limit before processing each doc
+                if processed_count >= limit:
                     break
 
                 docid = doc['tid']
                 title = doc['title']
+                
                 toc = {'docid': docid, 'title': title, 'position': current,
-                       'date': doc['publishdate'], 'court': doc['docsource']}
+                    'date': doc['publishdate'], 'court': doc['docsource']}
                 tocwriter.writerow(toc)
 
-                if self.pathbysrc:
-                    docpath = self.storage.get_docpath(doc['docsource'], doc['publishdate'])
-                else:
-                    docpath = self.storage.get_docpath_by_position(datadir, current)
-
-                if self.download_doc(docid, docpath):
+                if self.download_doc(docid, datadir, chat_thread_id):
+                    self.logger.info('Saved %s', title)
                     docids.append(docid)
-                    processed_count += 1  # Increment counter after successful download
+                    processed_count += 1
+                else:
+                    self.logger.info('Duplicate document %s, skipping', title)
+
                 current += 1
 
             pagenum += 1
@@ -285,11 +301,15 @@ class FileStorage:
     def __init__(self, datadir):
         self.datadir = datadir
 
-    def save_json(self, results, filepath):
-        json_doc  = results
-        json_file = codecs.open(filepath, mode = 'w', encoding = 'utf-8')
-        json_file.write(json_doc)
-        json_file.close()
+    def save_json_to_db(self, results, chat_thread_id):
+        try:
+            api_result = APIResult(chat_thread_id=chat_thread_id, result=results)
+            db.session.add(api_result)
+            db.session.commit()
+            return True
+        except Exception as e:
+            logging.error(f"Failed to save JSON to database: {str(e)}")
+            return False
 
     def exists(self, filepath):
         if os.path.exists(filepath):
