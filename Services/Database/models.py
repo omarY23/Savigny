@@ -13,6 +13,14 @@ class ChatThread(db.Model):
     keywords = db.relationship('Keyword', backref='chat_thread', lazy=True)
     api_results = db.relationship('APIResult', backref='chat_thread', lazy=True)
     summaries = db.relationship('Summary', backref='chat_thread', lazy=True)
+    messages = db.relationship('ChatMessage', backref='chat_thread', lazy=True)  # ✅ Added
+
+class ChatMessage(db.Model):  # ✅ Added to store user and AI messages
+    id = db.Column(db.Integer, primary_key=True)
+    chat_thread_id = db.Column(db.Integer, db.ForeignKey('chat_thread.id'), nullable=False)
+    user_message = db.Column(db.Text, nullable=False)
+    bot_response = db.Column(db.Text, nullable=True)
+    timestamp = db.Column(db.DateTime, default=db.func.current_timestamp())
 
 class Keyword(db.Model):
     id = db.Column(db.Integer, primary_key=True)
