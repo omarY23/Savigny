@@ -515,8 +515,8 @@ if __name__ == '__main__':
         ikapi.download_doc(args.docid, filestorage.get_docpath_by_docid(args.docid))
     else:
         # New logic to read keywords from keyword.csv and process them
-        if not os.path.exists('keywords_combinations.csv'):
-            ikapi.logger.error('keywords_combinations.csv file not found!')
+        if not os.path.exists('legal_keywords.csv'):
+            ikapi.logger.error('legal_keywords.csv file not found!')
             exit(1)
 
         # Read keywords from keyword.csv
