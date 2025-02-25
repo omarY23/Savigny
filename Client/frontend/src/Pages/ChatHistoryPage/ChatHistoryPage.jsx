@@ -1,0 +1,87 @@
+import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+
+function ChatHistoryPage() {
+  const { id } = useParams(); // Get the chat thread ID from the URL
+  const [messages, setMessages] = useState([]);
+  const [prompt, setPrompt] = useState('');
+
+  // Fetch the chat history for the selected thread
+  useEffect(() => {
+    fetchChatHistory(id);
+  }, [id]);
+
+  const fetchChatHistory = async (threadId) => {
+    try {
+      const response = await fetch(`http://localhost:5000/get_chat_history/${threadId}`);
+      const data = await response.json();
+      setMessages(data.messages);
+    } catch (error) {
+      console.error('Error fetching chat history:', error);
+    }
+  };
+
+  // Function to send a message in the selected chat thread
+  const sendMessage = async () => {
+    if (!prompt.trim()) {
+      alert("Please enter a message.");
+      return;
+    }
+
+    try {
+      const response = await fetch('http://localhost:5000/send_message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_thread_id: id, user_message: prompt }),
+      });
+
+      const data = await response.json();
+      setMessages([...messages, { user_message: prompt, bot_response: "Processing..." }]);
+      setPrompt(""); // Clear input field
+      pollForResponse(id);
+    } catch (error) {
+      console.error('Error sending message:', error);
+    }
+  };
+
+  // Poll for AI response after sending a message
+  const pollForResponse = async (threadId) => {
+    let attempts = 0;
+    while (attempts < 10) {
+      await new Promise(resolve => setTimeout(resolve, 5000)); // Wait 5 seconds
+      const response = await fetch(`http://localhost:5000/get_chat_history/${threadId}`);
+      const data = await response.json();
+
+      if (data.messages[data.messages.length - 1].bot_response !== "Processing...") {
+        setMessages(data.messages);
+        break;
+      }
+      attempts++;
+    }
+  };
+
+  return (
+    <div>
+      <h2>Chat History for Thread ID: {id}</h2>
+      <div>
+        {messages.map((msg, index) => (
+          <div key={index} style={{ marginBottom: "10px", padding: "10px", border: "1px solid #ccc" }}>
+            <p><strong>You:</strong> {msg.user_message}</p>
+            <p><strong>AI:</strong> {msg.bot_response || "Processing..."}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Send message section for the selected chat thread */}
+      <input
+        type="text"
+        value={prompt}
+        onChange={(e) => setPrompt(e.target.value)}
+        placeholder="Type your message..."
+      />
+      <button onClick={sendMessage}>Send</button>
+    </div>
+  );
+}
+
+export default ChatHistoryPage;
