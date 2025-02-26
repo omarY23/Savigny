@@ -13,11 +13,14 @@ function ChatHistoryPage() {
 
   const fetchChatHistory = async (threadId) => {
     try {
-      const response = await fetch(`http://localhost:5000/get_chat_history/${threadId}`);
+      const response = await fetch(`http://127.0.0.1:5000/get_chat_history/${threadId}`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
       const data = await response.json();
       setMessages(data.messages);
     } catch (error) {
-      console.error('Error fetching chat history:', error);
+      console.error('Error fetching chat history:', error.message);
     }
   };
 
@@ -29,18 +32,22 @@ function ChatHistoryPage() {
     }
 
     try {
-      const response = await fetch('http://localhost:5000/send_message', {
+      const response = await fetch('http://127.0.0.1:5000/send_message', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chat_thread_id: id, user_message: prompt }),
       });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
 
       const data = await response.json();
       setMessages([...messages, { user_message: prompt, bot_response: "Processing..." }]);
       setPrompt(""); // Clear input field
       pollForResponse(id);
     } catch (error) {
-      console.error('Error sending message:', error);
+      console.error('Error sending message:', error.message);
     }
   };
 
@@ -49,12 +56,18 @@ function ChatHistoryPage() {
     let attempts = 0;
     while (attempts < 10) {
       await new Promise(resolve => setTimeout(resolve, 5000)); // Wait 5 seconds
-      const response = await fetch(`http://localhost:5000/get_chat_history/${threadId}`);
-      const data = await response.json();
-
-      if (data.messages[data.messages.length - 1].bot_response !== "Processing...") {
-        setMessages(data.messages);
-        break;
+      try {
+        const response = await fetch(`http://127.0.0.1:5000/get_chat_history/${threadId}`);
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        const data = await response.json();
+        if (data.messages[data.messages.length - 1].bot_response !== "Processing...") {
+          setMessages(data.messages);
+          break;
+        }
+      } catch (error) {
+        console.error('Polling error:', error.message);
       }
       attempts++;
     }
