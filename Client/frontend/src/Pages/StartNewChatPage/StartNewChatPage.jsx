@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 function StartNewChatPage() {
   const [prompt, setPrompt] = useState('');
@@ -7,6 +7,17 @@ function StartNewChatPage() {
   const [chatThreadId, setChatThreadId] = useState(null);
   const [newMessage, setNewMessage] = useState('');
   const navigate = useNavigate();
+  const location = useLocation(); // To detect navigation
+
+  // Reset state when navigating to /new-chat (fresh start)
+  useEffect(() => {
+    if (location.pathname === '/new-chat') {
+      setPrompt('');
+      setMessages([]);
+      setChatThreadId(null);
+      setNewMessage('');
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     if (chatThreadId) {
@@ -21,7 +32,7 @@ function StartNewChatPage() {
     }
   
     try {
-      const response = await fetch('http://localhost:5000/start-chat', {
+      const response = await fetch('http://127.0.0.1:5000/start-chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt }),
@@ -32,7 +43,10 @@ function StartNewChatPage() {
       }
   
       const data = await response.json();
-      setChatThreadId(data.chat_thread_id);
+      const newChatThreadId = data.chat_thread_id;
+      setChatThreadId(newChatThreadId);
+      // Redirect to /chat/:id after starting the chat
+      navigate(`/chat/${newChatThreadId}`);
     } catch (error) {
       console.error("Error starting new chat:", error.message);
       alert("Failed to connect to the server. Ensure it’s running and try again.");
@@ -41,7 +55,7 @@ function StartNewChatPage() {
 
   const fetchChatHistory = async (threadId) => {
     try {
-      const response = await fetch(`http://localhost:5000/get_chat_history/${threadId}`);
+      const response = await fetch(`http://127.0.0.1:5000/get_chat_history/${threadId}`);
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
@@ -59,7 +73,7 @@ function StartNewChatPage() {
     }
 
     try {
-      const response = await fetch('http://localhost:5000/send_message', {
+      const response = await fetch('http://127.0.0.1:5000/send_message', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chat_thread_id: chatThreadId, user_message: newMessage }),
@@ -83,7 +97,7 @@ function StartNewChatPage() {
     while (attempts < 10) {
       await new Promise(resolve => setTimeout(resolve, 5000)); // Wait 5 seconds
       try {
-        const response = await fetch(`http://localhost:5000/get_chat_history/${threadId}`);
+        const response = await fetch(`http://127.0.0.1:5000/get_chat_history/${threadId}`);
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
