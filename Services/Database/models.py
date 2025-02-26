@@ -12,6 +12,8 @@ class ChatThread(db.Model):
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
     keywords = db.relationship('Keyword', backref='chat_thread', lazy=True)
     api_results = db.relationship('APIResult', backref='chat_thread', lazy=True)
+    case_details = db.Column(db.Text, nullable=True) 
+    api_fetched = db.Column(db.Boolean,default=False)
     summaries = db.relationship('Summary', backref='chat_thread', lazy=True)
     messages = db.relationship('ChatMessage', backref='chat_thread', lazy=True)
 
@@ -37,11 +39,3 @@ class Summary(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     chat_thread_id = db.Column(db.Integer, db.ForeignKey('chat_thread.id'), nullable=False)
     summary = db.Column(db.Text, nullable=False)
-
-class CaseStudy(db.Model):
-    id = db.Column(db.Integer, primary_key=True)  # case_study_id
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    chat_thread_id = db.Column(db.Integer, db.ForeignKey('chat_thread.id'), nullable=False)
-    chat_message_id = db.Column(db.Integer, db.ForeignKey('chat_message.id'), nullable=True)  # Nullable for initial prompt
-    case_study = db.Column(db.Text, nullable=False)  # The actual case study text
-    created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
