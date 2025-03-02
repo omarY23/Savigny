@@ -68,7 +68,7 @@ def trigger_api_pipeline(chat_thread, user_message):
         return {"message": "API already fetched for this case scenario."}
 
     # ✅ Store the complete case details before running the API
-    chat_thread.prompt += f"\n{user_message}"
+    chat_thread.case_details = user_message
     chat_thread.api_fetched = True
     db.session.commit()
     #
@@ -76,6 +76,7 @@ def trigger_api_pipeline(chat_thread, user_message):
     # subprocess.Popen(["python", "keyword_extraction_agent.py", "--chat_thread_id", str(chat_thread.id)])
     # subprocess.Popen(["python", "ikapi.py", "--chat_thread_id", str(chat_thread.id)])
     # subprocess.Popen(["python", "openai_json_summ.py"])
+    subprocess.run(["python", "keyword_extraction_agent.py"], check=True)
 
     return {"message": "Case scenario confirmed! Processing API search..."}
 
