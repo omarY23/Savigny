@@ -39,3 +39,8 @@ class Summary(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     chat_thread_id = db.Column(db.Integer, db.ForeignKey('chat_thread.id'), nullable=False)
     summary = db.Column(db.Text, nullable=False)
+
+class Combination_Keywords(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    chat_thread_id = db.Column(db.Integer, db.ForeignKey('chat_thread.id'), nullable=False)
+    combination = db.Column(db.String(511), nullable=False)
