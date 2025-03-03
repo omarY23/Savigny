@@ -90,7 +90,7 @@ class IKApi:
         processed_count = 0
         docids = []
 
-        while pagenum < maxpages:
+        while pagenum < maxpages and processed_count < limit:  # Stop at limit across all pages
             results = self.search(q, pagenum, self.maxpages)
             if not results:
                 self.logger.warning('No results for query: %s, pagenum: %d', q, pagenum)
@@ -108,9 +108,9 @@ class IKApi:
             if 'docs' not in obj or len(obj['docs']) <= 0:
                 break
 
-            docs = obj['docs'][:limit]
-            self.logger.warning('Num results: %d (limited to %d), pagenum: %d found: %s q: %s',
-                                len(docs), limit, pagenum, obj.get('found', 'unknown'), q)
+            docs = obj['docs'][:limit - processed_count]  # Adjust limit per page
+            self.logger.warning('Num results: %d (limited to %d remaining), pagenum: %d found: %s q: %s',
+                                len(docs), limit - processed_count, pagenum, obj.get('found', 'unknown'), q)
 
             for doc in docs:
                 if processed_count >= limit:
@@ -132,11 +132,12 @@ class IKApi:
                 except Exception as e:
                     self.logger.error('Error processing doc %s: %s', docid, e)
             pagenum += 1
+        
+        self.logger.info(f"Processed {processed_count} unique docs for query '{q}'")
         return docids
 
     def save_json_to_db(self, results, chat_thread_id):
         try:
-            # Use a fresh app context for each save
             with app.app_context():
                 api_result = APIResult(chat_thread_id=chat_thread_id, result=results)
                 db.session.add(api_result)
@@ -169,13 +170,17 @@ class IKApi:
             self.logger.info(f"Done with query: {q}")
 
     def execute_tasks(self, queries, chat_thread_id=None):
+        # Deduplicate queries to avoid redundant API calls
+        unique_queries = list(dict.fromkeys(queries))  # Preserve order, remove duplicates
+        self.logger.info(f"Reduced {len(queries)} queries to {len(unique_queries)} unique queries")
+
         workers = []
         for i in range(self.num_workers):
             process = multiprocessing.Process(target=self.worker)
             process.start()
             workers.append(process)
 
-        for q in queries:
+        for q in unique_queries:
             q = self.make_query(q)
             self.logger.debug(f"Queueing query: {q} for chat_thread_id {chat_thread_id}")
             self.queue.put((q, chat_thread_id))
