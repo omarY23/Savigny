@@ -8,6 +8,7 @@ import sys
 import time
 import os
 import re
+import subprocess
 
 # Add the parent directory to the Python path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -89,8 +90,9 @@ class IKApi:
         pagenum = 0
         processed_count = 0
         docids = []
+        responses = []
 
-        while pagenum < maxpages:
+        while pagenum < maxpages and processed_count < limit:
             results = self.search(q, pagenum, self.maxpages)
             if not results:
                 self.logger.warning('No results for query: %s, pagenum: %d', q, pagenum)
@@ -108,9 +110,9 @@ class IKApi:
             if 'docs' not in obj or len(obj['docs']) <= 0:
                 break
 
-            docs = obj['docs'][:limit]
-            self.logger.warning('Num results: %d (limited to %d), pagenum: %d found: %s q: %s',
-                                len(docs), limit, pagenum, obj.get('found', 'unknown'), q)
+            docs = obj['docs'][:limit - processed_count]
+            self.logger.warning('Num results: %d (limited to %d remaining), pagenum: %d found: %s q: %s',
+                                len(docs), limit - processed_count, pagenum, obj.get('found', 'unknown'), q)
 
             for doc in docs:
                 if processed_count >= limit:
@@ -123,25 +125,53 @@ class IKApi:
                     if 'errmsg' in d:
                         self.logger.error('Error fetching doc %s: %s', docid, d['errmsg'])
                         continue
-                    self.logger.info(f'Saving response for {title} (tid: {docid})')
-                    if self.save_json_to_db(jsonstr, chat_thread_id):
-                        docids.append(docid)
-                        processed_count += 1
-                    else:
-                        self.logger.error(f"Failed to save doc {docid} for query {q}")
+                    responses.append((jsonstr, docid))
+                    processed_count += 1
                 except Exception as e:
                     self.logger.error('Error processing doc %s: %s', docid, e)
             pagenum += 1
+
+        # Deduplicate based on existing APIResult entries for this chat_thread_id
+        with app.app_context():
+            existing_tids = {r.tid for r in APIResult.query.filter_by(chat_thread_id=chat_thread_id).all()}
+            seen_tids = set(existing_tids)
+            unique_responses = []
+            for response, tid in responses:
+                if tid not in seen_tids:
+                    seen_tids.add(tid)
+                    unique_responses.append((response, tid))
+                    docids.append(tid)
+                else:
+                    self.logger.debug(f"Skipped duplicate tid {tid} for chat_thread_id {chat_thread_id}")
+
+        # Save unique responses
+        for response, tid in unique_responses:
+            self.logger.info(f'Saving response for tid {tid}')
+            if not self.save_json_to_db(response, chat_thread_id, tid):
+                self.logger.error(f"Failed to save response for tid {tid} for query {q}")
+
+        self.logger.info(f"Processed {len(docids)} unique docs for query '{q}'")
         return docids
 
-    def save_json_to_db(self, results, chat_thread_id):
+    def save_json_to_db(self, results, chat_thread_id, tid=None):
         try:
-            # Use a fresh app context for each save
             with app.app_context():
-                api_result = APIResult(chat_thread_id=chat_thread_id, result=results)
+                if tid is None:
+                    try:
+                        json_data = json.loads(results)
+                        tid = json_data.get("tid")
+                    except json.JSONDecodeError:
+                        self.logger.warning("Failed to parse tid from results JSON")
+                        tid = None
+
+                api_result = APIResult(
+                    chat_thread_id=chat_thread_id,
+                    result=results,
+                    tid=tid
+                )
                 db.session.add(api_result)
                 db.session.commit()
-                self.logger.debug(f"Saved result to APIResult for chat_thread_id {chat_thread_id}: {results[:100]}...")
+                self.logger.debug(f"Saved result to APIResult for chat_thread_id {chat_thread_id}, tid {tid}: {results[:100]}...")
                 return True
         except Exception as e:
             self.logger.error(f"Failed to save JSON to database: {e}")
@@ -169,13 +199,16 @@ class IKApi:
             self.logger.info(f"Done with query: {q}")
 
     def execute_tasks(self, queries, chat_thread_id=None):
+        unique_queries = list(dict.fromkeys(queries))
+        self.logger.info(f"Reduced {len(queries)} queries to {len(unique_queries)} unique queries")
+
         workers = []
         for i in range(self.num_workers):
             process = multiprocessing.Process(target=self.worker)
             process.start()
             workers.append(process)
 
-        for q in queries:
+        for q in unique_queries:
             q = self.make_query(q)
             self.logger.debug(f"Queueing query: {q} for chat_thread_id {chat_thread_id}")
             self.queue.put((q, chat_thread_id))
@@ -185,6 +218,14 @@ class IKApi:
 
         for process in workers:
             process.join()
+
+        # Trigger the summary script after saving all responses
+        self.logger.info("Triggering summary script for latest chat_thread_id")
+        try:
+            subprocess.run(["python3", "openai_json_summ.py"], check=True)
+            self.logger.info("Summary script completed successfully")
+        except subprocess.CalledProcessError as e:
+            self.logger.error(f"Failed to run summary script: {e}")
 
 def get_arg_parser():
     parser = argparse.ArgumentParser(description='Fetch from api.indiankanoon.org and save to DB', add_help=True)
@@ -215,7 +256,6 @@ if __name__ == '__main__':
     setup_logging(args.loglevel, args.logfile)
     ikapi = IKApi(args)
 
-    # Fetch the latest combination keywords from the database
     with app.app_context():
         latest_thread = ChatThread.query.order_by(ChatThread.created_at.desc()).first()
         if not latest_thread:
@@ -231,5 +271,4 @@ if __name__ == '__main__':
         queries = [combo.combination for combo in combinations]
         ikapi.logger.info(f"Found {len(queries)} combination keywords for thread {chat_thread_id}: {queries}")
 
-    # Process each combination keyword in parallel
     ikapi.execute_tasks(queries, chat_thread_id)

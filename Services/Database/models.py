@@ -33,6 +33,7 @@ class Keyword(db.Model):
 class APIResult(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     chat_thread_id = db.Column(db.Integer, db.ForeignKey('chat_thread.id'), nullable=False)
+    tid = db.Column(db.Integer)
     result = db.Column(db.Text, nullable=False)
 
 class Summary(db.Model):

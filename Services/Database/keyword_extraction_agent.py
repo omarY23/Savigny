@@ -21,7 +21,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 agent = AsyncOpenAI(api_key=OPENAI_API_KEY)
 
 # Indian Kanoon API token
-IK_API_TOKEN = os.getenv("IK_TOKEN", "0fed8f881d1aa0bc4947df4fa29ffb402d49b534")
+IK_API_TOKEN = os.getenv("IK_TOKEN", "b8d7b6d0398f68a66fd9fd69bad9f6ae18617706")
 
 def get_latest_chat_thread():
     """Fetch the most recent chat thread."""
@@ -55,7 +55,7 @@ async def extract_keywords(text):
                     "model": "gpt-4o-mini",
                     "messages": [
                         {"role": "system", "content": SYSTEM_PROMPT},
-                        {"role": "user", "content": f"Extract important legal keywords from this piece of text:\n{text}"}
+                        {"role": "user", "content": f"Extract 4 most important legal keywords from this piece of text:\n{text}"}
                     ],
                     "temperature": 0.2,
                     "max_tokens": 50
