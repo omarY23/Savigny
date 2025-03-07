@@ -21,7 +21,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 agent = AsyncOpenAI(api_key=OPENAI_API_KEY)
 
 # Indian Kanoon API token
-IK_API_TOKEN = os.getenv("IK_TOKEN", "b8d7b6d0398f68a66fd9fd69bad9f6ae18617706")
+IK_API_TOKEN = os.getenv("IK_TOKEN", "317df0eee4413fbd446fe362c86daae3a7e67932")
 
 def get_latest_chat_thread():
     """Fetch the most recent chat thread."""
