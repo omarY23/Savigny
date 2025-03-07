@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
+import './ChatHistoryPage.css'; // Import the CSS file
 
 function ChatHistoryPage() {
   const { id } = useParams(); // Get the chat thread ID from the URL
@@ -74,25 +75,38 @@ function ChatHistoryPage() {
   };
 
   return (
-    <div>
-      <h2>Chat History for Thread ID: {id}</h2>
-      <div>
+    <div className="chat-container">
+      <div className="chat-header">
+        <span className="version">v1.1 RAG</span>
+      </div>
+      <div className="chat-messages">
         {messages.map((msg, index) => (
-          <div key={index} style={{ marginBottom: "10px", padding: "10px", border: "1px solid #ccc" }}>
-            <p><strong>You:</strong> {msg.user_message}</p>
-            <p><strong>AI:</strong> {msg.bot_response || "Processing..."}</p>
+          <div key={index} className="message-bubble">
+            {msg.user_message && (
+              <div className="user-message">
+                <p><strong>You:</strong> {msg.user_message}</p>
+              </div>
+            )}
+            {msg.bot_response && (
+              <div className="bot-message">
+                <p><strong>AI:</strong> {msg.bot_response}</p>
+              </div>
+            )}
           </div>
         ))}
       </div>
-
-      {/* Send message section for the selected chat thread */}
-      <input
-        type="text"
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
-        placeholder="Type your message..."
-      />
-      <button onClick={sendMessage}>Send</button>
+      <div className="input-section">
+        <input
+          type="text"
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          placeholder="Type your legal scenario..."
+          className="message-input"
+        />
+        <button onClick={sendMessage} className="send-button">
+          <span className="paperclip-icon">📎</span>
+        </button>
+      </div>
     </div>
   );
 }

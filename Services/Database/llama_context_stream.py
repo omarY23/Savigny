@@ -1,134 +1,226 @@
-from flask import Flask, request, jsonify
-from flask_cors import CORS
-from database import db
-from models import ChatThread, ChatMessage, User, CaseStudy
+import os
+from phi.agent import Agent
+from phi.model.groq import Groq
+from dotenv import load_dotenv
+import numpy as np
+import re
+from sentence_transformers import SentenceTransformer
+from sklearn.metrics.pairwise import cosine_similarity
+import asyncio
+import json
+import argparse
+from sqlalchemy import text
 import subprocess
 
-app = Flask(__name__)
-CORS(app)
+# Import local modules
+from database import db
+from models import ChatThread, ChatMessage, Summary
+from app import app
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///instance/your_database.db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+# Load environment variables
+load_dotenv()
 
-db.init_app(app)
+# Initialize Primary LLaMA-3 model
+primary_agent = Agent(
+    model=Groq(id="llama-3.3-70b-versatile", temperature=0.5, max_tokens=4000, top_p=0.9)
+)
 
-# Global variable (optional, can be removed if not needed elsewhere)
-latest_case_study_prompt = None
+# Load embedding model
+embedder = SentenceTransformer("all-mpnet-base-v2")
 
-def is_legal_case_study(message):
-    legal_keywords = {"court", "law", "case", "judge", "legal", "attorney", "plaintiff", "defendant"}
-    message_words = set(message.lower().split())
-    return bool(message_words & legal_keywords)
+# Similarity threshold
+SIMILARITY_THRESHOLD = 0.45
 
-with app.app_context():
-    db.create_all()
 
-@app.route('/get_chat_threads', methods=['GET'])
-def get_chat_threads():
-    threads = ChatThread.query.all()
-    thread_list = [{"id": thread.id, "prompt": thread.prompt, "case_study": thread.case_study, "created_at": thread.created_at} for thread in threads]
-    return jsonify({'threads': thread_list})
+def clean_response(text):
+    if not isinstance(text, str):
+        return text
+    text = text.replace("\\n", "\n")
+    text = re.sub(r'\s+', ' ', text)
+    return text.strip()
 
-@app.route('/start-chat', methods=['POST'])
-def start_chat():
-    global latest_case_study_prompt
 
-    data = request.json
-    prompt = data.get('prompt')
-    user_id = 1  # Replace with real user authentication
+def extract_assistant_response(response):
+    if isinstance(response, dict):
+        for msg in response.get("messages", []):
+            if msg.get("role") == "assistant":
+                return msg.get("content", "").strip()
+    elif hasattr(response, "content"):
+        return response.content.strip()
+    elif isinstance(response, str):
+        return response.strip()
+    return "⚠️ No valid assistant response found."
 
-    if not prompt:
-        return jsonify({'error': 'Prompt is required'}), 400
 
-    is_case_study = is_legal_case_study(prompt)
-    new_chat = ChatThread(user_id=user_id, prompt=prompt, case_study=is_case_study)
-    db.session.add(new_chat)
-    db.session.commit()
+def fetch_case_summaries(chat_thread_id):
+    """Fetches all summaries for the given chat_thread_id without keyword filtering."""
+    with app.app_context():
+        summaries = Summary.query.filter_by(chat_thread_id=chat_thread_id).all()
+        return [s.summary for s in summaries]
 
-    first_message = ChatMessage(chat_thread_id=new_chat.id, user_message=prompt, case_study=is_case_study)
-    db.session.add(first_message)
-    db.session.commit()
 
-    if is_case_study:
-        case_study_entry = CaseStudy(
-            user_id=user_id,
-            chat_thread_id=new_chat.id,
-            chat_message_id=first_message.id,
-            case_study=prompt
+def generate_initial_response(case_details):
+    full_prompt = (
+        f"{case_details}\n\n"
+        "Provide a detailed legal analysis of this case, addressing any questions posed, "
+        "and offering reasoned insights based on general legal principles. "
+        "Focus primarily on the specifics of the case provided."
+    )
+    print("\n🔹 Generating Initial Response...")
+    response = primary_agent.run(full_prompt)
+    return clean_response(extract_assistant_response(response))
+
+
+def validate_response(case_details, response_text):
+    case_details_json = json.dumps(case_details)
+    response_json = json.dumps(response_text)
+
+    try:
+        result = subprocess.run(
+            ["python", os.path.join(os.path.dirname(__file__), "validate_response.py"),
+             "--case_details", case_details_json, "--response", response_json],
+            capture_output=True, text=True, check=True
         )
-        db.session.add(case_study_entry)
-        db.session.commit()
-        latest_case_study_prompt = prompt  # Optional
-        # Trigger your_script.py
-        subprocess.Popen(['python', 'your_script.py'])
+        feedback = json.loads(result.stdout)["feedback"]
+        print(f"\n🔹 Validation Feedback: {feedback}")
+        return feedback
+    except subprocess.CalledProcessError as e:
+        print(f"Error calling validate_response.py: {e.stderr}")
+        return "Validation failed due to script error."
 
-    return jsonify({'chat_thread_id': new_chat.id})
 
-@app.route('/get_chat_history/<chat_thread_id>', methods=['GET'])
-def get_chat_history(chat_thread_id):
-    chat_messages = ChatMessage.query.filter_by(chat_thread_id=chat_thread_id).order_by(ChatMessage.timestamp).all()
-    history = [{'user_message': msg.user_message, 'bot_response': msg.bot_response, 'case_study': msg.case_study, 'timestamp': msg.timestamp} for msg in chat_messages]
-    return jsonify({'chat_thread_id': chat_thread_id, 'messages': history})
+def refine_response_with_context(case_details, initial_response, summaries, max_iterations=2):
+    print(f"\n🔹 Initial Response:\n{initial_response}")
+    response = initial_response
+    iteration = 0
 
-@app.route('/send_message', methods=['POST'])
-def send_message():
-    global latest_case_study_prompt
+    while iteration < max_iterations:
+        print("\n🔹 Evaluating Summaries for Relevance...")
+        summary_scores = [(summary, calculate_similarity(case_details, summary)) for summary in summaries]
+        summary_scores.sort(key=lambda x: x[1], reverse=True)
+        top_summaries = [(summary, score) for summary, score in summary_scores[:3] if score > SIMILARITY_THRESHOLD]
 
-    data = request.json
-    chat_thread_id = data.get('chat_thread_id')
-    user_message = data.get('user_message')
-
-    if not chat_thread_id or not user_message:
-        return jsonify({'error': 'Missing chat_thread_id or user_message'}), 400
-
-    chat_thread = ChatThread.query.get(chat_thread_id)
-    if not chat_thread:
-        return jsonify({'error': 'Invalid chat_thread_id'}), 404
-
-    is_new_message_case_study = is_legal_case_study(user_message)
-    if is_new_message_case_study:
-        if chat_thread.case_study:
-            message_case_study = False
-            checksum = "Only one case study is allowed per chat thread. This message is not marked as a case study."
+        if not top_summaries:
+            print("\nℹ️ No summaries met threshold. Proceeding with validation.")
         else:
-            message_case_study = True
-            chat_thread.case_study = True
-            new_message = ChatMessage(chat_thread_id=chat_thread_id, user_message=user_message, case_study=message_case_study)
+            summaries_text = "\n\n".join(
+                [f"Summary {i + 1} (Similarity: {score:.3f}): {summary}"
+                 for i, (summary, score) in enumerate(top_summaries)]
+            )
+            refinement_prompt = (
+                f"[INSTRUCTION] Refine the following legal analysis by deeply integrating statutory provisions, "
+                f"judicial trends, or general legal principles derived from the provided case summaries. "
+                f"Do NOT directly cite, quote, or reproduce specific case details unless they strongly align "
+                f"with the current case. Focus on adapting the reasoning with broader legal concepts that "
+                f"significantly enhance the analysis, prioritizing the specifics of the provided case details. "
+                f"Ensure the response is coherent, authoritative, and enriched with legal depth.\n\n"
+                f"🔹 **Initial Analysis:**\n{response}\n\n"
+                f"🔹 **Case Summaries for Legal Principles:**\n{summaries_text}\n\n"
+                f"🔹 **Refined Analysis:**"
+            )
+            print("\n🔹 Refining Response with Summaries...")
+            response = clean_response(extract_assistant_response(primary_agent.run(refinement_prompt)))
+
+        feedback = validate_response(case_details, response)
+        if "Response is sufficient" in feedback:
+            return response
+        else:
+            re_refine_prompt = (
+                f"[INSTRUCTION] Review the following legal analysis and validation feedback. Internally assess each insight "
+                f"from the feedback, deciding whether to accept or reject it based on its relevance to the case. "
+                f"Do NOT include your acceptance/rejection reasoning or the phrase 'Acceptance and rejection of insights' "
+                f"in the final output—log it separately if needed. Provide an updated analysis incorporating only the "
+                f"accepted insights, ensuring the response remains a clean, coherent legal analysis without meta-discussion.\n\n"
+                f"🔹 **Current Analysis:**\n{response}\n\n"
+                f"🔹 **Validation Feedback:**\n{feedback}\n\n"
+                f"🔹 **Updated Analysis:**"
+            )
+            print("\n🔹 Re-refining Response with Feedback...")
+            full_response = primary_agent.run(re_refine_prompt)
+            response = clean_response(extract_assistant_response(full_response))
+
+            if "Acceptance and rejection" in full_response:
+                print("\n🔹 Debug: Reasoning detected in response (should be excluded):")
+                print(full_response)
+
+            iteration += 1
+
+    print("\nℹ️ Max iterations reached. Returning best response.")
+    return response
+
+
+def calculate_similarity(case_details, summary):
+    short_summary = ' '.join(summary.split()[:100])
+    embeddings = embedder.encode([case_details, short_summary], normalize_embeddings=True)
+    return cosine_similarity([embeddings[0]], [embeddings[1]])[0][0]
+
+
+def save_response(chat_thread_id, final_response):
+    with app.app_context():
+        thread = ChatThread.query.get(chat_thread_id)
+        thread.refined_response = final_response
+        db.session.commit()
+        print(f"Saved refined_response to ChatThread ID {chat_thread_id}")
+
+        latest_message = ChatMessage.query.filter_by(chat_thread_id=chat_thread_id).order_by(
+            ChatMessage.timestamp.desc()).first()
+        if latest_message:
+            latest_message.bot_response = final_response
+            db.session.commit()
+            print(f"Saved bot_response to ChatMessage ID {latest_message.id}")
+        else:
+            new_message = ChatMessage(
+                chat_thread_id=chat_thread_id,
+                user_message=thread.case_details,
+                bot_response=final_response
+            )
             db.session.add(new_message)
             db.session.commit()
-            case_study_entry = CaseStudy(
-                user_id=chat_thread.user_id,
-                chat_thread_id=chat_thread_id,
-                chat_message_id=new_message.id,
-                case_study=user_message
-            )
-            db.session.add(case_study_entry)
-            db.session.commit()
-            latest_case_study_prompt = chat_thread.prompt  # Optional
-            # Trigger your_script.py
-            subprocess.Popen(['python', 'your_script.py'])
-            checksum = None
-    else:
-        message_case_study = False
-        checksum = None
+            print(f"Created and saved new ChatMessage with bot_response for ChatThread ID {chat_thread_id}")
 
-    new_message = ChatMessage(chat_thread_id=chat_thread_id, user_message=user_message, case_study=message_case_study)
-    db.session.add(new_message)
-    db.session.commit()
+        return {
+            "chat_thread_id": chat_thread_id,
+            "user_message": thread.case_details,
+            "bot_response": final_response,
+            "refined_response": final_response
+        }
 
-    bot_response = f"AI Response to: {user_message}"
-    new_message.bot_response = bot_response
-    db.session.commit()
 
-    response = {
-        'chat_thread_id': chat_thread_id,
-        'user_message': user_message,
-        'bot_response': bot_response,
-        'case_study': new_message.case_study
-    }
-    if checksum:
-        response['checksum'] = checksum
-    return jsonify(response)
+async def process_and_refine(chat_thread_id):
 
-if __name__ == '__main__':
-    app.run(debug=True)
+    with app.app_context():
+        thread = ChatThread.query.get(chat_thread_id)
+        if not thread:
+            print(f"No chat thread found for ID {chat_thread_id}. Exiting...")
+            return {"error": "Invalid chat_thread_id"}
+
+        case_details = thread.case_details
+        if not case_details:
+            print(f"No case details found for chat_thread_id {chat_thread_id}. Exiting...")
+            return {"error": f"No case details for chat_thread_id {chat_thread_id}"}
+
+    print(f"\n🔹 Processing Chat Thread ID: {chat_thread_id}")
+    print(f"🔹 Case Details: {case_details}")
+
+    initial_response = generate_initial_response(case_details)
+    summaries = fetch_case_summaries(chat_thread_id)
+    print(f"\n🔹 Found {len(summaries)} summaries for chat_thread_id {chat_thread_id}")
+
+    final_response = refine_response_with_context(case_details, initial_response, summaries)
+    print("\n🔹 Final Refined Response:\n")
+    print(final_response)
+
+    return save_response(chat_thread_id, final_response)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Refine legal response for a chat thread.")
+    parser.add_argument("chat_thread_id", type=int, help="ID of the chat thread to process")
+    args = parser.parse_args()
+
+    result = asyncio.run(process_and_refine(args.chat_thread_id))
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()

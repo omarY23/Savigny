@@ -10,11 +10,8 @@ import os
 import re
 import subprocess
 
-# Add the parent directory to the Python path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
 from database import db
-from models import APIResult, ChatThread, Combination_Keywords
+from models import APIResult, ChatThread, Combination_Keywords, Summary
 from app import app
 
 def print_usage(progname):
@@ -36,10 +33,10 @@ class IKApi:
         if self.maxpages > 100:
             self.maxpages = 100
 
-        # Ensure WAL mode for this process
         with app.app_context():
-            db.engine.execute("PRAGMA journal_mode=WAL;")
-            db.engine.execute("PRAGMA busy_timeout = 15000;")
+            db.session.execute(db.text("PRAGMA journal_mode=WAL;"))
+            db.session.execute(db.text("PRAGMA busy_timeout = 15000;"))
+            db.session.commit()
             self.logger.debug("WAL mode and busy timeout set for SQLite")
 
     def call_api_direct(self, url):
@@ -219,13 +216,36 @@ class IKApi:
         for process in workers:
             process.join()
 
-        # Trigger the summary script after saving all responses
-        self.logger.info("Triggering summary script for latest chat_thread_id")
+        self.logger.info("All worker processes completed.")
+
+        # Trigger summarization script
+        self.logger.info(f"Triggering openai_json_summ.py for chat_thread_id {chat_thread_id}")
         try:
-            subprocess.run(["python3", "openai_json_summ.py"], check=True)
+            subprocess.run(["python", "openai_json_summ.py"], check=True, cwd=os.path.dirname(__file__))
             self.logger.info("Summary script completed successfully")
         except subprocess.CalledProcessError as e:
             self.logger.error(f"Failed to run summary script: {e}")
+            return
+
+        # Verify summaries are stored
+        with app.app_context():
+            summary_count = Summary.query.filter_by(chat_thread_id=chat_thread_id).count()
+            self.logger.info(f"Found {summary_count} summaries for chat_thread_id {chat_thread_id}")
+            if summary_count == 0:
+                self.logger.error("No summaries found after summarization. Skipping refinement.")
+                return
+
+        # Trigger refinement script
+        self.logger.info(f"Triggering llama_context_stream.py for chat_thread_id {chat_thread_id}")
+        try:
+            subprocess.run(
+                ["python", "llama_context_stream.py", str(chat_thread_id)],
+                check=True, cwd=os.path.dirname(__file__)
+            )
+            self.logger.info("Refinement script completed successfully")
+        except subprocess.CalledProcessError as e:
+            self.logger.error(f"Failed to run llama_context_stream.py: {e}")
+
 
 def get_arg_parser():
     parser = argparse.ArgumentParser(description='Fetch from api.indiankanoon.org and save to DB', add_help=True)

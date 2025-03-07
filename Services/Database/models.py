@@ -16,6 +16,7 @@ class ChatThread(db.Model):
     api_fetched = db.Column(db.Boolean,default=False)
     summaries = db.relationship('Summary', backref='chat_thread', lazy=True)
     messages = db.relationship('ChatMessage', backref='chat_thread', lazy=True)
+    refined_response = db.Column(db.Text,nullable=True)
 
 class ChatMessage(db.Model):
     id = db.Column(db.Integer, primary_key=True)
