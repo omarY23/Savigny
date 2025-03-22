@@ -3,49 +3,37 @@ import json
 import asyncio
 import aiohttp
 import logging
+import sys
+import subprocess
 from dotenv import load_dotenv
 from openai import AsyncOpenAI
 from bs4 import BeautifulSoup
-from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
-from models import APIResult, Summary, ChatThread
+from app import app, db
+from models import APIResult, Summary, CaseThread
 
-# Load environment variables
 load_dotenv()
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
-# Logging setup
-logging.basicConfig(
-    filename='summary_errors.log',
-    level=logging.DEBUG,
-    format='%(asctime)s - %(levelname)s - %(message)s'
-)
 
-# Flask & Database Setup
-app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///instance/your_database.db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-db = SQLAlchemy(app)
-
-# Initialize OpenAI client
+logging.basicConfig(filename='summary_errors.log', level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
 client = AsyncOpenAI(api_key=OPENAI_API_KEY)
 
-# System prompt for summarization
-SYSTEM_PROMPT = """You are an AI assistant specializing in summarizing legal and case study documents.
-Generate a concise summary of the provided document while preserving key details. Avoid adding extra information."""
+SYSTEM_PROMPT = """You are an AI assistant designed to summarize legal and case study documents for informational purposes only. 
+Your task is to provide a concise, neutral summary of the provided text, focusing on key details without offering legal advice, 
+interpretation beyond the text, or additional assumptions. Stick strictly to the content given."""
 
-# Extract text from JSON response
 def extract_text_from_json(json_data):
     extracted_text = []
     for key, value in json_data.items():
         if isinstance(value, str) and key not in ["detail"]:
-            extracted_text.append(BeautifulSoup(value, 'html.parser').get_text(separator=' ', strip=True))
+            cleaned_text = BeautifulSoup(value, 'html.parser').get_text(separator=' ', strip=True)
+            extracted_text.append(cleaned_text)
         elif isinstance(value, dict):
             extracted_text.append(extract_text_from_json(value))
     return ' '.join([text for text in extracted_text if text.strip()])
 
-# Async function to summarize text
-async def summarize_chunk(session, chunk):
+async def summarize_chunk(session, chunk, record_id):
+    logging.debug(f"Starting summarization for record {record_id}")
     try:
         async with session.post(
             "https://api.openai.com/v1/chat/completions",
@@ -54,7 +42,7 @@ async def summarize_chunk(session, chunk):
                 "model": "gpt-4o-mini",
                 "messages": [
                     {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": f"Summarize this document:\n{chunk}"}
+                    {"role": "user", "content": f"Summarize the following text:\n{chunk}"}
                 ],
                 "temperature": 0.6,
                 "max_tokens": 500
@@ -62,75 +50,93 @@ async def summarize_chunk(session, chunk):
         ) as response:
             result = await response.json()
             if "choices" not in result:
-                logging.error(f"OpenAI API error: {result.get('error', 'Unknown error')}")
-                return None
-            return result["choices"][0]["message"]["content"]
+                logging.error(f"OpenAI API error for record {record_id}: {result.get('error', 'Unknown error')}")
+                return "Summary unavailable due to processing error.", record_id
+            summary = result["choices"][0]["message"]["content"].strip()
+            if "illegal" in summary.lower() or "cannot assist" in summary.lower():
+                logging.warning(f"LLM flagged content for record {record_id}: {summary}")
+                return "Summary skipped due to content restrictions.", record_id
+            logging.debug(f"Completed summarization for record {record_id}")
+            return summary, record_id
     except Exception as e:
-        logging.error(f"API Error: {e}")
-        return None
+        logging.error(f"API Error for record {record_id}: {e}")
+        return "Summary unavailable due to technical error.", record_id
 
-# Async function to process each APIResult record sequentially
 async def process_record(record):
     try:
+        logging.debug(f"Processing record {record['id']}")
         json_data = json.loads(record["result"])
         extracted_text = extract_text_from_json(json_data)
         if not extracted_text.strip():
             logging.warning(f"No text extracted from result for record {record['id']}")
-            return
+            return None, record["id"]
+
+        if len(extracted_text) > 6000:  # Reduced to 6000 characters
+            extracted_text = extracted_text[:6000] + " [Text truncated]"
 
         async with aiohttp.ClientSession() as session:
-            summary = await summarize_chunk(session, extracted_text)
-            if summary:
-                print(f"\n📌 **Summary for ChatThread ID {record['chat_thread_id']}:**\n{summary}\n")
+            summary, record_id = await summarize_chunk(session, extracted_text, record["id"])
+            if summary and "unavailable" not in summary and "skipped" not in summary:
+                print(f"[INFO] Summary for CaseThread ID {record['case_thread_id']}:\n{summary}\n")
                 with app.app_context():
-                    new_summary = Summary(
-                        chat_thread_id=record["chat_thread_id"],
-                        summary=summary
-                    )
+                    new_summary = Summary(case_thread_id=record["case_thread_id"], summary=summary)
                     db.session.add(new_summary)
                     db.session.commit()
-                    logging.debug(f"Saved summary for chat_thread_id {record['chat_thread_id']}: {summary[:100]}...")
+                    logging.debug(f"Saved summary for record {record_id}: {summary[:100]}...")
             else:
-                logging.error(f"Failed to generate summary for record {record['id']}")
+                logging.error(f"Failed to generate summary for record {record['id']}: {summary}")
+            return summary, record["id"]
     except json.JSONDecodeError as e:
         logging.error(f"Invalid JSON in record {record['id']}: {e}")
+        return None, record["id"]
     except Exception as e:
         logging.error(f"Error processing record {record['id']}: {e}")
+        return None, record["id"]
 
-# Process APIResult records for the latest chat_thread_id one by one
-async def process_database_records():
+async def process_database_records(case_thread_id):
     with app.app_context():
-        # Get the latest chat_thread_id
-        latest_thread = ChatThread.query.order_by(ChatThread.created_at.desc()).first()
-        if not latest_thread:
-            logging.error("No chat threads found in the database")
-            print("No chat threads found to process!")
-            return
-        latest_chat_thread_id = latest_thread.id
-
-        # Fetch all APIResult records for the latest chat_thread_id
-        records = APIResult.query.filter_by(chat_thread_id=latest_chat_thread_id).order_by(APIResult.id).all()
-        record_list = [{"id": r.id, "chat_thread_id": r.chat_thread_id, "result": r.result} for r in records]
-        logging.info(f"Found {len(record_list)} APIResult records for chat_thread_id {latest_chat_thread_id}")
+        records = APIResult.query.filter_by(case_thread_id=case_thread_id).order_by(APIResult.id).all()
+        record_list = [{"id": r.id, "case_thread_id": r.case_thread_id, "result": r.result} for r in records]
+        logging.info(f"Found {len(record_list)} APIResult records for case_thread_id {case_thread_id}")
 
     if not record_list:
-        logging.info(f"No APIResult records found for chat_thread_id {latest_chat_thread_id}")
-        print(f"No records found to process for chat_thread_id {latest_chat_thread_id}!")
+        logging.info(f"No APIResult records found for case_thread_id {case_thread_id}")
+        print(f"[INFO] No records found to process!")
         return
 
-    # Process records one by one
-    for record in record_list:
-        await process_record(record)
+    # Process records in parallel
+    tasks = [process_record(record) for record in record_list]
+    results = await asyncio.gather(*tasks, return_exceptions=True)
+    for result in results:
+        if isinstance(result, Exception):
+            logging.error(f"Error in parallel processing: {result}")
 
-# Main function
-def main():
-    print("📌 Starting summary processing from APIResult table for the latest chat_thread_id...")
-    asyncio.run(process_database_records())
-    print("✅ Processing complete! Summaries stored in the Summary table.")
+def main(case_thread_id):
+    print(f"[INFO] Starting summary processing for case_thread_id {case_thread_id}...")
+    asyncio.run(process_database_records(case_thread_id))
+    print("[INFO] Processing complete! Summaries stored in the Summary table.")
 
-# Run the script
+    # Trigger llama_context_stream.py
+    print(f"[INFO] Triggering llama_context_stream.py for case_thread_id {case_thread_id}...")
+    try:
+        result = subprocess.run(
+            ["python", "llama_context_stream.py", str(case_thread_id)],
+            check=True,
+            timeout=600,  # Increased timeout to 600 seconds
+            capture_output=True,
+            text=True
+        )
+        print(f"[INFO] llama_context_stream.py completed successfully: {result.stdout}")
+    except subprocess.TimeoutExpired as e:
+        print(f"[ERROR] llama_context_stream.py timed out: {e}")
+        sys.exit(1)
+    except subprocess.CalledProcessError as e:
+        print(f"[ERROR] llama_context_stream.py failed: {e}\nStderr: {e.stderr}")
+        sys.exit(1)
+
 if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
-        logging.info("Database tables ensured")
-    main()
+    if len(sys.argv) < 2:
+        logging.error("Usage: python openai_json_summ.py <case_thread_id>")
+        sys.exit(1)
+    case_thread_id = int(sys.argv[1])
+    main(case_thread_id)
