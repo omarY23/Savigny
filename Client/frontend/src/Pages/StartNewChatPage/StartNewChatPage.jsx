@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-
 function StartNewChatPage() {
   const [prompt, setPrompt] = useState('');
   const [messages, setMessages] = useState([]);
   const [chatThreadId, setChatThreadId] = useState(null);
   const [newMessage, setNewMessage] = useState('');
   const navigate = useNavigate();
-  const location = useLocation(); // To detect navigation
-
+  const location = useLocation();
   // Reset state when navigating to /new-chat (fresh start)
   useEffect(() => {
     if (location.pathname === '/new-chat') {
@@ -18,32 +16,27 @@ function StartNewChatPage() {
       setNewMessage('');
     }
   }, [location.pathname]);
-
   useEffect(() => {
     if (chatThreadId) {
       fetchChatHistory(chatThreadId);
     }
   }, [chatThreadId]);
-
   const startNewChat = async () => {
     if (!prompt.trim()) {
       alert("Please enter a message to start a new chat.");
       return;
     }
-  
     try {
-      const response = await fetch('http://127.0.0.1:5000/start-chat', {
+      const response = await fetch('http://127.0.0.1:5000/start_chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt }),
       });
-  
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
-  
       const data = await response.json();
-      const newChatThreadId = data.chat_thread_id;
+      const newChatThreadId = data.chat_id; // Updated to match backend response
       setChatThreadId(newChatThreadId);
       // Redirect to /chat/:id after starting the chat
       navigate(`/chat/${newChatThreadId}`);
@@ -52,7 +45,6 @@ function StartNewChatPage() {
       alert("Failed to connect to the server. Ensure it’s running and try again.");
     }
   };
-
   const fetchChatHistory = async (threadId) => {
     try {
       const response = await fetch(`http://127.0.0.1:5000/get_chat_history/${threadId}`);
@@ -65,24 +57,20 @@ function StartNewChatPage() {
       console.error('Error fetching chat history:', error.message);
     }
   };
-
   const sendMessage = async () => {
     if (!newMessage.trim()) {
       alert("Please enter a message.");
       return;
     }
-
     try {
-      const response = await fetch('http://127.0.0.1:5000/send_message', {
+      const response = await fetch('http://127.0.0.1:5000/send_chat_message', { // Updated endpoint
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_thread_id: chatThreadId, user_message: newMessage }),
+        body: JSON.stringify({ chat_id: chatThreadId, user_message: newMessage }), // Updated key to chat_id
       });
-
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
-
       const data = await response.json();
       setMessages([...messages, { user_message: newMessage, bot_response: data.bot_response || "Processing..." }]);
       setNewMessage("");
@@ -91,7 +79,6 @@ function StartNewChatPage() {
       console.error('Error sending message:', error.message);
     }
   };
-
   const pollForResponse = async (threadId) => {
     let attempts = 0;
     while (attempts < 10) {
@@ -112,11 +99,9 @@ function StartNewChatPage() {
       attempts++;
     }
   };
-
   return (
     <div>
       <h2>{chatThreadId ? `Chat Thread ID: ${chatThreadId}` : "Start New Chat"}</h2>
-
       {chatThreadId && (
         <div>
           {messages.map((msg, index) => (
@@ -127,7 +112,6 @@ function StartNewChatPage() {
           ))}
         </div>
       )}
-
       {!chatThreadId && (
         <div>
           <textarea
@@ -138,7 +122,6 @@ function StartNewChatPage() {
           <button onClick={startNewChat}>Start Chat</button>
         </div>
       )}
-
       {chatThreadId && (
         <div>
           <input
@@ -153,5 +136,4 @@ function StartNewChatPage() {
     </div>
   );
 }
-
 export default StartNewChatPage;

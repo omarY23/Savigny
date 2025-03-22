@@ -1,153 +1,332 @@
+# app.py
+import os
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from database import db
-from models import ChatThread, ChatMessage, User
-from query_handler_agent import process_user_query, validate_case
+from flask_migrate import Migrate
+from models import db, User, CaseThread, ChatMessageLincolnChat, ChatMessageLincolnCase
+from legal_chat_agent import handle_legal_chat
 import logging
+import uuid
+import tiktoken
 
 app = Flask(__name__)
 CORS(app)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///instance/your_database.db'
+RDS_CA_CERT_PATH = os.path.join(os.path.dirname(__file__), 'certs/eu-north-1-bundle.pem')
+app.config['SQLALCHEMY_DATABASE_URI'] = (
+    f"postgresql://postgres:MasterVidhan@database-1.c5e2wq02c0o5.eu-north-1.rds.amazonaws.com:5432/postgres"
+    f"?sslmode=verify-ca&sslrootcert={RDS_CA_CERT_PATH}"
+)
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+    'pool_size': 10,
+    'max_overflow': 20,
+    'pool_timeout': 30,
+    'pool_recycle': 1800,
+    'pool_pre_ping': True
+}
 
-# Set up logging
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
 db.init_app(app)
+migrate = Migrate(app, db)
 
-# Create tables if they don’t exist
-with app.app_context():
+def count_tokens(text):
     try:
-        db.create_all()
-        logger.info("Database tables created or verified.")
+        encoding = tiktoken.encoding_for_model("gpt-3.5-turbo")
+        return len(encoding.encode(text))
     except Exception as e:
-        logger.error(f"Error creating database tables: {e}")
+        logger.error(f"Error counting tokens: {e}")
+        return 0
 
+def truncate_text(text, max_tokens):
+    encoding = tiktoken.encoding_for_model("gpt-3.5-turbo")
+    tokens = encoding.encode(text)
+    if len(tokens) <= max_tokens:
+        return text
+    truncated_tokens = tokens[:max_tokens]
+    return encoding.decode(truncated_tokens)
+
+COMPANY_POLICIES = """
+[Your Firm Name] Policies:
+1. Prioritize client defense against liability claims.
+2. Avoid settlements unless evidence is weak or damages are minimal.
+3. Ensure compliance with workplace safety regulations.
+4. Document all incidents and responses for legal protection.
+"""
+COMPANY_POLICIES = truncate_text(COMPANY_POLICIES, 500)
+logger.debug(f"Company policies token count: {count_tokens(COMPANY_POLICIES)}")
+
+# Lincoln Chat Routes (unchanged for brevity)
 @app.route('/get_chat_threads', methods=['GET'])
 def get_chat_threads():
     try:
-        threads = ChatThread.query.all()
-        thread_list = [{"id": thread.id, "prompt": thread.prompt, "case_details": thread.case_details, "created_at": thread.created_at} for thread in threads]
+        chat_ids = db.session.query(ChatMessageLincolnChat.chat_id).distinct().all()
+        thread_list = []
+        for chat_id in chat_ids:
+            chat_id = chat_id[0]
+            messages = ChatMessageLincolnChat.query.filter_by(chat_id=chat_id).order_by(ChatMessageLincolnChat.timestamp).all()
+            if messages:
+                thread_list.append({
+                    "id": chat_id,
+                    "prompt": messages[0].user_message,
+                    "created_at": messages[0].timestamp.isoformat()
+                })
         logger.info("Fetched chat threads successfully.")
         return jsonify({'threads': thread_list})
     except Exception as e:
         logger.error(f"Error in get_chat_threads: {e}")
         return jsonify({'error': str(e)}), 500
 
-@app.route('/start-chat', methods=['POST'])
+@app.route('/start_chat', methods=['POST'])
 def start_chat():
     data = request.json
     prompt = data.get('prompt')
-    user_id = 1  # Replace with real user authentication
+    if not prompt:
+        logger.warning("Prompt is required but missing.")
+        return jsonify({'error': 'Prompt is required'}), 400
+    try:
+        chat_id = str(uuid.uuid4())
+        result = handle_legal_chat(chat_id, prompt)
+        new_message = ChatMessageLincolnChat(chat_id=chat_id, user_message=prompt, bot_response=result['message'])
+        db.session.add(new_message)
+        db.session.commit()
+        logger.info(f"Started chat with ID {chat_id}")
+        return jsonify({
+            'chat_id': chat_id,
+            'user_message': prompt,
+            'bot_response': result['message']
+        })
+    except Exception as e:
+        logger.error(f"Error in start_chat: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/get_chat_history/<chat_id>', methods=['GET'])
+def get_chat_history(chat_id):
+    try:
+        chat_messages = ChatMessageLincolnChat.query.filter_by(chat_id=chat_id).order_by(ChatMessageLincolnChat.timestamp).all()
+        history = [
+            {
+                'user_message': msg.user_message,
+                'bot_response': msg.bot_response,
+                'timestamp': msg.timestamp.isoformat()
+            } for msg in chat_messages
+        ]
+        logger.info(f"Fetched chat history for chat_id {chat_id}")
+        return jsonify({
+            'chat_id': chat_id,
+            'messages': history
+        })
+    except Exception as e:
+        logger.error(f"Error in get_chat_history: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/send_chat_message', methods=['POST'])
+def send_chat_message():
+    data = request.json
+    chat_id = data.get('chat_id')
+    user_message = data.get('user_message')
+    if not chat_id or not user_message:
+        return jsonify({'error': 'Missing chat_id or user_message'}), 400
+    try:
+        result = handle_legal_chat(chat_id, user_message)
+        new_message = ChatMessageLincolnChat(chat_id=chat_id, user_message=user_message, bot_response=result['message'])
+        db.session.add(new_message)
+        db.session.commit()
+        return jsonify({
+            'chat_id': chat_id,
+            'user_message': user_message,
+            'bot_response': result['message']
+        })
+    except Exception as e:
+        logger.error(f"Error in send_chat_message: {e}")
+        return jsonify({'error': str(e)}), 500
+
+# Lincoln Case Scenario Routes
+@app.route('/get_case_threads', methods=['GET'])
+def get_case_threads():
+    try:
+        threads = CaseThread.query.all()
+        thread_list = [
+            {
+                "id": thread.id,
+                "prompt": thread.prompt,
+                "case_details": thread.case_details,
+                "created_at": thread.created_at.isoformat(),
+                "status": thread.status
+            } for thread in threads
+        ]
+        logger.info("Fetched case threads successfully.")
+        return jsonify({'threads': thread_list})
+    except Exception as e:
+        logger.error(f"Error in get_case_threads: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/start_case', methods=['POST'])
+def start_case():
+    from lincoln_case_scenario import lincoln_case_scenario
+    data = request.json
+    prompt = data.get('prompt')
+    user_id = 1  # Replace with real authentication later
 
     if not prompt:
         logger.warning("Prompt is required but missing.")
         return jsonify({'error': 'Prompt is required'}), 400
 
     try:
-        # Create new chat thread
-        new_chat = ChatThread(user_id=user_id, prompt=prompt)
-        db.session.add(new_chat)
-        db.session.commit()
-
-        # Add the prompt as the first message in ChatMessage
-        first_message = ChatMessage(chat_thread_id=new_chat.id, user_message=prompt)
-        db.session.add(first_message)
-        db.session.commit()
-
-        # Process the prompt with query_handler_agent
-        agent_response = process_user_query(new_chat.id, prompt)
-
-        # Handle the agent response (could be dict or string)
-        if isinstance(agent_response, dict):
-            bot_response = agent_response.get('message', agent_response.get('bot_response', 'Processing...'))
-        else:
-            bot_response = agent_response
-
-        # Save the bot response
-        first_message.bot_response = bot_response
-        db.session.commit()
-
-        # Check if it's a valid case study and update case_details
-        validation_result = validate_case(prompt)
-        if "VALID CASE" in validation_result:
-            new_chat.case_details = prompt
+        user = db.session.get(User, user_id)
+        if not user:
+            user = User(username=f"user_{user_id}")
+            db.session.add(user)
             db.session.commit()
-            logger.info(f"Set case_details for thread {new_chat.id}")
+            logger.info(f"Created new user with ID {user_id}")
 
-        logger.info(f"Started chat thread {new_chat.id}")
+        new_case = CaseThread(user_id=user.id, prompt=prompt, case_details=prompt)
+        db.session.add(new_case)
+        db.session.commit()
+
+        result = lincoln_case_scenario(
+            case_thread_id=new_case.id,
+            user_message=prompt,
+            previous_conversation="",  # Initial message has no prior context
+            company_policies=COMPANY_POLICIES
+        )
+        bot_response = result.get('message', 'Processing...')
+        logger.info(f"Started case thread {new_case.id}")
         return jsonify({
-            'chat_thread_id': new_chat.id,
+            'case_thread_id': new_case.id,
             'user_message': prompt,
-            'bot_response': bot_response
+            'bot_response': bot_response,
+            'follow_up': result.get('follow_up')
         })
     except Exception as e:
-        logger.error(f"Error in start-chat: {e}")
+        logger.error(f"Error in start_case: {e}")
+        db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
-@app.route('/get_chat_history/<chat_thread_id>', methods=['GET'])
-def get_chat_history(chat_thread_id):
-    try:
-        chat_messages = ChatMessage.query.filter_by(chat_thread_id=chat_thread_id).order_by(ChatMessage.timestamp).all()
-        history = [{'user_message': msg.user_message, 'bot_response': msg.bot_response, 'timestamp': msg.timestamp} for msg in chat_messages]
-        logger.info(f"Fetched chat history for thread {chat_thread_id}")
-        return jsonify({'chat_thread_id': chat_thread_id, 'messages': history})
-    except Exception as e:
-        logger.error(f"Error in get_chat_history: {e}")
-        return jsonify({'error': str(e)}), 500
-
-@app.route('/send_message', methods=['POST'])
-def send_message():
+@app.route('/send_case_message', methods=['POST'])
+def send_case_message():
+    from lincoln_case_scenario import lincoln_case_scenario
     data = request.json
-    chat_thread_id = data.get('chat_thread_id')
+    case_thread_id = data.get('case_thread_id')
     user_message = data.get('user_message')
-
-    if not chat_thread_id or not user_message:
-        logger.warning("Missing chat_thread_id or user_message.")
-        return jsonify({'error': 'Missing chat_thread_id or user_message'}), 400
+    if not case_thread_id or not user_message:
+        return jsonify({'error': 'Missing case_thread_id or user_message'}), 400
 
     try:
-        chat_thread = ChatThread.query.get(chat_thread_id)
-        if not chat_thread:
-            logger.warning(f"Invalid chat_thread_id: {chat_thread_id}")
-            return jsonify({'error': 'Invalid chat_thread_id'}), 404
+        case_thread = db.session.get(CaseThread, case_thread_id)
+        if not case_thread:
+            return jsonify({'error': 'Invalid case_thread_id'}), 404
 
-        # Create and save the new message
-        new_message = ChatMessage(chat_thread_id=chat_thread_id, user_message=user_message)
+        # Fetch previous conversation (last 6 messages)
+        previous_messages = ChatMessageLincolnCase.query.filter_by(
+            case_thread_id=case_thread_id
+        ).order_by(ChatMessageLincolnCase.timestamp.desc()).limit(6).all()
+        previous_messages = list(reversed(previous_messages))  # Chronological order
+        previous_conversation = "\n".join(
+            [f"User: {msg.user_message}\nAI: {msg.bot_response or 'Processing...'}" for msg in previous_messages]
+        )
+        previous_conversation = truncate_text(previous_conversation, 1500)  # Increased limit
+        logger.debug(f"Previous conversation token count: {count_tokens(previous_conversation)}")
+
+        # Call lincoln_case_scenario with enriched context
+        result = lincoln_case_scenario(
+            case_thread_id=case_thread_id,
+            user_message=user_message,
+            previous_conversation=previous_conversation,
+            company_policies=COMPANY_POLICIES
+        )
+        bot_response = result.get('message', 'Processing...')
+
+        logger.info(f"Sent message for case_thread_id {case_thread_id}")
+        return jsonify({
+            'case_thread_id': case_thread_id,
+            'user_message': user_message,
+            'bot_response': bot_response,
+            'follow_up': result.get('follow_up')
+        })
+    except Exception as e:
+        logger.error(f"Error in send_case_message: {e}")
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/get_case_history/<case_thread_id>', methods=['GET'])
+def get_case_history(case_thread_id):
+    try:
+        case_messages = ChatMessageLincolnCase.query.filter_by(case_thread_id=case_thread_id).order_by(ChatMessageLincolnCase.timestamp).all()
+        history = [
+            {
+                'user_message': msg.user_message,
+                'bot_response': msg.bot_response,
+                'timestamp': msg.timestamp.isoformat()
+            } for msg in case_messages
+        ]
+        thread = db.session.get(CaseThread, case_thread_id)
+        if not thread:
+            return jsonify({'error': 'Invalid case_thread_id'}), 404
+        logger.info(f"Fetched case history for thread {case_thread_id}")
+        return jsonify({
+            'case_thread_id': case_thread_id,
+            'messages': history,
+            'refined_response': thread.refined_response,
+            'status': thread.status
+        })
+    except Exception as e:
+        logger.error(f"Error in get_case_history: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/legal_chat', methods=['POST'])
+def legal_chat():
+    data = request.json
+    chat_id = data.get('chat_id', str(uuid.uuid4()))
+    user_message = data.get('user_message')
+    if not user_message:
+        return jsonify({'error': 'Missing user_message'}), 400
+    try:
+        result = handle_legal_chat(chat_id, user_message)
+        new_message = ChatMessageLincolnChat(chat_id=chat_id, user_message=user_message, bot_response=result['message'])
         db.session.add(new_message)
         db.session.commit()
+        return jsonify({'chat_id': chat_id, 'message': result['message']})
+    except Exception as e:
+        logger.error(f"Error in legal_chat: {e}")
+        return jsonify({'error': str(e)}), 500
 
-        # Process the message with query_handler_agent
-        agent_response = process_user_query(chat_thread_id, user_message)
+@app.route('/lincoln_case_scenario', methods=['POST'])
+def lincoln_case():
+    from lincoln_case_scenario import lincoln_case_scenario
+    data = request.json
+    case_thread_id = data.get('case_thread_id')
+    user_message = data.get('user_message')
+    if not case_thread_id or not user_message:
+        return jsonify({'error': 'Missing case_thread_id or user_message'}), 400
+    try:
+        previous_messages = ChatMessageLincolnCase.query.filter_by(
+            case_thread_id=case_thread_id
+        ).order_by(ChatMessageLincolnCase.timestamp.desc()).limit(6).all()
+        previous_messages = list(reversed(previous_messages))
+        previous_conversation = "\n".join(
+            [f"User: {msg.user_message}\nAI: {msg.bot_response or 'Processing...'}" for msg in previous_messages]
+        )
+        previous_conversation = truncate_text(previous_conversation, 1500)
+        logger.debug(f"Previous conversation token count: {count_tokens(previous_conversation)}")
 
-        # Handle the agent response
-        if isinstance(agent_response, dict):
-            bot_response = agent_response.get('message', agent_response.get('bot_response', 'Processing...'))
-        else:
-            bot_response = agent_response
-
-        # Save the bot response
-        new_message.bot_response = bot_response
-        db.session.commit()
-
-        # Check if it's a valid case study and update case_details if not set
-        validation_result = validate_case(user_message)
-        if "VALID CASE" in validation_result and not chat_thread.case_details:
-            chat_thread.case_details = user_message
-            db.session.commit()
-            logger.info(f"Updated case_details for thread {chat_thread_id}")
-
-        logger.info(f"Processed message for thread {chat_thread_id}")
+        result = lincoln_case_scenario(
+            case_thread_id=case_thread_id,
+            user_message=user_message,
+            previous_conversation=previous_conversation,
+            company_policies=COMPANY_POLICIES
+        )
+        bot_response = result.get('message', 'Processing...')
         return jsonify({
-            'chat_thread_id': chat_thread_id,
-            'user_message': user_message,
-            'bot_response': bot_response
+            'case_thread_id': case_thread_id,
+            'message': bot_response,
+            'follow_up': result.get('follow_up')
         })
     except Exception as e:
-        logger.error(f"Error in send_message: {e}")
+        logger.error(f"Error in lincoln_case: {e}")
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0')  # Bind to all interfaces for broader accessibility
+    app.run(debug=True, host='0.0.0.0')

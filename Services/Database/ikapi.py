@@ -2,20 +2,22 @@ import argparse
 import logging
 import json
 import http.client
-import urllib.request, urllib.parse, urllib.error
+import urllib.request
+import urllib.parse
+import urllib.error
 import multiprocessing
 import sys
 import time
 import os
 import re
 import subprocess
+from sqlalchemy.exc import OperationalError
 
-from database import db
-from models import APIResult, ChatThread, Combination_Keywords, Summary
-from app import app
+from app import app, db
+from models import APIResult, CombinationKeywords, CaseThread, Summary
 
 def print_usage(progname):
-    print(f"python {progname} -t token")
+    print(f"python {progname} -s token case_thread_id")
 
 class IKApi:
     def __init__(self, args):
@@ -23,7 +25,7 @@ class IKApi:
         self.headers = {'Authorization': f'Token {args.token}', 'Accept': 'application/json'}
         self.basehost = 'api.indiankanoon.org'
         self.queue = multiprocessing.Queue(20)
-        self.num_workers = args.numworkers
+        self.num_workers = min(args.numworkers, 5)
         self.maxpages = args.maxpages
         self.addedtoday = args.addedtoday
         self.fromdate = args.fromdate
@@ -34,10 +36,7 @@ class IKApi:
             self.maxpages = 100
 
         with app.app_context():
-            db.session.execute(db.text("PRAGMA journal_mode=WAL;"))
-            db.session.execute(db.text("PRAGMA busy_timeout = 15000;"))
-            db.session.commit()
-            self.logger.debug("WAL mode and busy timeout set for SQLite")
+            self.logger.debug("Initialized IKApi with database session")
 
     def call_api_direct(self, url):
         connection = http.client.HTTPSConnection(self.basehost)
@@ -54,12 +53,12 @@ class IKApi:
             try:
                 results = self.call_api_direct(url)
             except Exception as e:
-                self.logger.warning('Error in call_api %s %s', url, e)
+                self.logger.warning(f'Error in call_api {url}: {e}')
                 count += 1
                 time.sleep(count * 1)
                 continue
             if results is None or (isinstance(results, str) and re.match('error code:', results)):
-                self.logger.warning('Error in call_api %s %s', url, results)
+                self.logger.warning(f'Error in call_api {url}: {results}')
                 count += 1
                 time.sleep(count * 1)
             else:
@@ -80,7 +79,7 @@ class IKApi:
         self.logger.debug(f"Search query '{q}' at page {pagenum}: {response[:100]}...")
         return response
 
-    def save_search_results(self, q, chat_thread_id, maxpages=None, limit=3):
+    def save_search_results(self, q, case_thread_id, maxpages=None, limit=3):
         if maxpages is None:
             maxpages = self.maxpages
 
@@ -92,83 +91,79 @@ class IKApi:
         while pagenum < maxpages and processed_count < limit:
             results = self.search(q, pagenum, self.maxpages)
             if not results:
-                self.logger.warning('No results for query: %s, pagenum: %d', q, pagenum)
+                self.logger.warning(f'No results for query: {q}, pagenum: {pagenum}')
                 break
 
             try:
                 obj = json.loads(results)
             except json.JSONDecodeError as e:
-                self.logger.error('Failed to parse JSON response: %s', e)
+                self.logger.error(f'Failed to parse JSON response: {e}')
                 break
 
             if 'errmsg' in obj:
-                self.logger.warning('Error: %s, pagenum: %d q: %s', obj['errmsg'], pagenum, q)
+                self.logger.warning(f'Error: {obj["errmsg"]}, pagenum: {pagenum} q: {q}')
                 break
             if 'docs' not in obj or len(obj['docs']) <= 0:
                 break
 
             docs = obj['docs'][:limit - processed_count]
-            self.logger.warning('Num results: %d (limited to %d remaining), pagenum: %d found: %s q: %s',
-                                len(docs), limit - processed_count, pagenum, obj.get('found', 'unknown'), q)
+            self.logger.warning(f'Num results: {len(docs)} (limited to {limit - processed_count} remaining), pagenum: {pagenum} found: {obj.get("found", "unknown")} q: {q}')
 
             for doc in docs:
                 if processed_count >= limit:
                     break
                 docid = doc['tid']
-                title = doc['title']
                 jsonstr = self.fetch_doc(docid)
                 try:
                     d = json.loads(jsonstr)
                     if 'errmsg' in d:
-                        self.logger.error('Error fetching doc %s: %s', docid, d['errmsg'])
+                        self.logger.error(f'Error fetching doc {docid}: {d["errmsg"]}')
                         continue
                     responses.append((jsonstr, docid))
                     processed_count += 1
                 except Exception as e:
-                    self.logger.error('Error processing doc %s: %s', docid, e)
+                    self.logger.error(f'Error processing doc {docid}: {e}')
             pagenum += 1
 
-        # Deduplicate based on existing APIResult entries for this chat_thread_id
-        with app.app_context():
-            existing_tids = {r.tid for r in APIResult.query.filter_by(chat_thread_id=chat_thread_id).all()}
-            seen_tids = set(existing_tids)
-            unique_responses = []
-            for response, tid in responses:
-                if tid not in seen_tids:
-                    seen_tids.add(tid)
-                    unique_responses.append((response, tid))
-                    docids.append(tid)
-                else:
-                    self.logger.debug(f"Skipped duplicate tid {tid} for chat_thread_id {chat_thread_id}")
+        # Save results without retries
+        try:
+            with app.app_context():
+                existing_tids = {r.tid for r in APIResult.query.filter_by(case_thread_id=case_thread_id).all()}
+                seen_tids = set(existing_tids)
+                unique_responses = []
+                for response, tid in responses:
+                    if tid not in seen_tids:
+                        seen_tids.add(tid)
+                        unique_responses.append((response, tid))
+                        docids.append(tid)
+                    else:
+                        self.logger.debug(f"Skipped duplicate tid {tid} for case_thread_id {case_thread_id}")
 
-        # Save unique responses
-        for response, tid in unique_responses:
-            self.logger.info(f'Saving response for tid {tid}')
-            if not self.save_json_to_db(response, chat_thread_id, tid):
-                self.logger.error(f"Failed to save response for tid {tid} for query {q}")
+                for response, tid in unique_responses:
+                    self.logger.info(f'Saving response for tid {tid}')
+                    if not self.save_json_to_db(response, case_thread_id, tid):
+                        self.logger.error(f"Failed to save response for tid {tid} for query {q}")
+                db.session.commit()
+        except OperationalError as e:
+            self.logger.error(f"Database error: {e}")
+            if "SSL error" in str(e):
+                self.logger.error("SSL error detected. Check RDS SSL configuration.")
+            raise
 
         self.logger.info(f"Processed {len(docids)} unique docs for query '{q}'")
         return docids
 
-    def save_json_to_db(self, results, chat_thread_id, tid=None):
+    def save_json_to_db(self, results, case_thread_id, tid=None):
         try:
             with app.app_context():
-                if tid is None:
-                    try:
-                        json_data = json.loads(results)
-                        tid = json_data.get("tid")
-                    except json.JSONDecodeError:
-                        self.logger.warning("Failed to parse tid from results JSON")
-                        tid = None
-
                 api_result = APIResult(
-                    chat_thread_id=chat_thread_id,
+                    case_thread_id=case_thread_id,
                     result=results,
                     tid=tid
                 )
                 db.session.add(api_result)
                 db.session.commit()
-                self.logger.debug(f"Saved result to APIResult for chat_thread_id {chat_thread_id}, tid {tid}: {results[:100]}...")
+                self.logger.debug(f"Saved result to APIResult for case_thread_id {case_thread_id}, tid {tid}")
                 return True
         except Exception as e:
             self.logger.error(f"Failed to save JSON to database: {e}")
@@ -186,16 +181,17 @@ class IKApi:
         return q
 
     def worker(self):
-        while True:
-            task = self.queue.get()
-            if task is None:
-                break
-            q, chat_thread_id = task
-            self.logger.info(f"Processing query: {q}")
-            self.save_search_results(q, chat_thread_id)
-            self.logger.info(f"Done with query: {q}")
+        with app.app_context():
+            while True:
+                task = self.queue.get()
+                if task is None:
+                    break
+                q, case_thread_id = task
+                self.logger.info(f"Processing query: {q}")
+                self.save_search_results(q, case_thread_id)
+                self.logger.info(f"Done with query: {q}")
 
-    def execute_tasks(self, queries, chat_thread_id=None):
+    def execute_tasks(self, queries, case_thread_id=None):
         unique_queries = list(dict.fromkeys(queries))
         self.logger.info(f"Reduced {len(queries)} queries to {len(unique_queries)} unique queries")
 
@@ -207,8 +203,8 @@ class IKApi:
 
         for q in unique_queries:
             q = self.make_query(q)
-            self.logger.debug(f"Queueing query: {q} for chat_thread_id {chat_thread_id}")
-            self.queue.put((q, chat_thread_id))
+            self.logger.debug(f"Queueing query: {q} for case_thread_id {case_thread_id}")
+            self.queue.put((q, case_thread_id))
 
         for process in workers:
             self.queue.put(None)
@@ -218,34 +214,63 @@ class IKApi:
 
         self.logger.info("All worker processes completed.")
 
-        # Trigger summarization script
-        self.logger.info(f"Triggering openai_json_summ.py for chat_thread_id {chat_thread_id}")
-        try:
-            subprocess.run(["python", "openai_json_summ.py"], check=True, cwd=os.path.dirname(__file__))
-            self.logger.info("Summary script completed successfully")
-        except subprocess.CalledProcessError as e:
-            self.logger.error(f"Failed to run summary script: {e}")
-            return
-
-        # Verify summaries are stored
+    def process(self, case_thread_id):
         with app.app_context():
-            summary_count = Summary.query.filter_by(chat_thread_id=chat_thread_id).count()
-            self.logger.info(f"Found {summary_count} summaries for chat_thread_id {chat_thread_id}")
-            if summary_count == 0:
-                self.logger.error("No summaries found after summarization. Skipping refinement.")
-                return
+            case_thread = db.session.get(CaseThread, case_thread_id)
+            if not case_thread:
+                self.logger.error(f"No case thread found for ID {case_thread_id}")
+                return {"error": "Invalid case_thread_id"}
 
-        # Trigger refinement script
-        self.logger.info(f"Triggering llama_context_stream.py for chat_thread_id {chat_thread_id}")
+            self.logger.info(f"Checking status for case_thread_id {case_thread_id}: {case_thread.status}, api_fetched: {case_thread.api_fetched}")
+            if case_thread.status == 'completed':
+                self.logger.info(f"Case thread {case_thread_id} already processed (status: {case_thread.status}). Skipping pipeline.")
+                return {"status": "already_completed"}
+
+            if case_thread.api_fetched:
+                self.logger.info(f"API already fetched for case_thread_id {case_thread_id}. Skipping API calls.")
+            else:
+                combinations = CombinationKeywords.query.filter_by(case_thread_id=case_thread_id).all()
+                if not combinations:
+                    self.logger.error(f"No combination keywords found for case thread {case_thread_id}!")
+                    return {"error": "No combination keywords found"}
+
+                queries = [combo.combination for combo in combinations]
+                self.logger.info(f"Found {len(queries)} combination keywords: {queries}")
+
+                self.execute_tasks(queries, case_thread_id)
+
+                # Retry committing api_fetched
+                max_retries = 3
+                for attempt in range(max_retries):
+                    try:
+                        with app.app_context():
+                            case_thread = db.session.get(CaseThread, case_thread_id)
+                            case_thread.api_fetched = True
+                            db.session.commit()
+                            self.logger.info(f"Set api_fetched to True for case_thread_id {case_thread_id}")
+                            break
+                    except OperationalError as e:
+                        self.logger.error(f"Attempt {attempt + 1}/{max_retries} failed to commit api_fetched: {e}")
+                        if attempt == max_retries - 1:
+                            raise
+                        time.sleep(2 ** attempt)  # Exponential backoff: 2s, 4s, etc.
+
+        # Trigger openai_json_summ.py
+        self.logger.info(f"Triggering openai_json_summ.py for case_thread_id {case_thread_id}")
         try:
             subprocess.run(
-                ["python", "llama_context_stream.py", str(chat_thread_id)],
-                check=True, cwd=os.path.dirname(__file__)
+                ["python", "openai_json_summ.py", str(case_thread_id)],
+                check=True,
+                timeout=600
             )
-            self.logger.info("Refinement script completed successfully")
+            self.logger.info("openai_json_summ.py completed successfully")
+            return {"status": "success"}
+        except subprocess.TimeoutExpired as e:
+            self.logger.error(f"openai_json_summ.py timed out: {e}")
+            return {"error": "openai_json_summ.py timed out"}
         except subprocess.CalledProcessError as e:
-            self.logger.error(f"Failed to run llama_context_stream.py: {e}")
-
+            self.logger.error(f"openai_json_summ.py failed: {e}")
+            return {"error": "openai_json_summ.py failed"}
 
 def get_arg_parser():
     parser = argparse.ArgumentParser(description='Fetch from api.indiankanoon.org and save to DB', add_help=True)
@@ -253,16 +278,17 @@ def get_arg_parser():
     parser.add_argument('-g', '--logfile', dest='logfile', action='store', required=False, default=None, help='log file')
     parser.add_argument('-s', '--sharedtoken', dest='token', action='store', required=True, help='api.ik shared token')
     parser.add_argument('-p', '--maxpages', type=int, dest='maxpages', action='store', default=1, help='max search result pages')
-    parser.add_argument('-N', '--workers', type=int, dest='numworkers', action='store', default=5, help='num workers')
+    parser.add_argument('-N', '--numworkers', type=int, dest='numworkers', action='store', default=5, help='num workers')
     parser.add_argument('-f', '--fromdate', dest='fromdate', action='store', required=False, help='from date in DD-MM-YYYY')
     parser.add_argument('-t', '--todate', dest='todate', action='store', required=False, help='to date in DD-MM-YYYY')
     parser.add_argument('-a', '--addedtoday', dest='addedtoday', action='store_true', default=False, help='documents added today')
     parser.add_argument('-S', '--sortby', dest='sortby', action='store', required=False, help='sort by (mostrecent|leastrecent)')
+    parser.add_argument('case_thread_id', type=int, help='ID of the case thread to process')
     return parser
 
 def setup_logging(level, filename=None):
     leveldict = {'critical': logging.CRITICAL, 'error': logging.ERROR, 'warning': logging.WARNING, 'info': logging.INFO, 'debug': logging.DEBUG}
-    loglevel = leveldict[level]
+    loglevel = leveldict.get(level.lower(), logging.INFO)
     logformat = '%(asctime)s: %(name)s: %(levelname)s %(message)s'
     dateformat = '%Y-%m-%d %H:%M:%S'
     if filename:
@@ -270,25 +296,17 @@ def setup_logging(level, filename=None):
     else:
         logging.basicConfig(level=loglevel, format=logformat, datefmt=dateformat)
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = get_arg_parser()
     args = parser.parse_args()
     setup_logging(args.loglevel, args.logfile)
     ikapi = IKApi(args)
 
     with app.app_context():
-        latest_thread = ChatThread.query.order_by(ChatThread.created_at.desc()).first()
-        if not latest_thread:
-            ikapi.logger.error('No chat threads found in the database!')
-            sys.exit(1)
+        result = ikapi.process(args.case_thread_id)
+        print(json.dumps(result))
 
-        chat_thread_id = latest_thread.id
-        combinations = Combination_Keywords.query.filter_by(chat_thread_id=chat_thread_id).all()
-        if not combinations:
-            ikapi.logger.error(f'No combination keywords found for chat thread {chat_thread_id}!')
-            sys.exit(1)
-
-        queries = [combo.combination for combo in combinations]
-        ikapi.logger.info(f"Found {len(queries)} combination keywords for thread {chat_thread_id}: {queries}")
-
-    ikapi.execute_tasks(queries, chat_thread_id)
+    if result.get("status") in ["success", "already_completed"]:
+        sys.exit(0)
+    else:
+        sys.exit(1)

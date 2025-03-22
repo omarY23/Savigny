@@ -6,3 +6,5 @@ Model/llama-aprh2.py
 API/summary_errors.log
 .env
 Services/Database/instance/your_database.db
+Services/Database/migrations
+Services/Database/certs
