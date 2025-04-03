@@ -1,10 +1,12 @@
 # app.py
 import os
+import sys
+sys.path.append(os.path.dirname(__file__))  # Ensure current directory is in path
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from flask_migrate import Migrate
-from models import db, User, CaseThread, ChatMessageLincolnChat, ChatMessageLincolnCase
-from legal_chat_agent import handle_legal_chat
+from database import db  # Import db from database.py
 import logging
 import uuid
 import tiktoken
@@ -26,11 +28,18 @@ app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
     'pool_pre_ping': True
 }
 
-logging.basicConfig(level=logging.DEBUG)
-logger = logging.getLogger(__name__)
-
 db.init_app(app)
 migrate = Migrate(app, db)
+
+# Import models and dependent modules after db is initialized
+from models import User, CaseThread, ChatMessageLincolnChat, ChatMessageLincolnCase, \
+    ContractThread, ContractMessage, SampleContract, ReferenceContract, \
+    DraftedContract, DraftedContractSection, TemplateContract
+from legal_chat_agent import handle_legal_chat
+from lincoln_contract import lincoln_contract_scenario, edit_section_endpoint, edit_whole_contract_endpoint, parse_initial_details
+
+logging.basicConfig(level=logging.DEBUG)
+logger = logging.getLogger(__name__)
 
 def count_tokens(text):
     try:
@@ -58,7 +67,7 @@ COMPANY_POLICIES = """
 COMPANY_POLICIES = truncate_text(COMPANY_POLICIES, 500)
 logger.debug(f"Company policies token count: {count_tokens(COMPANY_POLICIES)}")
 
-# Lincoln Chat Routes (unchanged for brevity)
+# Lincoln Chat Routes
 @app.route('/get_chat_threads', methods=['GET'])
 def get_chat_threads():
     try:
@@ -326,6 +335,155 @@ def lincoln_case():
         })
     except Exception as e:
         logger.error(f"Error in lincoln_case: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/lincoln_contract', methods=['POST'])
+def lincoln_contract():
+    try:
+        data = request.json
+        doc_type = data.get('doc_type')
+        initial_details = data.get('initial_details')
+        reference_contract = data.get('reference_contract')
+        
+        if not doc_type or not initial_details or not reference_contract:
+            logger.warning("Missing doc_type, initial_details, or reference_contract")
+            return jsonify({'error': 'Document type, initial details, and reference contract are required'}), 400
+        
+        result = lincoln_contract_scenario(
+            doc_type=doc_type,
+            initial_details=initial_details,
+            reference_contract=reference_contract
+        )
+        
+        logger.info(f"Generated initial contract for doc_type: {doc_type}")
+        return jsonify({
+            'message': result['message'],
+            'sections': result['sections'],
+            'details': result['details'],
+            'doc_type': result['doc_type'],
+            'company_name': result['company_name'],
+            'contract_thread_id': result['contract_thread_id']  # Added contract_thread_id
+        })
+    except Exception as e:
+        logger.error(f"Error in lincoln_contract: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/lincoln_contract/edit_section', methods=['POST'])
+def edit_contract_section():
+    try:
+        data = request.json
+        logger.debug(f"Received payload: {data}")
+        index = data.get('index')
+        sections = data.get('sections')
+        contract_details = data.get('details')
+        doc_type = data.get('doc_type')
+        company_name = data.get('company_name')
+        changes = data.get('changes', 'none')
+        contract_thread_id = data.get('contract_thread_id')  # Added contract_thread_id
+        
+        if index is None or not sections or not contract_details or not doc_type or not company_name or not contract_thread_id:
+            logger.warning("Missing required fields for editing section")
+            return jsonify({'error': 'All fields (index, sections, details, doc_type, company_name, contract_thread_id) are required'}), 400
+        
+        revised_sections = edit_section_endpoint(index, sections, contract_details, doc_type, company_name, changes, contract_thread_id)
+        
+        logger.info(f"Edited section {index} for {doc_type}")
+        return jsonify({
+            'message': f"Section {index} edited successfully.",
+            'sections': revised_sections
+        })
+    except Exception as e:
+        logger.error(f"Error in edit_section: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/lincoln_contract/edit_whole', methods=['POST'])
+def edit_whole_contract():
+    try:
+        data = request.json
+        sections = data.get('sections')
+        contract_details = data.get('details')
+        doc_type = data.get('doc_type')
+        company_name = data.get('company_name')
+        global_changes = data.get('global_changes', 'none')
+        contract_thread_id = data.get('contract_thread_id')  # Added contract_thread_id
+        
+        if not sections or not contract_details or not doc_type or not company_name or not contract_thread_id:
+            logger.warning("Missing required fields for editing whole contract")
+            return jsonify({'error': 'All fields (sections, details, doc_type, company_name, contract_thread_id) are required'}), 400
+        
+        revised_sections = edit_whole_contract_endpoint(sections, contract_details, doc_type, company_name, global_changes, contract_thread_id)
+        
+        logger.info(f"Edited entire contract for {doc_type}")
+        return jsonify({
+            'message': "Entire contract edited successfully.",
+            'sections': revised_sections
+        })
+    except Exception as e:
+        logger.error(f"Error in edit_whole_contract: {e}")
+        return jsonify({'error': str(e)}), 500
+    
+@app.route('/get_contract_history/<contract_thread_id>', methods=['GET'])
+def get_contract_history(contract_thread_id):
+    try:
+        # Fetch contract thread
+        contract_thread = db.session.get(ContractThread, contract_thread_id)
+        if not contract_thread:
+            return jsonify({'error': 'Invalid contract_thread_id'}), 404
+        
+        # Log contract details for debugging
+        logger.debug(f"Contract details for thread {contract_thread_id}: {contract_thread.contract_details}")
+
+        # Fetch sections
+        contract_sections = DraftedContractSection.query.filter_by(
+            contract_thread_id=contract_thread_id
+        ).order_by(DraftedContractSection.order_index).all()
+        sections = [
+            {
+                'section': sec.section_title,
+                'content': sec.content
+            } for sec in contract_sections
+        ]
+        
+        # Fetch full contract
+        drafted_contract = DraftedContract.query.filter_by(
+            contract_thread_id=contract_thread_id
+        ).first()
+        full_contract = drafted_contract.content if drafted_contract else ""
+
+        # Parse details safely
+        details = parse_initial_details(contract_thread.contract_details or "")
+        doc_type = details.get('doc_type', 'Unknown')
+        company_name = details.get('parties', ['Unknown'])[0] if 'parties' in details else 'Unknown'
+
+        logger.info(f"Fetched contract history for thread {contract_thread_id}")
+        return jsonify({
+            'contract_thread_id': contract_thread_id,
+            'sections': sections,
+            'full_contract': full_contract,
+            'details': details,
+            'doc_type': doc_type,
+            'company_name': company_name
+        })
+    except Exception as e:
+        logger.error(f"Error in get_contract_history: {e}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/get_contract_threads', methods=['GET'])
+def get_contract_threads():
+    try:
+        threads = ContractThread.query.all()
+        thread_list = [
+            {
+                "id": thread.id,
+                "prompt": thread.prompt,
+                "created_at": thread.created_at.isoformat(),
+                "status": thread.status
+            } for thread in threads
+        ]
+        logger.info("Fetched contract threads successfully.")
+        return jsonify({'threads': thread_list})
+    except Exception as e:
+        logger.error(f"Error in get_contract_threads: {e}")
         return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
