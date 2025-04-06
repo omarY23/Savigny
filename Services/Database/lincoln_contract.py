@@ -1,5 +1,5 @@
-# lincoln_contract.py
 import logging
+import time
 from sentence_transformers import SentenceTransformer
 import chromadb
 from nltk.tokenize import sent_tokenize
@@ -120,7 +120,24 @@ Your goal is to subtly maximize {company_name}'s rights and protections in a way
 {f'Apply these edits: {edits}' if edits else ''}  
 Return only the modified clause text, avoiding aggressive or obvious overreach."""
     
-    return agent.run(prompt).content.strip()
+    max_retries = 5
+    retry_delay = 10  # Initial delay in seconds
+
+    for attempt in range(max_retries):
+        try:
+            response = agent.run(prompt)
+            return response.content.strip()
+        except Exception as e:
+            if "429" in str(e) or "rate limit" in str(e).lower():
+                if attempt == max_retries - 1:
+                    logger.error("Max retries reached. Unable to process request due to rate limits.")
+                    raise
+                logger.warning(f"Rate limit exceeded. Retrying after {retry_delay} seconds (attempt {attempt + 1}/{max_retries})...")
+                time.sleep(retry_delay)
+                retry_delay += 5  # Exponential backoff
+            else:
+                logger.error(f"Error drafting clause {section['section']}: {str(e)}")
+                raise
 
 def get_fallback_reference(doc_type):
     template = TemplateContract.query.filter_by(contract_type=doc_type).first()
@@ -161,6 +178,7 @@ def edit_section(index, sections, contract_details, doc_type, agent, company_nam
     return sections
 
 def edit_whole_contract(sections, contract_details, doc_type, agent, company_name, global_changes, contract_thread_id):
+    # Generate the revised sections
     revised_sections = []
     try:
         for i, section in enumerate(sections):
@@ -174,31 +192,17 @@ def edit_whole_contract(sections, contract_details, doc_type, agent, company_nam
                 {"section": section['section'], "clause_type": section['section'].lower().replace(" ", "_").replace(".", "")},
                 retrieved_clause, contract_details, doc_type, agent, company_name, edits=global_changes
             )
-            # Create a new section record instead of updating
-            new_section = DraftedContractSection(
-                contract_thread_id=contract_thread_id,
-                section_title=section['section'],
-                content=revised_clause,
-                order_index=i
-            )
-            db.session.add(new_section)
             revised_sections.append({"section": section['section'], "content": revised_clause})
 
-        # Create a new full contract record instead of updating
-        full_draft = "\n\n".join(f"{sec['section']}\n{sec['content']}" for sec in revised_sections)
-        new_drafted_contract = DraftedContract(
-            contract_thread_id=contract_thread_id,
-            content=full_draft
-        )
-        db.session.add(new_drafted_contract)
-        
-        db.session.commit()
-        logger.info(f"Created new draft for contract thread {contract_thread_id}")
+        # Return only the revised sections
+        response = {
+            "revised_sections": revised_sections,
+            "message": f"Contract edited successfully, favoring {company_name}. Consult a legal professional for compliance."
+        }
+        return response
     except Exception as e:
         logger.error(f"Error in edit_whole_contract: {e}")
-        db.session.rollback()
         raise
-    return revised_sections
 
 def lincoln_contract_scenario(doc_type=None, initial_details=None, reference_contract=None, user_id=1):
     agent = initialize_agent()
@@ -214,7 +218,7 @@ def lincoln_contract_scenario(doc_type=None, initial_details=None, reference_con
         status="drafting"
     )
     db.session.add(contract_thread)
-    db.session.commit()
+    db.session.commit()  # Commit the contract_thread to get its ID
 
     ref_text = reference_contract if reference_contract else get_fallback_reference(doc_type)
     
@@ -224,6 +228,7 @@ def lincoln_contract_scenario(doc_type=None, initial_details=None, reference_con
             content=reference_contract
         )
         db.session.add(ref_contract)
+        db.session.commit()  # Commit the reference contract
 
     details = parse_initial_details(initial_details)
     logger.debug(f"DEBUG: Final details = {details}")
@@ -236,7 +241,8 @@ def lincoln_contract_scenario(doc_type=None, initial_details=None, reference_con
     company_name = details.get("parties", ["Disclosing Party"])[0]
     logger.info(f"Acting as legal advisor for {company_name}. Reference has {total_tokens:.0f} tokens. Drafting all sections at once.")
     
-    for i, section in enumerate(template):
+    # Step 1: Create the full draft content
+    for section in template:
         results = clause_collection.query(
             query_embeddings=[embedder.encode(section["clause_type"]).tolist()],
             n_results=1,
@@ -245,22 +251,29 @@ def lincoln_contract_scenario(doc_type=None, initial_details=None, reference_con
         retrieved_clause = results["documents"][0][0] if results["documents"] and results["documents"][0] else "Default content."
         clause = draft_clause(section, retrieved_clause, details, doc_type, agent, company_name)
         sections.append({"section": section['section'], "content": clause})
-        
-        drafted_section = DraftedContractSection(
-            contract_thread_id=contract_thread.id,
-            section_title=section['section'],
-            content=clause,
-            order_index=i
-        )
-        db.session.add(drafted_section)
 
     full_draft = "\n\n".join(f"{sec['section']}\n{sec['content']}" for sec in sections)
+    
+    # Step 2: Create and flush DraftedContract to get its ID
     drafted_contract = DraftedContract(
         contract_thread_id=contract_thread.id,
         content=full_draft
     )
     db.session.add(drafted_contract)
+    db.session.flush()  # Flush to generate drafted_contract.id without committing yet
 
+    # Step 3: Create DraftedContractSection objects with the drafted_contract_id
+    for i, section in enumerate(sections):
+        drafted_section = DraftedContractSection(
+            contract_thread_id=contract_thread.id,
+            drafted_contract_id=drafted_contract.id,  # Use the generated ID
+            section_title=section['section'],
+            content=section['content'],
+            order_index=i
+        )
+        db.session.add(drafted_section)
+
+    # Step 4: Update contract status and commit everything
     contract_thread.status = "drafted"
     db.session.commit()
 
@@ -279,7 +292,17 @@ def edit_section_endpoint(index, sections, contract_details, doc_type, company_n
 
 def edit_whole_contract_endpoint(sections, contract_details, doc_type, company_name, global_changes, contract_thread_id):
     agent = initialize_agent()
-    return edit_whole_contract(sections, contract_details, doc_type, agent, company_name, global_changes, contract_thread_id)
+    response = edit_whole_contract(sections, contract_details, doc_type, agent, company_name, global_changes, contract_thread_id)
+    
+    # Format the response for display (only revised_sections)
+    formatted_response = {
+        "message": response["message"],
+        "contract_display": {
+            "edited_contract": "\n\n".join(f"{sec['section']}\n{sec['content']}" for sec in response["revised_sections"])
+        },
+        "revised_sections": response["revised_sections"]
+    }
+    return formatted_response
 
 if __name__ == "__main__":
     import nltk
@@ -303,3 +326,16 @@ if __name__ == "__main__":
     print("\nInitial Draft:")
     for sec in result["sections"]:
         print(f"{sec['section']}\n{sec['content']}\n")
+
+    # Simulate editing the whole contract
+    edited_result = edit_whole_contract_endpoint(
+        sections=result["sections"],
+        contract_details=result["details"],
+        doc_type=result["doc_type"],
+        company_name=result["company_name"],
+        global_changes="Enhance clarity and add protective clauses for TechCorp",
+        contract_thread_id=result["contract_thread_id"]
+    )
+    print("\nEdited Contract Output:")
+    print("### New Edited Contract")
+    print(edited_result["contract_display"]["edited_contract"])

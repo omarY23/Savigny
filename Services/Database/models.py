@@ -8,7 +8,6 @@ class User(db.Model):
     case_threads = db.relationship('CaseThread', backref='user', lazy=True)
     contract_threads = db.relationship('ContractThread', backref='user', lazy=True)
 
-# Rest of your models (unchanged)
 class ChatMessageLincolnChat(db.Model):
     __tablename__ = 'chat_message_lincoln_chat'
     id = db.Column(db.Integer, primary_key=True)
@@ -119,6 +118,7 @@ class DraftedContractSection(db.Model):
     __tablename__ = 'drafted_contract_section'
     id = db.Column(db.Integer, primary_key=True)
     contract_thread_id = db.Column(db.Integer, db.ForeignKey('contract_thread.id'), nullable=False)
+    drafted_contract_id = db.Column(db.Integer, db.ForeignKey('drafted_contract.id'), nullable=False)  
     section_title = db.Column(db.String(255), nullable=False)
     content = db.Column(db.Text, nullable=False)
     order_index = db.Column(db.Integer, nullable=False)
