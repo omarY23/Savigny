@@ -1,14 +1,13 @@
-// src/Pages/ContractPage/ContractPage.jsx
 import React, { useState } from 'react';
 
 const ContractPage = () => {
   const [docType, setDocType] = useState('');
   const [initialDetails, setInitialDetails] = useState('');
   const [referenceContract, setReferenceContract] = useState('');
-  const [sections, setSections] = useState([]);
+  const [drafts, setDrafts] = useState([]); // Array of drafts, each with { sections, created_at, isEdited: boolean }
   const [details, setDetails] = useState({});
   const [companyName, setCompanyName] = useState('');
-  const [contractThreadId, setContractThreadId] = useState(null); // New state for contract_thread_id
+  const [contractThreadId, setContractThreadId] = useState(null);
   const [editIndex, setEditIndex] = useState(null);
   const [editChanges, setEditChanges] = useState('');
   const [globalChanges, setGlobalChanges] = useState('');
@@ -19,10 +18,10 @@ const ContractPage = () => {
   const handleGenerate = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setSections([]);
+    setDrafts([]);
     setMessage('');
     setError('');
-    setContractThreadId(null); // Reset contract_thread_id
+    setContractThreadId(null);
 
     try {
       const response = await fetch('http://localhost:5000/lincoln_contract', {
@@ -38,11 +37,11 @@ const ContractPage = () => {
       const data = await response.json();
       if (response.ok) {
         setMessage(data.message);
-        setSections(data.sections);
+        setDrafts([{ sections: data.sections, created_at: new Date().toISOString(), isEdited: false }]);
         setDetails(data.details);
         setCompanyName(data.company_name);
         setDocType(data.doc_type);
-        setContractThreadId(data.contract_thread_id); // Store contract_thread_id
+        setContractThreadId(data.contract_thread_id);
       } else {
         setError(`Error: ${data.error}`);
       }
@@ -53,28 +52,32 @@ const ContractPage = () => {
     }
   };
 
-  const handleEditSection = async (index) => {
+  const handleEditSection = async (draftIndex, sectionIndex) => {
     setLoading(true);
     setError('');
 
+    const draft = drafts[draftIndex];
+    const sections = draft.sections;
     try {
       const response = await fetch('http://localhost:5000/lincoln_contract/edit_section', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          index,
+          index: sectionIndex,
           sections,
           details,
           doc_type: docType,
           company_name: companyName,
-          contract_thread_id: contractThreadId, // Include contract_thread_id
+          contract_thread_id: contractThreadId,
           changes: editChanges || 'none',
         }),
       });
 
       const data = await response.json();
       if (response.ok) {
-        setSections(data.sections);
+        const newSections = [...sections];
+        newSections[sectionIndex] = data.sections[sectionIndex];
+        setDrafts([...drafts, { sections: newSections, created_at: new Date().toISOString(), isEdited: false }]);
         setMessage(data.message);
         setEditIndex(null);
         setEditChanges('');
@@ -92,23 +95,32 @@ const ContractPage = () => {
     setLoading(true);
     setError('');
 
+    const latestDraft = drafts[drafts.length - 1];
+    const sectionsToEdit = latestDraft.sections;
     try {
       const response = await fetch('http://localhost:5000/lincoln_contract/edit_whole', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          sections,
+          sections: sectionsToEdit,
           details,
           doc_type: docType,
           company_name: companyName,
-          contract_thread_id: contractThreadId, // Include contract_thread_id
+          contract_thread_id: contractThreadId,
           global_changes: globalChanges || 'none',
         }),
       });
 
       const data = await response.json();
       if (response.ok) {
-        setSections(data.sections);
+        setDrafts([
+          ...drafts,
+          {
+            sections: data.revised_sections,
+            created_at: new Date().toISOString(),
+            isEdited: true,
+          },
+        ]);
         setMessage(data.message);
         setGlobalChanges('');
       } else {
@@ -186,56 +198,74 @@ const ContractPage = () => {
 
       {message && <p style={{ marginTop: '20px' }}>{message}</p>}
 
-      {sections.length > 0 && (
+      {drafts.length > 0 && (
         <div style={{ marginTop: '20px' }}>
-          <h3>Drafted Contract</h3>
-          {sections.map((sec, index) => (
-            <div key={index} style={{ marginBottom: '15px', padding: '10px', border: '1px solid #ddd', borderRadius: '4px' }}>
-              <h4>{sec.section}</h4>
-              <p style={{ whiteSpace: 'pre-wrap' }}>{sec.content}</p>
-              <button
-                onClick={() => setEditIndex(index)}
-                style={{ backgroundColor: '#007BFF', color: 'white', padding: '5px 10px', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
-              >
-                Edit Section
-              </button>
-              {editIndex === index && (
-                <div style={{ marginTop: '10px' }}>
-                  <textarea
-                    value={editChanges}
-                    onChange={(e) => setEditChanges(e.target.value)}
-                    rows="3"
-                    placeholder="Enter changes for this section (e.g., 'Add a clause for late payment penalties')"
-                    style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }}
-                  />
-                  <button
-                    onClick={() => handleEditSection(index)}
-                    disabled={loading}
+          <h3>Contract Draft History</h3>
+          <div style={{ maxHeight: '500px', overflowY: 'auto', border: '1px solid #ddd', padding: '10px', borderRadius: '4px' }}>
+            {drafts.map((draft, draftIndex) => (
+              <div key={draftIndex} style={{ marginBottom: '30px' }}>
+                <h4 style={{ color: '#007BFF' }}>
+                  {draft.isEdited ? 'Edited Contract' : 'Initial Contract'} (Created: {draft.created_at})
+                </h4>
+                {draft.sections.map((sec, sectionIndex) => (
+                  <div
+                    key={sectionIndex}
                     style={{
-                      backgroundColor: '#28A745',
-                      color: 'white',
-                      padding: '5px 10px',
-                      border: 'none',
+                      marginBottom: '15px',
+                      padding: '10px',
+                      border: '1px solid #ddd',
                       borderRadius: '4px',
-                      cursor: loading ? 'not-allowed' : 'pointer',
-                      marginTop: '5px',
+                      backgroundColor: draft.isEdited ? '#e6ffe6' : '#f9f9f9',
                     }}
                   >
-                    {loading ? 'Saving...' : 'Save Changes'}
-                  </button>
-                  <button
-                    onClick={() => setEditIndex(null)}
-                    style={{ backgroundColor: '#6C757D', color: 'white', padding: '5px 10px', border: 'none', borderRadius: '4px', marginLeft: '10px' }}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
+                    <h6>{sec.section}</h6>
+                    <p style={{ whiteSpace: 'pre-wrap' }}>{sec.content}</p>
+                    <button
+                      onClick={() => setEditIndex(`${draftIndex}-${sectionIndex}`)}
+                      style={{ backgroundColor: '#007BFF', color: 'white', padding: '5px 10px', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+                    >
+                      Edit Section
+                    </button>
+                    {editIndex === `${draftIndex}-${sectionIndex}` && (
+                      <div style={{ marginTop: '10px' }}>
+                        <textarea
+                          value={editChanges}
+                          onChange={(e) => setEditChanges(e.target.value)}
+                          rows="3"
+                          placeholder="Enter changes for this section (e.g., 'Add a clause for late payment penalties')"
+                          style={{ width: '100%', padding: '8px', border: '1px solid #ddd', borderRadius: '4px', boxSizing: 'border-box' }}
+                        />
+                        <button
+                          onClick={() => handleEditSection(draftIndex, sectionIndex)}
+                          disabled={loading}
+                          style={{
+                            backgroundColor: '#28A745',
+                            color: 'white',
+                            padding: '5px 10px',
+                            border: 'none',
+                            borderRadius: '4px',
+                            cursor: loading ? 'not-allowed' : 'pointer',
+                            marginTop: '5px',
+                          }}
+                        >
+                          {loading ? 'Generating...' : 'Generate Edited Section'}
+                        </button>
+                        <button
+                          onClick={() => setEditIndex(null)}
+                          style={{ backgroundColor: '#6C757D', color: 'white', padding: '5px 10px', border: 'none', borderRadius: '4px', marginLeft: '10px' }}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
 
           <div style={{ marginTop: '20px' }}>
-            <h4>Edit Entire Contract</h4>
+            <h4>Edit Latest Contract</h4>
             <textarea
               value={globalChanges}
               onChange={(e) => setGlobalChanges(e.target.value)}
@@ -245,18 +275,18 @@ const ContractPage = () => {
             />
             <button
               onClick={handleEditWhole}
-              disabled={loading}
+              disabled={loading || drafts.length === 0}
               style={{
                 backgroundColor: '#28A745',
                 color: 'white',
                 padding: '10px 20px',
                 border: 'none',
                 borderRadius: '4px',
-                cursor: loading ? 'not-allowed' : 'pointer',
+                cursor: loading || drafts.length === 0 ? 'not-allowed' : 'pointer',
                 marginTop: '10px',
               }}
             >
-              {loading ? 'Saving...' : 'Apply Global Changes'}
+              {loading ? 'Generating...' : 'Generate New Edited Version'}
             </button>
           </div>
         </div>
