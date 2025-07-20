@@ -1,123 +1,155 @@
-// src/App.jsx
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, Outlet } from 'react-router-dom';
-import PastConversationsPage from './Pages/PastConversationsPage/PastConversationsPage.jsx';
-import StartNewChatPage from './Pages/StartNewChatPage/StartNewChatPage.jsx';
-import ChatHistoryPage from './Pages/ChatHistoryPage/ChatHistoryPage.jsx';
-import StartNewCasePage from './Pages/StartNewCasePage/StartNewCasePage.jsx';
-import CaseHistoryPage from './Pages/CaseHistoryPage/CaseHistoryPage.jsx';
+import React, { useState, useEffect, useRef } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import config from './../config.js'; // Import the config file
 import ContractPage from './Pages/ContractPage/ContractPage.jsx';
-import ContractHistoryPage from './Pages/ContractHistoryPage/ContractHistoryPage.jsx'; // New import
+import ContractHistoryPage from './Pages/ContractHistoryPage/ContractHistoryPage.jsx';
+import HomePage from './Pages/HomePage/HomePage.jsx';
+import ReviewPage from './Pages/ReviewPage/ReviewPage.jsx';
+import ReviewHistoryPage from './Pages/ReviewHistoryPage/ReviewHistoryPage.jsx';
+import ChatPage from './Pages/ChatPage/ChatPage.jsx';
+import CasePage from './Pages/CasePage/CasePage.jsx';
+import EmailPage from './Pages/EmailPage/EmailPage.jsx';
+import IconSideBar from './Pages/IconSidebar/IconSidebar.jsx';
+import './App.css';
 
-function App() {
-  const [activeTab, setActiveTab] = useState('chat');
+function AppContent() {
   const [contractThreads, setContractThreads] = useState([]);
+  const [reviewThreads, setReviewThreads] = useState([]);
+  const [overflowText, setOverflowText] = useState('');
+  const headerRef = useRef(null);
+  const location = useLocation(); // Get the current route
 
-  // Fetch contract threads when switching to contract tab
+  // Define routes where the sidebar should be hidden
+  const hideSidebarRoutes = ['/chat', '/case'];
+  const shouldHideSidebar = hideSidebarRoutes.some(route => 
+    location.pathname === route || location.pathname.startsWith(`${route}/`)
+  );
+
   useEffect(() => {
-    if (activeTab === 'contract') {
-      fetchContractThreads();
-    }
-  }, [activeTab]);
+    const fetchContractThreads = async () => {
+      try {
+        const response = await fetch(`${config.backendUrl}/get_contract_threads`);
+        if (!response.ok) {
+          throw new Error(`Failed to fetch contract threads: ${response.status}`);
+        }
+        const data = await response.json();
+        setContractThreads(data.threads || []);
+      } catch (error) {
+        console.error('Error fetching contract threads:', error);
+        setContractThreads([]);
+      }
+    };
 
-  const fetchContractThreads = async () => {
-    try {
-      const response = await fetch('http://127.0.0.1:5000/get_contract_threads');
-      const data = await response.json();
-      setContractThreads(data.threads);
-    } catch (error) {
-      console.error('Error fetching contract threads:', error);
+    const fetchReviewThreads = async () => {
+      try {
+        const response = await fetch(`${config.backendUrl}/get_review_threads`);
+        if (!response.ok) {
+          throw new Error(`Failed to fetch review threads: ${response.status}`);
+        }
+        const data = await response.json();
+        setReviewThreads(data.review_threads || []);
+      } catch (error) {
+        console.error('Error fetching review threads:', error);
+        setReviewThreads([]);
+      }
+    };
+
+    fetchContractThreads();
+    fetchReviewThreads();
+  }, []);
+
+  useEffect(() => {
+    if (!headerRef.current) return;
+
+    const calculateOverflow = () => {
+      const header = headerRef.current;
+      const containerHeight = header.parentElement.offsetWidth;
+      const tempSpan = document.createElement('span');
+      tempSpan.style.fontSize = '0.9rem';
+      tempSpan.style.fontFamily = '"Inter", sans-serif';
+      tempSpan.style.fontWeight = '500';
+      tempSpan.style.visibility = 'hidden';
+      tempSpan.style.position = 'absolute';
+      tempSpan.style.whiteSpace = 'nowrap';
+      tempSpan.style.display = 'inline-block';
+      tempSpan.textContent = header.textContent;
+      document.body.appendChild(tempSpan);
+
+      const textWidth = tempSpan.offsetWidth;
+      if (textWidth > containerHeight) {
+        const fullText = header.textContent;
+        let visibleText = '';
+
+        for (let i = 0; i < fullText.length; i++) {
+          tempSpan.textContent = fullText.substring(0, i + 1);
+          if (tempSpan.offsetWidth > containerHeight) {
+            visibleText = fullText.substring(0, i);
+            break;
+          }
+        }
+
+        const overflowingText = fullText.substring(visibleText.length);
+        setOverflowText(overflowingText);
+      } else {
+        setOverflowText('');
+      }
+
+      document.body.removeChild(tempSpan);
+    };
+
+    if (document.fonts) {
+      document.fonts.ready.then(() => {
+        const rafId = requestAnimationFrame(() => {
+          calculateOverflow();
+        });
+        return () => cancelAnimationFrame(rafId);
+      }).catch((err) => {
+        console.error('Font loading failed:', err);
+        const rafId = requestAnimationFrame(() => {
+          calculateOverflow();
+        });
+        return () => cancelAnimationFrame(rafId);
+      });
+    } else {
+      const rafId = requestAnimationFrame(() => {
+        calculateOverflow();
+      });
+      return () => cancelAnimationFrame(rafId);
     }
-  };
+  }, []);
 
   return (
-    <Router>
-      <div style={{ display: 'flex' }}>
-        {/* Sidebar with Tabs for Chat, Case, and Contract */}
-        <div style={{ width: '250px', padding: '20px', backgroundColor: '#F4F4F4' }}>
-          <div style={{ marginBottom: '20px' }}>
-            <button
-              onClick={() => setActiveTab('chat')}
-              style={{
-                padding: '10px',
-                marginRight: '10px',
-                backgroundColor: activeTab === 'chat' ? '#007BFF' : '#ccc',
-                color: 'white',
-                border: 'none',
-                borderRadius: '5px',
-                cursor: 'pointer',
-              }}
-            >
-              Lincoln Chat
-            </button>
-            <button
-              onClick={() => setActiveTab('case')}
-              style={{
-                padding: '10px',
-                marginRight: '10px',
-                backgroundColor: activeTab === 'case' ? '#007BFF' : '#ccc',
-                color: 'white',
-                border: 'none',
-                borderRadius: '5px',
-                cursor: 'pointer',
-              }}
-            >
-              Lincoln Case
-            </button>
-            <button
-              onClick={() => setActiveTab('contract')}
-              style={{
-                padding: '10px',
-                backgroundColor: activeTab === 'contract' ? '#007BFF' : '#ccc',
-                color: 'white',
-                border: 'none',
-                borderRadius: '5px',
-                cursor: 'pointer',
-              }}
-            >
-              Lincoln Contract
-            </button>
-          </div>
-
-          {/* Conditional Sidebar Content */}
-          {activeTab === 'contract' ? (
-            <div>
-              <h2>Past Contracts</h2>
-              <Link to="/contract" style={{ textDecoration: 'none', color: '#007BFF', display: 'block', marginBottom: '10px' }}>
-                Generate New Contract
-              </Link>
-              {contractThreads.map((thread) => (
-                <Link
-                  key={thread.id}
-                  to={`/contract/${thread.id}`}
-                  style={{ textDecoration: 'none', color: '#007BFF', display: 'block', marginBottom: '10px' }}
-                >
-                  {thread.prompt.substring(0, 30)}... (ID: {thread.id})
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <>
-              <h2>{activeTab === 'chat' ? 'Past Conversations' : 'Past Case Scenarios'}</h2>
-              <PastConversationsPage activeTab={activeTab} />
-            </>
-          )}
+    <div className="app-container">
+      {!shouldHideSidebar && (
+        <div className="left-sidebar">
+          <IconSideBar />
         </div>
-
-        {/* Main Content Area */}
-        <div style={{ flex: 1, padding: '20px' }}>
-          <h1>Legal AI Chatbot</h1>
-          <Routes>
-            <Route path="/" element={<StartNewChatPage />} />
-            <Route path="/new-chat" element={<StartNewChatPage />} />
-            <Route path="/chat/:id" element={<ChatHistoryPage />} />
-            <Route path="/new-case" element={<StartNewCasePage />} />
-            <Route path="/case/:id" element={<CaseHistoryPage />} />
-            <Route path="/contract" element={<ContractPage />} />
-            <Route path="/contract/:id" element={<ContractHistoryPage />} /> {/* New route */}
-          </Routes>
-        </div>
+      )}
+      <div className="main-content">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/chat" element={<ChatPage />} />
+          <Route path="/chat/:id" element={<ChatPage />} />
+          <Route path="/case" element={<CasePage />} />
+          <Route path="/case/:id" element={<CasePage />} />
+          <Route path="/emails" element={<EmailPage />} />
+          <Route path="/contract" element={<ContractPage />} />
+          <Route path="/contract/:id" element={<ContractHistoryPage />} />
+          <Route path="/review/new" element={<ReviewPage />} />
+          <Route path="/review/history/:id" element={<ReviewHistoryPage overflowText={overflowText} />} />
+          <Route path="/history" element={<HomePage />} />
+          <Route path="/updates" element={<HomePage />} />
+          <Route path="*" element={<HomePage />} />
+        </Routes>
       </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <AppContent />
     </Router>
   );
 }

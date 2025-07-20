@@ -8,3 +8,10 @@ API/summary_errors.log
 Services/Database/instance/your_database.db
 Services/Database/migrations
 Services/Database/certs
+Services/Database/__pycache__/lincoln_contract.cpython-312.pyc
+Services/Database/os
+Services/Database/tiktoken
+Services/Database/uuid
+Services/Database/__pycache__/app.cpython-312.pyc
+Services/Database/__pycache__/models.cpython-312.pyc
+Services/Database/__pycache__
