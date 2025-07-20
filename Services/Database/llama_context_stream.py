@@ -16,7 +16,7 @@ import tiktoken  # For token counting
 import logging  # For better logging
 
 # Import Flask app and db from app.py
-from app import app, db
+# from app import app, db
 from models import CaseThread, ChatMessageLincolnCase, Summary
 
 # Configure logging
@@ -77,6 +77,7 @@ def extract_assistant_response(response):
 
 def fetch_case_data(case_thread_id):
     """Fetches existing summaries from the database for the given case_thread_id."""
+    from app import app, db
     with app.app_context():
         with db.session.no_autoflush:  # Avoid session conflicts
             case_thread = db.session.get(CaseThread, case_thread_id)
@@ -147,6 +148,7 @@ def validate_response(case_details, response_text):
         return "Validation failed due to script error."
 
 def save_response(case_thread_id, response_text, user_message):
+    from app import app, db
     with app.app_context():
         # Fetch the CaseThread to get case_details
         thread = db.session.get(CaseThread, case_thread_id)
@@ -357,84 +359,88 @@ def refine_response_with_context(case_thread_id, case_details, user_message, pre
     print("\n Max iterations reached. Returning best response.")
     return save_response(case_thread_id, response, user_message)
 
-async def process_and_refine(case_thread_id, user_message=None, previous_conversation="", company_policies=""):
-    with app.app_context():
-        thread = db.session.get(CaseThread, case_thread_id)
-        if not thread:
-            print(f"No case thread found for ID {case_thread_id}. Exiting...")
-            return {"error": "Invalid case_thread_id"}
+async def run_refinement(case_thread_id, user_message=None, previous_conversation="", company_policies=""):
+    """
+    This is the main entry point function for this module, called by the Celery task.
+    """
+    # <<<--- ADD LOCAL IMPORT ---<<<
+    from app import app, db
+    try:
+        with app.app_context():
+            thread = db.session.get(CaseThread, case_thread_id)
+            if not thread:
+                return {"error": "Invalid case_thread_id"}
+            if thread.status == 'completed':
+                latest_message = ChatMessageLincolnCase.query.filter_by(case_thread_id=case_thread_id).order_by(ChatMessageLincolnCase.timestamp.desc()).first()
+                bot_response = latest_message.bot_response if latest_message else "Processing completed."
+                return {"case_thread_id": case_thread_id, "user_message": user_message or thread.prompt, "bot_response": bot_response, "status": "already_completed"}
+            
+            case_details = thread.case_details
+            if not case_details:
+                return {"error": f"No case details for case_thread_id {case_thread_id}"}
+            user_message = user_message or case_details
+            thread.status = 'processing'
+            db.session.commit()
 
-        # Check the status of the case thread
-        if thread.status == 'completed':
-            print(f"Case thread {case_thread_id} already processed (status: {thread.status}). Skipping pipeline.")
-            # Fetch the latest message to return the bot response
-            latest_message = ChatMessageLincolnCase.query.filter_by(
-                case_thread_id=case_thread_id
-            ).order_by(ChatMessageLincolnCase.timestamp.desc()).first()
-            bot_response = latest_message.bot_response if latest_message else "Processing completed."
-            return {
-                "case_thread_id": case_thread_id,
-                "user_message": user_message or thread.prompt,
-                "bot_response": bot_response,
-                "status": "already_completed"
-            }
+        initial_response = generate_initial_response(case_details)
+        summaries = fetch_case_summaries(case_thread_id)
+        if "error" in summaries:
+            raise Exception(summaries["error"])
 
-        case_details = thread.case_details
-        if not case_details:
-            print(f"No case details found for case_thread_id {case_thread_id}. Exiting...")
-            return {"error": f"No case details for case_thread_id {case_thread_id}"}
+        final_response = refine_response_with_context(
+            case_thread_id=case_thread_id,
+            case_details=case_details,
+            user_message=user_message,
+            previous_conversation=previous_conversation,
+            company_policies=company_policies,
+            initial_response=initial_response,
+            summaries=summaries
+        )
 
-        # Use case_details as user_message if not provided
-        user_message = user_message or case_details
-
-        # Update status to 'processing'
-        thread.status = 'processing'
-        db.session.commit()
-
-        print(f"\n Processing Case Thread ID: {case_thread_id}")
-        print(f" Case Details: {case_details}")
-
-        try:
-            initial_response = generate_initial_response(case_details)
-            summaries = fetch_case_summaries(case_thread_id)
-            if "error" in summaries:
-                return summaries
-
-            print(f"\n Found {len(summaries)} summaries for case_thread_id {case_thread_id}")
-
-            final_response = refine_response_with_context(
-                case_thread_id=case_thread_id,
-                case_details=case_details,
-                user_message=user_message,
-                previous_conversation=previous_conversation,
-                company_policies=company_policies,
-                initial_response=initial_response,
-                summaries=summaries
-            )
-
-            # Truncate the final response to ensure it doesn't cause token issues
-            if "bot_response" in final_response:
-                final_response["bot_response"] = truncate_text(final_response["bot_response"], 1500)
-                logging.debug(f"Final response token count after truncation: {count_tokens(final_response['bot_response'])}")
-
-            print("\n Final Refined Response:\n")
-            print(final_response)
-
-            # Update status to 'completed' after processing
+        with app.app_context():
             thread = db.session.get(CaseThread, case_thread_id)
             thread.status = 'completed'
             db.session.commit()
-            print(f"Updated status to 'completed' for case_thread_id {case_thread_id}")
-
-            return final_response
-        except Exception as e:
-            print(f"Error processing case thread {case_thread_id}: {e}")
-            # Update status to 'failed' if processing fails
+        
+        return final_response
+    except Exception as e:
+        with app.app_context():
             thread = db.session.get(CaseThread, case_thread_id)
-            thread.status = 'failed'
-            db.session.commit()
-            print(f"Updated status to 'failed' for case_thread_id {case_thread_id}")
-            return {"error": f"Processing failed: {str(e)}"}
+            if thread:
+                thread.status = 'failed'
+                db.session.commit()
+        logging.error(f"Error processing case thread {case_thread_id}: {e}", exc_info=True)
+        return {"error": f"Processing failed: {str(e)}"}
+
+async def run_chat_refinement(main_context, user_message, previous_conversation):
+    """
+    Generates a conversational response based on the main case analysis and recent chat history.
+    """
+    from phi.agent import Agent
+    from phi.model.groq import Groq
+    import os
+    
+    chat_agent = Agent(
+        model=Groq(id="llama-3.3-70b-versatile", api_key=os.getenv("GROQ_API_KEY"), temperature=0.7)
+    )
+
+    prompt = (
+        f"You are a helpful legal assistant. Your primary knowledge base for this case is the following detailed analysis. "
+        f"Use this analysis to answer the user's follow-up questions concisely and accurately. "
+        f"Do not search for new cases or deviate from this context.\n\n"
+        f"--- MAIN CASE ANALYSIS ---\n{main_context}\n\n"
+        f"--- PREVIOUS CONVERSATION ---\n{previous_conversation}\n\n"
+        f"--- CURRENT USER QUESTION ---\nUser: {user_message}\n\n"
+        f"Assistant:"
+    )
+
+    try:
+        response = chat_agent.run(prompt)
+        # Assuming extract_assistant_response is defined in this file
+        return extract_assistant_response(response)
+    except Exception as e:
+        logging.error(f"Error in run_chat_refinement: {e}", exc_info=True)
+        return "I'm sorry, I encountered an error while processing your message."
 
 def main():
     parser = argparse.ArgumentParser(description="Refine legal response for a case thread.")

@@ -13,7 +13,7 @@ import re
 import subprocess
 from sqlalchemy.exc import OperationalError
 
-from app import app, db
+# from app import app, db
 from models import APIResult, CombinationKeywords, CaseThread, Summary
 
 def print_usage(progname):
@@ -35,6 +35,7 @@ class IKApi:
         if self.maxpages > 100:
             self.maxpages = 100
 
+        from app import app, db
         with app.app_context():
             self.logger.debug("Initialized IKApi with database session")
 
@@ -127,6 +128,7 @@ class IKApi:
 
         # Save results without retries
         try:
+            from app import app, db
             with app.app_context():
                 existing_tids = {r.tid for r in APIResult.query.filter_by(case_thread_id=case_thread_id).all()}
                 seen_tids = set(existing_tids)
@@ -155,6 +157,7 @@ class IKApi:
 
     def save_json_to_db(self, results, case_thread_id, tid=None):
         try:
+            from app import app, db
             with app.app_context():
                 api_result = APIResult(
                     case_thread_id=case_thread_id,
@@ -181,6 +184,7 @@ class IKApi:
         return q
 
     def worker(self):
+        from app import app, db
         with app.app_context():
             while True:
                 task = self.queue.get()
@@ -191,30 +195,23 @@ class IKApi:
                 self.save_search_results(q, case_thread_id)
                 self.logger.info(f"Done with query: {q}")
 
-    def execute_tasks(self, queries, case_thread_id=None):
+    def execute_tasks(self, queries, case_thread_id):
+        """
+        Executes search tasks sequentially within the same process,
+        eliminating the need for subprocesses.
+        """
         unique_queries = list(dict.fromkeys(queries))
-        self.logger.info(f"Reduced {len(queries)} queries to {len(unique_queries)} unique queries")
+        self.logger.info(f"Executing {len(unique_queries)} unique queries sequentially...")
 
-        workers = []
-        for i in range(self.num_workers):
-            process = multiprocessing.Process(target=self.worker)
-            process.start()
-            workers.append(process)
+        for query in unique_queries:
+            q = self.make_query(query)
+            self.logger.info(f"Processing query: {q}")
+            self.save_search_results(q, case_thread_id)
+            self.logger.info(f"Done with query: {q}")
 
-        for q in unique_queries:
-            q = self.make_query(q)
-            self.logger.debug(f"Queueing query: {q} for case_thread_id {case_thread_id}")
-            self.queue.put((q, case_thread_id))
-
-        for process in workers:
-            self.queue.put(None)
-
-        for process in workers:
-            process.join()
-
-        self.logger.info("All worker processes completed.")
 
     def process(self, case_thread_id):
+        from app import app, db
         with app.app_context():
             case_thread = db.session.get(CaseThread, case_thread_id)
             if not case_thread:
@@ -296,12 +293,38 @@ def setup_logging(level, filename=None):
     else:
         logging.basicConfig(level=loglevel, format=logformat, datefmt=dateformat)
 
+if "--query" in sys.argv:
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--query', type=str, required=True)
+    parser.add_argument('--case_thread_id', type=int, required=True)
+    parser.add_argument('--token', type=str, required=True)
+    parser.add_argument('--maxpages', type=int, default=1)
+    args, _ = parser.parse_known_args()
+
+    class Args:
+        def __init__(self):
+            self.token = args.token
+            self.maxpages = args.maxpages
+            self.numworkers = 1
+            self.addedtoday = False
+            self.fromdate = None
+            self.todate = None
+            self.sortby = None
+
+    ikapi = IKApi(Args())
+    ikapi.save_search_results(args.query, args.case_thread_id)
+    sys.exit(0)
+
+
 if __name__ == "__main__":
     parser = get_arg_parser()
     args = parser.parse_args()
     setup_logging(args.loglevel, args.logfile)
     ikapi = IKApi(args)
 
+    from app import app, db
     with app.app_context():
         result = ikapi.process(args.case_thread_id)
         print(json.dumps(result))
