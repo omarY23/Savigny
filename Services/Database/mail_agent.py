@@ -1,95 +1,79 @@
-from groq import Groq
-from models import EmailMessage
-from sqlalchemy import desc
-from database import db
 import os
-from dotenv import load_dotenv
+import base64
 import logging
+from groq import Groq
+from dotenv import load_dotenv
 
-# Logging setup
-logging.basicConfig(level=logging.DEBUG)
+# --- Logging and Environment Setup ---
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
-
-# Load environment variables
 load_dotenv()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+
 if not GROQ_API_KEY:
-    logger.error("GROQ_API_KEY not found in environment variables")
-    raise ValueError("GROQ_API_KEY is required")
+    raise ValueError("GROQ_API_KEY environment variable not set")
 
-def mail_agent(thread_id, user_id, user_prompt=None, use_lincoln_agent=False):
-    """
-    Generate an email reply either manually or using the Lincoln agent.
-    
-    Args:
-        thread_id (str): The ID of the email thread.
-        user_id (str): The authenticated user's email address.
-        user_prompt (str): The user's manual reply text or prompt for the Lincoln agent.
-        use_lincoln_agent (bool): Whether to use the Lincoln agent for generating the reply.
-    
-    Returns:
-        str: The generated or manual reply text.
-    """
-    if not user_id:
-        logger.error("No user_id provided for mail_agent")
-        raise ValueError("User ID is required")
+# --- Helper Function to Parse Email Body ---
+def parse_message_body(message_payload):
+    """Recursively extracts the plain text body from a message payload."""
+    body = ''
+    if 'parts' in message_payload:
+        for part in message_payload['parts']:
+            if part['mimeType'] == 'text/plain' and 'data' in part['body']:
+                body = base64.urlsafe_b64decode(part['body']['data']).decode('utf-8', errors='ignore')
+                return body
+            elif part.get('parts'):
+                body = parse_message_body(part)
+                if body:
+                    return body
+    elif 'data' in message_payload['body']:
+        body = base64.urlsafe_b64decode(message_payload['body']['data']).decode('utf-8', errors='ignore')
+    return body
 
+# --- API-Based Mail Agent ---
+def mail_agent(service, thread_id, user_id, user_prompt=None, use_lincoln_agent=False):
+    """Generates an email reply using the Lincoln agent by fetching context directly from the Gmail API."""
+    if not service:
+        raise ValueError("Gmail service object is required")
     if not use_lincoln_agent:
-        if not user_prompt:
-            logger.error("Manual reply requires a non-empty user prompt")
-            raise ValueError("Manual reply requires a non-empty user prompt")
-        logger.debug(f"Returning manual reply for thread_id {thread_id}: {user_prompt[:50]}...")
-        return user_prompt
+        return user_prompt or ""
 
-    # Initialize Groq client
-    client = Groq(api_key=GROQ_API_KEY)
-
-    # Fetch the past 10 received email bodies in the thread, ordered by received_at
-    messages = db.session.query(EmailMessage).filter(
-        EmailMessage.thread_id == thread_id,
-        EmailMessage.status == 'received'
-    ).order_by(desc(EmailMessage.received_at)).limit(10).all()
+    # 1. Fetch the entire thread from the Gmail API
+    try:
+        thread_data = service.users().threads().get(userId='me', id=thread_id).execute()
+        messages = thread_data.get('messages', [])
+    except Exception as e:
+        logger.error(f"Failed to fetch thread {thread_id} from Gmail API: {e}")
+        raise ValueError(f"Could not retrieve email thread: {thread_id}")
     
     if not messages:
-        logger.error(f"No received messages found in thread {thread_id} for user_id {user_id}")
-        raise ValueError(f"No received messages found in thread {thread_id}")
+        return "Could not find any messages in this thread to generate a reply."
 
-    # Build context from the past 10 email bodies
-    context = "\n\n".join([
-        f"From: {msg.sender}\nTo: {msg.recipient}\nSent: {msg.received_at}\nSubject: {msg.subject}\n\n{msg.body or 'No body'}"
-        for msg in messages
-    ])
-    
-    # Truncate context to avoid token limit (approx. 4000 tokens for llama-3.1-8b)
-    max_context_length = 8000  # Rough character limit for ~4000 tokens
-    if len(context) > max_context_length:
-        context = context[-max_context_length:]
-        logger.warning(f"Context truncated to {max_context_length} characters for thread_id {thread_id}")
+    # 2. Build context from the last few messages
+    context = ""
+    for msg in reversed(messages[-5:]): # Use last 5 for concise context
+        headers = {h['name'].lower(): h['value'] for h in msg['payload']['headers']}
+        body = parse_message_body(msg['payload']) or msg.get('snippet', '')
 
-    # Create the prompt for the Lincoln agent
-    prompt = (
-        "You are Lincoln, an AI-powered email assistant. Your task is to generate a professional, concise, and contextually appropriate email reply "
-        "based on the provided thread context. The reply should be polite, relevant to the conversation, and maintain the tone of the thread. "
-        "If a user prompt is provided, incorporate it into the reply; otherwise, generate a reply based solely on the context. "
-        f"Reply as if you are {user_id}.\n\n"
-        f"Thread Context:\n{context}\n\n"
-        f"User Prompt (if any): {user_prompt or 'Generate a reply based on the context.'}\n\n"
-        "Reply:"
-    )
+        context += f"From: {headers.get('from')}\nSubject: {headers.get('subject')}\n\n{body}\n--------------------\n"
 
-    # Call Groq API to generate the reply
+    # 3. Call the Groq API to generate a reply
     try:
-        completion = client.chat.completions.create(
-            model="llama-3.1-8b-instant",
-            messages=[{"role": "user", "content": prompt}],
-            temperature=0.7,  # Lower temperature for more consistent replies
-            max_tokens=512,   # Reduced to ensure response fits
-            top_p=1,
-            stream=False,
+        client = Groq(api_key=GROQ_API_KEY)
+        prompt = (
+            f"You are Lincoln, an AI assistant. Based on the following conversation, generate a professional reply as '{user_id}'. "
+            f"Incorporate this user instruction if provided: '{user_prompt or 'N/A'}'.\n\n"
+            f"--- Conversation History ---\n{context}"
+            f"--- Your Reply ---\n"
         )
-        generated_reply = completion.choices[0].message.content
-        logger.debug(f"Generated reply for thread_id {thread_id}: {generated_reply[:50]}...")
-        return generated_reply.strip()
+        
+        completion = client.chat.completions.create(
+            model="llama3-8b-8192",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.7,
+            max_tokens=1024,
+        )
+        return completion.choices[0].message.content.strip()
     except Exception as e:
-        logger.error(f"Failed to generate reply with Lincoln agent for thread_id {thread_id}: {str(e)}")
-        raise Exception(f"Failed to generate reply with Lincoln agent: {str(e)}")
+        logger.error(f"Failed to generate reply with Lincoln agent: {e}")
+        raise

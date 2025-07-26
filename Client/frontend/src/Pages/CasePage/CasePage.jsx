@@ -4,20 +4,78 @@ import config from './../../../config.js'; // Import the config file
 import './CasePage.css';
 import IconSideBar from '../IconSidebar/IconSidebar.jsx';
 
-// Loading Overlay Component
-function LoadingOverlay({ isRunning, message }) {
+// MODIFICATION: Add an import for your logo.
+// Please ensure the path to your logo is correct.
+import logo from './../../assets/LOGO_BG_REMOVE.png'; 
+
+// MODIFICATION: The LoadingOverlay is now a full-screen sequential step indicator.
+function LoadingOverlay({ isRunning, steps }) {
   if (!isRunning) return null;
+
+  const containerStyle = {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    width: '100vw',
+    height: '100vh',
+    background: '#ffffff',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1000,
+    gap: '1rem',
+  };
+
+  const contentStyle = {
+    textAlign: 'center',
+    width: '100%',
+    maxWidth: '550px',
+    padding: '20px',
+  };
+
+  const stepsContainerStyle = {
+    textAlign: 'left',
+    marginTop: '2rem',
+    width: '100%',
+  };
+  
+  const getStepStyle = (status) => ({
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: '12px 0',
+    borderBottom: '1px solid #e5e7eb',
+    opacity: status === 'completed' ? 0.5 : 1,
+    transition: 'opacity 0.4s ease-in-out',
+    fontSize: '1rem',
+  });
+
   return (
-    <div className="loading-overlay">
-      <div className="loading-box">
-        <div className="spinner"></div>
-        <p>{message || 'Processing...'}</p>
+    <div style={containerStyle}>
+      <div style={contentStyle}>
+        {/* MODIFICATION: Using the logo and specific paragraph as requested */}
+        <img src={logo} style={{height: '40%' , width: '40%'}} alt="Processing Logo" />
+        <p style={{ fontSize: '1rem', color: '#666', marginTop: '0.5rem' }}>
+          Processing.....
+        </p>
+        <div style={stepsContainerStyle}>
+          {(steps.length > 0 ? steps : [{ text: 'Initializing...', status: 'running' }]).map((step, index) => (
+            <div key={index} style={getStepStyle(step.status)}>
+              <span>{step.text}</span>
+              <div style={{ marginLeft: '20px' }}>
+                {step.status === 'running' && <div className="spinner"></div>}
+                {step.status === 'completed' && <span style={{ color: '#10b981', fontSize: '20px' }}>✓</span>}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
 }
 
-// Utility function to format bot response
+// Utility function to format bot response (no changes)
 function formatBotResponse(response) {
   if (!response || response === 'Processing...') return response;
   const lines = response.split('\n').filter(line => line.trim());
@@ -50,7 +108,7 @@ function formatBotResponse(response) {
   return formatted;
 }
 
-// Utility function to deduplicate messages
+// Utility function to deduplicate messages (no changes)
 function deduplicateMessages(messages) {
   const seen = new Set();
   return messages.filter(msg => {
@@ -78,7 +136,9 @@ function CasePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [taskId, setTaskId] = useState(null);
   const [isPipelineRunning, setIsPipelineRunning] = useState(false);
-  const [loadingMessage, setLoadingMessage] = useState('');
+  
+  // MODIFICATION: Replaced loadingMessage with progressSteps
+  const [progressSteps, setProgressSteps] = useState([]);
 
   useEffect(() => {
     const isNewCasePage = location.pathname === '/case' && !id;
@@ -89,7 +149,7 @@ function CasePage() {
       setError(null);
     } else if (id && id !== caseThreadId) {
       setCaseThreadId(id);
-      setMessages([]); // Clear previous case messages
+      setMessages([]);
     }
     fetchThreads();
     const intervalId = setInterval(fetchThreads, 5000);
@@ -102,6 +162,7 @@ function CasePage() {
     }
   }, [caseThreadId]);
 
+  // MODIFICATION: Updated polling logic to manage the steps array
   useEffect(() => {
     if (!taskId) return;
     const intervalId = setInterval(async () => {
@@ -109,12 +170,24 @@ function CasePage() {
         const response = await fetch(`${config.backendUrl}/case/task_status/${taskId}`);
         const data = await response.json();
         if (data.state === 'PROGRESS') {
-          setLoadingMessage(data.details.status || 'Processing...');
+          const newStepText = data.details.status || 'Processing...';
+          setProgressSteps(prevSteps => {
+            if (prevSteps.length > 0 && prevSteps[prevSteps.length - 1].text === newStepText) {
+              return prevSteps;
+            }
+            const updatedSteps = prevSteps.map(step => ({ ...step, status: 'completed' }));
+            return [...updatedSteps, { text: newStepText, status: 'running' }];
+          });
         } else if (data.state === 'SUCCESS') {
           clearInterval(intervalId);
-          setIsPipelineRunning(false);
-          setTaskId(null);
-          navigate(`/case/${data.result.case_thread_id}`);
+          setProgressSteps(prevSteps => prevSteps.map(step => ({ ...step, status: 'completed' })));
+          
+          setTimeout(() => {
+            setIsPipelineRunning(false);
+            setTaskId(null);
+            navigate(`/case/${data.result.case_thread_id}`);
+          }, 1000); // Wait a second before navigating
+
         } else if (data.state === 'FAILURE') {
           clearInterval(intervalId);
           setIsPipelineRunning(false);
@@ -149,7 +222,6 @@ function CasePage() {
       const response = await fetch(`${config.backendUrl}/get_case_threads`);
       if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
       const data = await response.json();
-      // Sort threads by creation date, newest first
       const sortedThreads = (data.threads || []).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       setThreads(sortedThreads);
     } catch (error) {
@@ -159,10 +231,11 @@ function CasePage() {
     }
   };
 
+  // MODIFICATION: Initialize progressSteps on new case start
   const startNewCase = async () => {
     if (!prompt.trim()) return;
     setIsPipelineRunning(true);
-    setLoadingMessage('Initiating case analysis...');
+    setProgressSteps([{ text: 'Initiating case analysis...', status: 'running' }]);
     setError(null);
     try {
       const response = await fetch(`${config.backendUrl}/start_case`, {
@@ -221,7 +294,8 @@ function CasePage() {
 
   return (
     <div className="case-page">
-      <LoadingOverlay isRunning={isPipelineRunning} message={loadingMessage} />
+      {/* MODIFICATION: Pass 'steps' prop to the overlay */}
+      <LoadingOverlay isRunning={isPipelineRunning} steps={progressSteps} />
       <div className="icon-sidebar-container"><IconSideBar /></div>
 
       <div className="sidebar-2">

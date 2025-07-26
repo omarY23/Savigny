@@ -1,3 +1,5 @@
+// ReviewPage.jsx
+
 import React, { useState, useEffect, useRef } from 'react';
 import config from './../../../config.js';
 import './ReviewPage.css';
@@ -10,12 +12,17 @@ const ReviewPage = () => {
   const [threadId, setThreadId] = useState(null);
   const [pastReviews, setPastReviews] = useState([]);
   const [errorMessage, setErrorMessage] = useState(null);
-  
-  // States for loading and polling
-  const [loading, setLoading] = useState(false); // For the initial upload button
-  const [polling, setPolling] = useState(false); // To show the main buffering screen
 
-  // Fetch past reviews on component mount
+  // States for loading and polling
+  const [loading, setLoading] = useState(false);
+  const [polling, setPolling] = useState(false);
+  const [processingSteps, setProcessingSteps] = useState([
+    { name: 'Uploading Document', status: 'running' },
+    { name: 'Analyzing Content', status: 'pending' },
+    { name: 'Generating Report', status: 'pending' },
+  ]);
+
+  // --- No changes needed in this section ---
   useEffect(() => {
     fetchPastReviews();
   }, []);
@@ -46,37 +53,29 @@ const ReviewPage = () => {
     setErrorMessage(null);
   };
 
-  // --- MODIFIED UPLOAD HANDLER ---
   const handleUpload = async () => {
     if (!file) {
       setErrorMessage('Please select a file to upload.');
       return;
     }
-
     const formData = new FormData();
     formData.append('file', file);
-
-    setLoading(true); // Disables the button
+    setLoading(true);
     setErrorMessage(null);
-
     try {
       const response = await fetch(`${config.backendUrl}/start_review`, {
         method: 'POST',
         body: formData,
       });
-
       if (!response.ok) {
         const errorText = await response.text();
         throw new Error(`Server responded with ${response.status}: ${errorText}`);
       }
-
       const result = await response.json();
-      console.log('Upload initiated:', result);
-
       if (result.task_id) {
-        setLoading(false); // Turn off button loading
-        setPolling(true); // <<-- THIS ACTIVATES THE BUFFERING SCREEN
-        pollTaskStatus(result.task_id); // Start checking for results
+        setLoading(false);
+        setPolling(true);
+        pollTaskStatus(result.task_id);
       } else {
         throw new Error('Backend did not return a task ID.');
       }
@@ -87,7 +86,6 @@ const ReviewPage = () => {
     }
   };
 
-  // --- NEW POLLING FUNCTION ---
   const pollTaskStatus = (taskId) => {
     const interval = setInterval(async () => {
       try {
@@ -98,48 +96,79 @@ const ReviewPage = () => {
           setPolling(false);
           return;
         }
-
         const data = await response.json();
-        console.log('Polling status:', data);
-
-        if (data.state === 'SUCCESS') {
+        if (data.state === 'PROGRESS') {
+          if (data.current_step === 'Analyzing Content') {
+            setProcessingSteps([
+              { name: 'Uploading Document', status: 'completed' },
+              { name: 'Analyzing Content', status: 'running' },
+              { name: 'Generating Report', status: 'pending' },
+            ]);
+          } else if (data.current_step === 'Generating Report') {
+            setProcessingSteps([
+              { name: 'Uploading Document', status: 'completed' },
+              { name: 'Analyzing Content', status: 'completed' },
+              { name: 'Generating Report', status: 'running' },
+            ]);
+          }
+        } else if (data.state === 'SUCCESS') {
           clearInterval(interval);
+          setProcessingSteps(steps => steps.map(step => ({ ...step, status: 'completed' })));
           const reviewId = data.result.review_thread_id;
-          // THE FIX IS HERE:
-          window.location.href = `/review/history/${reviewId}`;
+          setTimeout(() => {
+            window.location.href = `/review/history/${reviewId}`;
+          }, 1000);
         } else if (data.state === 'FAILURE') {
           clearInterval(interval);
           setErrorMessage('The review process failed. Please try again.');
           setPolling(false);
         }
-        // If state is 'PENDING' or 'PROGRESS', the interval continues
       } catch (error) {
         clearInterval(interval);
         setErrorMessage('Failed to poll task status: ' + error.message);
         setPolling(false);
       }
-    }, 5000); // Check every 5 seconds
+    }, 5000);
   };
 
   const handlePastReviewClick = (reviewId) => {
-    window.location.href = `/review/${reviewId}`;
+    window.location.href = `/review/history/${reviewId}`;
   };
+  // --- END of unchanged section ---
+
+
+  // **MODIFICATION 1: Add logic to determine which steps to show**
+  const activeStepIndex = processingSteps.findIndex(step => step.status === 'running');
+  // If no step is running (all are complete), show all steps. Otherwise, show up to the active one.
+  const stepsToDisplay = activeStepIndex === -1
+    ? processingSteps
+    : processingSteps.slice(0, activeStepIndex + 1);
 
   return (
     <>
-      {/* --- THIS IS STEP 4: The new Buffering/Polling UI --- */}
       {polling ? (
         <div className="polling-container">
           <div className="polling-content">
-            <div className="spinner"></div>
             <h2 className="polling-heading">Analyzing Your Document</h2>
             <p className="polling-text">
               This may take a few minutes. Please don't close this page.
             </p>
+            <div className="processing-steps">
+              {/* **MODIFICATION 2: Map over the new 'stepsToDisplay' array and add a new class** */}
+              {stepsToDisplay.map((step, index) => (
+                <div key={index} className={`step ${step.status === 'completed' ? 'completed-step' : ''}`}>
+                  <span className="step-name">{step.name}</span>
+                  <div className="status">
+                    {step.status === 'running' && <div className="spinner"></div>}
+                    {step.status === 'completed' && <div className="checkmark">✓</div>}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       ) : (
-        // --- This is your original UI ---
+        // The rest of your original UI (no changes needed here)
         <div>
           <div className='workspace-header-contract'>
             <p className='workspace-text mt-1'>omar's workspace</p>
