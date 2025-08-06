@@ -695,6 +695,40 @@ input[type="file"] {
   100% { transform: rotate(360deg); }
 }
 
+.processing-steps {
+  margin-top: 2rem;
+  width: 300px;
+}
+
+.step {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.step:last-child {
+  border-bottom: none;
+}
+
+.step-name {
+  font-size: 1rem;
+  color: #333;
+}
+
+.status .spinner {
+  width: 20px;
+  height: 20px;
+  border-width: 3px;
+}
+
+.status .checkmark {
+  font-size: 1.25rem;
+  color: #10b981; /* green-500 */
+}
+
+
 /* Optional: Add styles for past reviews list on the main page */
 .past-reviews-container {
   margin-top: 3rem;
@@ -725,4 +759,10 @@ input[type="file"] {
   width: 24px;
   height: 24px;
   margin-right: 0.75rem;
+}
+/* Add this new rule to your ReviewPage.css file */
+
+.step.completed-step {
+  opacity: 0.5; /* Makes the completed step lighter */
+  transition: opacity 0.4s ease-in-out; /* Adds a smooth fade effect */
 }

@@ -10,9 +10,11 @@ import Up from "../../assets/up1.png";
 import Up1 from "../../assets/up.png";
 import Open from "../../assets/open.png";
 import Doc from "../../assets/docs.png";
-import  config  from './../../../config'; // Import API base URL from config
+import  config  from './../../../config';
+import { height } from '@mui/system';
+import logo from './../../assets/LOGO_BG_REMOVE.png';
 
-// Error Boundary Component
+// Error Boundary Component (no changes)
 class ErrorBoundary extends Component {
   state = { hasError: false, error: null };
 
@@ -40,36 +42,71 @@ class ErrorBoundary extends Component {
   }
 }
 
-// Processing Overlay Component
-const ProcessingOverlay = ({ loading, message }) => {
+// MODIFIED: Updated ProcessingOverlay to be a full-screen loader
+const ProcessingOverlay = ({ loading, steps }) => {
   if (!loading) return null;
 
+  const containerStyle = {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    width: '100vw',
+    height: '100vh',
+    background: '#ffffff', // Solid white background
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1000,
+  };
+
+  const contentStyle = {
+    textAlign: 'center',
+    width: '100%',
+    maxWidth: '500px',
+    padding: '20px',
+  };
+
+  const stepsContainerStyle = {
+    textAlign: 'left',
+    marginTop: '2rem',
+    width: '100%',
+  };
+  
+  const getStepStyle = (status) => ({
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: '12px 0',
+    borderBottom: '1px solid #e5e7eb',
+    opacity: status === 'completed' ? 0.5 : 1,
+    transition: 'opacity 0.4s ease-in-out',
+    fontSize: '1rem',
+  });
+
   return (
-    <div style={{
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: 'rgba(0, 0, 0, 0.7)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 1000,
-      animation: 'fadeIn 0.5s ease-in',
-    }}>
-      <div style={{
-        background: '#fff',
-        padding: '20px 40px',
-        borderRadius: '10px',
-        textAlign: 'center',
-        boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
-      }}>
-        <h3 style={{ animation: 'float 2s infinite ease-in-out' }}>{message || 'Processing...'}</h3>
+    <div style={containerStyle}>
+      <div style={contentStyle}>
+        <img src={logo} style={{height: '40%' , width: '40%'}} alt="" />
+        <p style={{ fontSize: '1rem', color: '#666', marginTop: '0.5rem' }}>
+          Processing.....
+        </p>
+        <div style={stepsContainerStyle}>
+          {(steps.length > 0 ? steps : [{ text: 'Initializing...', status: 'running' }]).map((step, index) => (
+            <div key={index} style={getStepStyle(step.status)}>
+              <span>{step.text}</span>
+              <div style={{ marginLeft: '20px' }}>
+                {step.status === 'running' && <div className="spinner-contract"></div>}
+                {step.status === 'completed' && <span style={{ color: '#10b981', fontSize: '20px' }}>✓</span>}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
 };
+
 
 const ContractPage = () => {
   const [docType, setDocType] = useState('');
@@ -97,7 +134,7 @@ const ContractPage = () => {
 
   // State for async handling
   const [taskId, setTaskId] = useState(null);
-  const [loadingMessage, setLoadingMessage] = useState('');
+  const [progressSteps, setProgressSteps] = useState([]);
 
   // Fetch contract threads
   useEffect(() => {
@@ -174,21 +211,34 @@ const ContractPage = () => {
         const data = await response.json();
 
         if (data.state === 'PROGRESS' && data.details?.status) {
-          setLoadingMessage(data.details.status);
+          const newStepText = data.details.status;
+          setProgressSteps(prevSteps => {
+            if (prevSteps.length > 0 && prevSteps[prevSteps.length - 1].text === newStepText) {
+              return prevSteps;
+            }
+            const updatedSteps = prevSteps.map(step =>
+              ({ ...step, status: 'completed' })
+            );
+            return [...updatedSteps, { text: newStepText, status: 'running' }];
+          });
         } else if (data.state === 'SUCCESS') {
           clearInterval(intervalId);
-          setLoading(false);
-          setTaskId(null);
-
-          const result = data.result;
-          if (result.status === 'SUCCESS') {
-            await fetchContractHistory(result.contract_thread_id || contractThreadId);
-            if (result.contract_thread_id) {
-              navigate(`/contract/${result.contract_thread_id}`);
+          setProgressSteps(prevSteps => prevSteps.map(step => ({ ...step, status: 'completed' })));
+          
+          setTimeout(() => {
+            setLoading(false);
+            setTaskId(null);
+            const result = data.result;
+            if (result.status === 'SUCCESS') {
+              fetchContractHistory(result.contract_thread_id || contractThreadId);
+              if (result.contract_thread_id) {
+                navigate(`/contract/${result.contract_thread_id}`);
+              }
+            } else {
+              setError(result.message || 'Task completed but with an error.');
             }
-          } else {
-            setError(result.message || 'Task completed but with an error.');
-          }
+          }, 1000);
+          
         } else if (data.state === 'FAILURE') {
           clearInterval(intervalId);
           setLoading(false);
@@ -210,7 +260,7 @@ const ContractPage = () => {
   const handleGenerate = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setLoadingMessage('Uploading reference document...');
+    setProgressSteps([{ text: 'Uploading reference document...', status: 'running' }]);
     setDrafts([]);
     setMessage('');
     setError('');
@@ -232,7 +282,10 @@ const ContractPage = () => {
 
       const data = await response.json();
       if (response.status === 202) {
-        setLoadingMessage('Analyzing document and drafting sections...');
+        setProgressSteps([
+            { text: 'Uploading reference document...', status: 'completed' },
+            { text: 'Analyzing document...', status: 'running' }
+        ]);
         setTaskId(data.task_id);
       } else {
         setError(`Error: ${data.error || 'Failed to start generation task.'}`);
@@ -243,7 +296,7 @@ const ContractPage = () => {
       setLoading(false);
     }
   };
-
+  
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file && file.type === 'application/pdf') {
@@ -283,7 +336,7 @@ const ContractPage = () => {
   const handleEditSection = async (draftIndex, sectionIndex) => {
     setLoading(true);
     setError('');
-    setLoadingMessage('Applying section edits...');
+    setProgressSteps([{ text: 'Applying section edits...', status: 'running' }]);
 
     const draft = drafts[draftIndex];
     const sections = draft?.sections;
@@ -322,7 +375,7 @@ const ContractPage = () => {
   const handleEditWhole = async () => {
     setLoading(true);
     setError('');
-    setLoadingMessage('Applying global contract edits...');
+    setProgressSteps([{ text: 'Applying global contract edits...', status: 'running' }]);
 
     const latestDraft = drafts[drafts.length - 1];
     const sectionsToEdit = latestDraft?.sections;
@@ -336,7 +389,7 @@ const ContractPage = () => {
           details,
           doc_type: docType,
           company_name: companyName,
-          contract_threadId: contractThreadId,
+          contractThreadId: contractThreadId,
           global_changes: globalChanges || 'none',
         }),
       });
@@ -727,10 +780,10 @@ const ContractPage = () => {
           )}
         </div>
 
-        {/* Processing Overlay */}
+        {/* Processing Overlay now receives steps */}
         <ProcessingOverlay
           loading={loading}
-          message={loadingMessage}
+          steps={progressSteps}
         />
       </div>
     </ErrorBoundary>
@@ -747,6 +800,18 @@ const styles = `
     0% { transform: translateY(0); }
     50% { transform: translateY(-10px); }
     100% { translateY(0); }
+  }
+  .spinner-contract {
+    border: 3px solid rgba(0, 0, 0, 0.1);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border-left-color: #007bff;
+    animation: spin-contract 1s ease infinite;
+  }
+  @keyframes spin-contract {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
   }
 `;
 
