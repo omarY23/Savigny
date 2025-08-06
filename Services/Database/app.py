@@ -12,6 +12,7 @@ from routes.mail_routes import mail_bp
 from routes.contract_routes import contract_bp
 from routes.review_routes import review_bp
 from routes.utils_routes import utils_bp
+from routes.auth_routes import auth_bp
 from google_auth_oauthlib.flow import Flow
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
@@ -19,12 +20,49 @@ from googleapiclient.discovery import build
 import sqlite3
 import json
 from celery_worker import celery # Import the celery instance
+from flask_jwt_extended import JWTManager, jwt_required, get_jwt_identity # Import JWT tools
 
 app = Flask(__name__)
-app.secret_key = os.urandom(24).hex()  # Secure key for sessions
+app.secret_key = os.urandom(24).hex()
 
-# CORS configuration
-CORS(app, resources={r"/*": {"origins": ["http://92.112.182.57","http://localhost:5173","https://threadc.in"]}}, supports_credentials=True)
+# Setup the Flask-JWT-Extended extension
+app.config["JWT_SECRET_KEY"] = "a-very-secret-and-secure-key-that-you-should-change" 
+jwt = JWTManager(app)
+
+# --- START OF EDITED SECTION ---
+# Add custom error handlers for more detailed JWT error feedback
+@jwt.invalid_token_loader
+def invalid_token_callback(error):
+    """
+    Handles cases where the token is invalid (e.g., malformed).
+    """
+    logger.error(f"Invalid JWT provided: {error}")
+    return jsonify({"msg": "The provided token is invalid.", "error": "invalid_token"}), 422
+
+@jwt.expired_token_loader
+def expired_token_callback(jwt_header, jwt_payload):
+    """
+    Handles cases where the token has expired.
+    """
+    logger.warning("Expired JWT token received.")
+    return jsonify({"msg": "Your session has expired. Please log in again.", "error": "token_expired"}), 401
+
+@jwt.unauthorized_loader
+def missing_token_callback(error):
+    """
+    Handles cases where no token is provided in the Authorization header.
+    """
+    logger.warning(f"Request made to a protected endpoint without a JWT: {error}")
+    return jsonify({"msg": "Authorization token is missing.", "error": "authorization_required"}), 401
+# --- END OF EDITED SECTION ---
+
+
+# CORS configuration updated to allow the 'Authorization' header
+CORS(app, 
+     resources={r"/*": {"origins": ["http://92.112.182.57","http://localhost:5173","https://threadc.in"]}}, 
+     supports_credentials=True,
+     allow_headers=['Content-Type', 'Authorization'])
+
 
 # Database configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = (
@@ -39,10 +77,7 @@ app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
     'pool_pre_ping': True
 }
 
-# <<<--- START OF NEW CELERY CONFIG --->>>
-# Configure Celery. Point it to your Redis server.
-# The Broker URL is where tasks are sent.
-# The Result Backend is where task results are stored.
+# Celery configuration
 celery.conf.update(
     broker_url=app.config.setdefault('CELERY_BROKER_URL', 'redis://localhost:6379/0'),
     result_backend=app.config.setdefault('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0')
@@ -51,15 +86,12 @@ celery.conf.update(app.config)
 
 from celery_worker import ContextTask
 celery.Task = ContextTask
-# <<<--- END OF NEW CELERY CONFIG --->>>
-
 
 # Initialize extensions
 db.init_app(app)
 migrate = Migrate(app, db)
 
-# Google OAuth 2.0 Configuration
-
+# Register blueprints
 def register_blueprints(app_instance):
     from routes.chat_routes import chat_bp
     from routes.case_routes import case_bp
@@ -67,6 +99,7 @@ def register_blueprints(app_instance):
     from routes.contract_routes import contract_bp
     from routes.review_routes import review_bp
     from routes.utils_routes import utils_bp
+    from routes.auth_routes import auth_bp
 
     app_instance.register_blueprint(chat_bp, url_prefix='/')
     app_instance.register_blueprint(case_bp, url_prefix='/')
@@ -74,89 +107,59 @@ def register_blueprints(app_instance):
     app_instance.register_blueprint(contract_bp, url_prefix='/')
     app_instance.register_blueprint(review_bp, url_prefix='/')
     app_instance.register_blueprint(utils_bp, url_prefix='/')
+    app_instance.register_blueprint(auth_bp, url_prefix='/auth')
 
 register_blueprints(app)
 
-
+# --- Google OAuth 2.0 Configuration ---
 SCOPES = ['https://www.googleapis.com/auth/gmail.modify']
 CLIENT_SECRETS_FILE = 'credentials.json'
 
-# SQLite database for credentials
-def init_db():
+def init_sqlite_db():
     try:
         conn = sqlite3.connect('credentials.db')
         c = conn.cursor()
         c.execute('''CREATE TABLE IF NOT EXISTS credentials
                      (user_id TEXT PRIMARY KEY, credentials TEXT)''')
         conn.commit()
-        logger.debug("Initialized credentials.db")
+        logger.debug("Initialized credentials.db for Google OAuth")
     except Exception as e:
         logger.error(f"Failed to initialize credentials.db: {e}")
     finally:
-        conn.close()
+        if conn:
+            conn.close()
 
-init_db()
+init_sqlite_db()
 
 @app.route('/')
 def index():
     return jsonify({'message': 'Welcome to the Legal AI Chatbot API'})
 
-@app.route('/check-auth')
-def check_auth():
+# This route now checks for a valid JWT token in the Authorization header.
+@app.route('/check-auth', methods=['GET'])
+@jwt_required() # This decorator protects the route
+def check_auth_jwt():
+    """
+    Checks for a valid JWT. This is called by the frontend's ProtectedRoute
+    to verify user authentication after login.
+    """
     try:
-        user_id = session.get('user_id', 'unknown')
-        credentials = None
-        logger.debug(f"Checking auth for user_id: {user_id}, session: {session}")
-        if 'credentials' in session:
-            logger.debug(f"Credentials found in session for user_id: {user_id}")
-            credentials = Credentials(**session['credentials'])
-        else:
-            logger.debug(f"No credentials in session for user_id: {user_id}, checking database")
-            conn = sqlite3.connect('credentials.db')
-            c = conn.cursor()
-            c.execute('SELECT credentials FROM credentials WHERE user_id = ?', (user_id,))
-            result = c.fetchone()
-            conn.close()
-            if result:
-                logger.debug(f"Credentials found in database for user_id: {user_id}: {result[0]}")
-                credentials = Credentials(**json.loads(result[0]))
-
-        if credentials and credentials.valid:
-            logger.debug(f"Valid credentials for user_id: {user_id}")
-            return jsonify({'isAuthenticated': True, 'user_id': user_id}), 200
-        elif credentials and credentials.expired and credentials.refresh_token:
-            try:
-                credentials.refresh(Request())
-                session['credentials'] = {
-                    'token': credentials.token,
-                    'refresh_token': credentials.refresh_token,
-                    'token_uri': credentials.token_uri,
-                    'client_id': credentials.client_id,
-                    'client_secret': credentials.client_secret,
-                    'scopes': credentials.scopes
-                }
-                conn = sqlite3.connect('credentials.db')
-                c = conn.cursor()
-                c.execute('INSERT OR REPLACE INTO credentials (user_id, credentials) VALUES (?, ?)',
-                          (user_id, json.dumps(session['credentials'])))
-                conn.commit()
-                conn.close()
-                logger.debug(f"Refreshed and saved credentials for user_id: {user_id}")
-                return jsonify({'isAuthenticated': True, 'user_id': user_id}), 200
-            except Exception as e:
-                logger.error(f"Failed to refresh credentials for user_id {user_id}: {e}")
-                return jsonify({'isAuthenticated': False, 'error': f'Failed to refresh credentials: {str(e)}'}), 401
-        else:
-            logger.debug(f"No valid credentials for user_id: {user_id}")
-            return jsonify({'isAuthenticated': False, 'error': 'No valid credentials'}), 401
+        # get_jwt_identity() retrieves the identity (user.id) stored in the token
+        current_user_id = get_jwt_identity()
+        logger.info(f"JWT authentication successful for user_id: {current_user_id}")
+        return jsonify({'isAuthenticated': True, 'user_id': current_user_id}), 200
     except Exception as e:
-        logger.error(f"Error checking auth for user_id {user_id}: {e}", exc_info=True)
-        return jsonify({'isAuthenticated': False, 'error': f'Authentication check failed: {str(e)}'}), 500
+        logger.error(f"An error occurred during JWT auth check: {e}", exc_info=True)
+        # The @jwt_required decorator will handle invalid/expired tokens automatically
+        # by returning a 401 or 422 error, so this is a fallback.
+        return jsonify({'isAuthenticated': False, 'error': 'Authentication check failed'}), 500
 
-@app.route('/login')
-def login():
+
+# The old /login route is for Google OAuth, let's keep it separate
+@app.route('/google-login')
+def google_login():
     try:
-        logger.debug("Initiating OAuth login")
+        logger.debug("Initiating Google OAuth login")
         flow = Flow.from_client_secrets_file(
             CLIENT_SECRETS_FILE,
             scopes=SCOPES,
@@ -168,18 +171,15 @@ def login():
             prompt='consent'
         )
         session['state'] = state
-        logger.debug(f"Generated auth URL: {auth_url}, state: {state}")
         return jsonify({'auth_url': auth_url}), 200
     except Exception as e:
-        logger.error(f"Failed to generate auth URL: {e}", exc_info=True)
+        logger.error(f"Failed to generate Google auth URL: {e}", exc_info=True)
         return jsonify({'error': f'Failed to initiate login: {str(e)}'}), 500
 
 @app.route('/oauth2callback')
 def oauth2callback():
     try:
-        logger.debug(f"OAuth callback triggered with args: {request.args}")
         state = session.get('state')
-        logger.debug(f"Session state: {state}, Request state: {request.args.get('state')}")
         if not state or state != request.args.get('state'):
             logger.error("State mismatch in OAuth callback")
             return jsonify({'error': 'State mismatch'}), 400
@@ -190,14 +190,12 @@ def oauth2callback():
             state=state,
             redirect_uri='http://localhost:5000/oauth2callback'
         )
-        logger.debug(f"Fetching token with code: {request.args.get('code')}")
         flow.fetch_token(code=request.args.get('code'))
 
         credentials = flow.credentials
         service = build('gmail', 'v1', credentials=credentials)
         profile = service.users().getProfile(userId='me').execute()
         user_id = profile['emailAddress']
-        logger.debug(f"Authenticated user email: {user_id}")
 
         session['user_id'] = user_id
         session['credentials'] = {
@@ -208,36 +206,18 @@ def oauth2callback():
             'client_secret': credentials.client_secret,
             'scopes': credentials.scopes
         }
-        logger.debug(f"Credentials saved to session for user_id: {user_id}: {session['credentials']}")
-
+        
         conn = sqlite3.connect('credentials.db')
         c = conn.cursor()
         c.execute('INSERT OR REPLACE INTO credentials (user_id, credentials) VALUES (?, ?)',
                   (user_id, json.dumps(session['credentials'])))
         conn.commit()
-        logger.debug(f"Credentials saved to database for user_id: {user_id}")
         conn.close()
 
-        logger.debug("OAuth callback successful, redirecting to frontend emails")
         return redirect('http://localhost:5173/emails')
     except Exception as e:
         logger.error(f"OAuth callback failed: {str(e)}", exc_info=True)
         return jsonify({'error': f'Authentication failed: {str(e)}'}), 500
-
-# @app.route('/get_review_threads')
-# def get_review_threads():
-#     logger.debug("Mock endpoint: /get_review_threads")
-#     return jsonify([]), 200
-
-# @app.route('/get_contract_threads')
-# def get_contract_threads():
-#     logger.debug("Mock endpoint: /get_contract_threads")
-#     return jsonify([]), 200
-
-# @app.route('/get_latest_review_threads', methods=['GET', 'OPTIONS'])
-# def get_latest_review_threads():
-#     logger.debug("Mock endpoint: /get_latest_review_threads")
-#     return jsonify([]), 200
 
 if __name__ == '__main__':
     with app.app_context():

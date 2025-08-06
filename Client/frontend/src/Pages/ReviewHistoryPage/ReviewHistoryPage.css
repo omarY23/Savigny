@@ -13,6 +13,21 @@ html, body {
   overflow: hidden;
 }
 
+.main-review{
+  background-color: #f5f5f1;
+  border-top-left-radius: 0.75rem;
+  display: flex;
+  height: 100vh;
+}
+
+.main-review-container{
+  display: flex;
+  min-height: 100vh;
+  background-color: #ffffff;
+  width: 100%;
+  border-top-left-radius: 0.75rem;
+  margin-top: 0.5rem;
+}
 /* Layout */
 .flex {
   display: flex;
@@ -110,14 +125,21 @@ html, body {
   flex-shrink: 0;
 }
 
+.workspace-text{
+  padding-left: 0.67rem;
+    padding-top: 0.67rem;
+
+}
+
 /* Review Sidebar */
 .review-sidebar {
   background-color: #ffffff;
   height: 100%;
-  width: 400px; /* Fixed width */
+  width: 22vw; /* Fixed width */
   overflow-x: hidden; /* Prevent horizontal overflow */
-  flex: 0 0 auto;
-  padding-right: 2rem;
+  border-top-left-radius: 0.75rem;
+  scrollbar-width: none;
+  border-right: solid 1px #e6e7e8;
 }
 
 .sidebar-item {
@@ -144,7 +166,7 @@ html, body {
 .issue-type-row {
   display: flex;
   align-items: center; /* Vertically center icon and text */
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   cursor: pointer;
   width: 100%; /* Ensure full width */
   padding: 0.5rem 1rem; 
@@ -176,8 +198,8 @@ html, body {
 }
 
 .warning-icon {
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   margin-right: 0.5rem;
   vertical-align: middle; /* Fallback alignment */
 }
@@ -188,6 +210,9 @@ html, body {
   align-items: center;
   flex: 1; /* Allow text to take remaining space */
   margin-left: 0.4rem;
+  font-family: "Jost", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 400;
 }
 
 .truncate-with-fade {
@@ -322,7 +347,7 @@ html, body {
 }
 
 .section-card {
-  background-color: #f6f8fa;
+  background-color: #ffffff;
   max-width: 100%;
   overflow-y: auto;
   display: flex;
@@ -330,6 +355,7 @@ html, body {
   flex: 1;
   height: 100vh;
   scrollbar-width: thin;
+  border-left: solid 1px #e6e7e8;
   scrollbar-color: transparent transparent;
 }
 
@@ -390,6 +416,9 @@ html, body {
   max-width: 100%;
   text-overflow: ellipsis;
   overflow: hidden;
+  font-family: "Jost", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 450;
 }
 
 .font-class {
@@ -527,6 +556,13 @@ html, body {
   border-bottom: 1px solid #e7e9ea;
 }
 
+.border-bottom h3{
+    font-size: 1.1rem;
+    font-weight: 600;
+    font-family: "Jost", sans-serif;
+  text-align: left;
+  color: #808080;
+}
 /* Buttons */
 .button-blue {
   background-color: #3b82f6;
@@ -539,16 +575,18 @@ html, body {
   color: #0f400c;
 }
 
-.button-review {
+.button-mark-review {
   text-align: left;
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
   padding-left: 1rem;
   padding-right: 1rem;
   margin-top: 1rem;
-  background-color: #c4ffd0;
-  font-size: 1.2rem;
-  margin-left: 1rem;
+  background-color: #242424;
+  font-size: 0.95rem;
+  color: #ffffff;
+  border-radius: 0.5rem;
+  border: none;
 }
 
 .button-action {
@@ -558,8 +596,11 @@ html, body {
   padding-left: 1rem;
   padding-right: 1rem;
   margin-top: 1rem;
-  background-color: #f6f8fa;
-  font-size: 1.2rem;
+  background-color: #ffffff;
+  font-size: 0.95rem;
+  color: #242424;
+  border-radius: 0.5rem;
+  border: solid 1px #242424;
 }
 
 /* Document Preview */
@@ -571,7 +612,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   height: 100%;
-  background-color: #f6f8fa;
+  background-color: #ffffff;
 }
 
 /* PDF Viewer */

@@ -23,7 +23,7 @@ async def extract_keywords_util(text):
         "Legal keywords must be terms with established meaning in Indian law (e.g., 'breach of contract,' 'injunction,' 'specific performance,' 'quantum meruit,' 'force majeure'), "
         "directly tied to the facts of the case. Exclude generic or non-legal terms (e.g., 'company,' 'delay,' 'payment') unless part of a legal phrase (e.g., 'payment obligation'). "
         "Return a concise, comma-separated list of 4-6 highly relevant legal keywords, avoiding repetition or extraneous text. "
-        "If no legal keywords can be identified, return an empty string."
+        "If no legal keywords can be identified, return 4 most relevant legal words from the user prompt."
     )
     if not OPENAI_API_KEY:
         logger.error("OPENAI_API_KEY environment variable not set!")

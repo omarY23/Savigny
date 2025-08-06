@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request, session
+from flask import Blueprint, jsonify, request, session, url_for # Added url_for
 import asyncio
 import logging
 import base64
@@ -14,6 +14,11 @@ import sqlite3
 
 # --- Local Imports ---
 from mail_agent import mail_agent
+# ### --- MODIFIED: Import Celery and new tasks --- ###
+from celery_worker import celery
+from tasks.mail_tasks import fetch_all_emails_task, generate_lincoln_preview_task
+# ### --- ADDED: Import the moved function from utils --- ###
+from mail_utils import fetch_email_details_async
 
 # --- Logging Setup ---
 logging.basicConfig(level=logging.INFO)
@@ -24,6 +29,7 @@ mail_bp = Blueprint('mail', __name__)
 
 # --- Authentication Function (Unchanged) ---
 def get_gmail_service():
+    # ... (This function remains unchanged as it's used for immediate actions)
     creds = None
     user_id = session.get('user_id', 'unknown')
     if 'credentials' in session:
@@ -80,69 +86,80 @@ def get_gmail_service():
         return build('gmail', 'v1', credentials=creds)
     return None
 
-# ### --- MODIFIED: Added keyword extraction --- ###
-async def fetch_email_details_async(service, message_id):
-    """Fetches and parses a single email, now including keyword extraction."""
-    try:
-        message = service.users().messages().get(userId='me', id=message_id, format='full').execute()
-        headers = {h['name'].lower(): h['value'] for h in message['payload']['headers']}
-        
-        body = ''
-        if 'parts' in message['payload']:
-            for part in message['payload']['parts']:
-                if part['mimeType'] == 'text/plain' and 'data' in part['body']:
-                    body = base64.urlsafe_b64decode(part['body']['data']).decode('utf-8', errors='ignore')
-                    break
-        elif 'data' in message['payload']['body']:
-            body = base64.urlsafe_b64decode(message['payload']['body']['data']).decode('utf-8', errors='ignore')
-
-        if not body: body = message.get('snippet', '')
-            
-        # Keyword Extraction Logic
-        subject = headers.get('subject', '')
-        text_content = (subject + ' ' + body).lower()
-        legal_keywords = ['contract', 'agreement', 'dispute', 'litigation', 'nda', 'privacy', 'compliance', 'subpoena', 'clause', 'liability']
-        found_keywords = {keyword for keyword in legal_keywords if keyword in text_content}
-
-        return {
-            'id': message['id'],
-            'threadId': message['threadId'],
-            'subject': subject,
-            'from': headers.get('from', 'Unknown Sender'),
-            'to': headers.get('to', 'Unknown Recipient'),
-            'cc': headers.get('cc', ''),
-            'bcc': headers.get('bcc', ''),
-            'date': headers.get('date'),
-            'body': body,
-            'keywords': list(found_keywords) # Add keywords to the response
-        }
-    except Exception as e:
-        logger.error(f"API fetch failed for message_id {message_id}: {e}")
-        return None
-
+# ### --- MODIFIED: Offloaded to Celery --- ###
 @mail_bp.route('/emails', methods=['GET'])
 def get_emails():
     service = get_gmail_service()
     if not service: return jsonify({'error': 'User not authenticated'}), 401
-    try:
-        results = service.users().messages().list(userId='me', maxResults=50).execute()
-        messages = results.get('messages', [])
-        
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
-        tasks = [fetch_email_details_async(service, msg['id']) for msg in messages]
-        emails = loop.run_until_complete(asyncio.gather(*tasks))
-        loop.close()
-        
-        valid_emails = [email for email in emails if email]
-        return jsonify({'emails': valid_emails})
-    except Exception as e:
-        logger.error(f"Failed to fetch emails: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to fetch emails'}), 500
+    
+    user_id = session.get('user_id')
+    if not user_id: return jsonify({'error': 'User session not found'}), 401
 
-# ### --- MODIFIED: Added CC and BCC handling --- ###
+    try:
+        # Start the background task
+        task = fetch_all_emails_task.delay(user_id=user_id)
+        # Return the task ID and a URL to check for status
+        return jsonify({
+            'task_id': task.id,
+            'status_url': url_for('mail.get_task_status', task_id=task.id, _external=True)
+        }), 202 # 202 Accepted
+    except Exception as e:
+        logger.error(f"Failed to start fetch_all_emails_task: {e}", exc_info=True)
+        return jsonify({'error': 'Failed to start email fetching task'}), 500
+
+# ### --- NEW: Endpoint to check task status --- ###
+@mail_bp.route('/task-status/<task_id>', methods=['GET'])
+def get_task_status(task_id):
+    task = celery.AsyncResult(task_id)
+    response = {
+        'state': task.state,
+        'result': None
+    }
+    if task.state == 'PENDING':
+        response['result'] = 'Task is still processing.'
+    elif task.state == 'SUCCESS':
+        response['result'] = task.info # task.info or task.get()
+    elif task.state != 'FAILURE':
+        response['result'] = task.info
+    else: # FAILURE
+        response['result'] = str(task.info) # Get the exception message
+        return jsonify(response), 500
+        
+    return jsonify(response), 200
+
+
+# ### --- MODIFIED: Offloaded to Celery --- ###
+@mail_bp.route('/emails/lincoln/preview', methods=['POST'])
+def preview_lincoln_reply():
+    if not get_gmail_service(): return jsonify({'error': 'Not authenticated'}), 401
+    
+    data = request.get_json()
+    user_id = session.get('user_id')
+    if not user_id: return jsonify({'error': 'User session not found'}), 401
+
+    try:
+        task = generate_lincoln_preview_task.delay(
+            user_id=user_id,
+            thread_id=data['thread_id'],
+            user_prompt=data.get('body', '')
+        )
+        return jsonify({
+            'task_id': task.id,
+            'status_url': url_for('mail.get_task_status', task_id=task.id, _external=True)
+        }), 202 # 202 Accepted
+    except Exception as e:
+        logger.error(f"Failed to start Lincoln preview task: {e}", exc_info=True)
+        return jsonify({'error': 'Failed to generate Lincoln preview'}), 500
+
+
+#
+# --- The following routes (send, reply, delete) remain unchanged ---
+# ... as they are quick operations.
+#
+
 @mail_bp.route('/emails', methods=['POST'])
 def send_email():
+    # ... (function is unchanged)
     service = get_gmail_service()
     if not service: return jsonify({'error': 'Not authenticated'}), 401
 
@@ -165,9 +182,10 @@ def send_email():
         logger.error(f"Failed to send email: {e}", exc_info=True)
         return jsonify({'error': 'Failed to send email'}), 500
 
-# ### --- MODIFIED: Added CC and BCC handling --- ###
+
 @mail_bp.route('/emails/reply', methods=['POST'])
 def reply_email():
+    # ... (function is unchanged)
     service = get_gmail_service()
     if not service: return jsonify({'error': 'Not authenticated'}), 401
 
@@ -201,21 +219,10 @@ def reply_email():
         logger.error(f"Failed to send reply: {e}", exc_info=True)
         return jsonify({'error': 'Failed to send reply'}), 500
 
-@mail_bp.route('/emails/lincoln/preview', methods=['POST'])
-def preview_lincoln_reply():
-    service = get_gmail_service()
-    if not service: return jsonify({'error': 'Not authenticated'}), 401
-    data = request.get_json()
-    user_id = session.get('user_id', 'unknown')
-    try:
-        reply_body = mail_agent(service=service, thread_id=data['thread_id'], user_id=user_id, user_prompt=data.get('body', ''), use_lincoln_agent=True)
-        return jsonify({'body': reply_body}), 200
-    except Exception as e:
-        logger.error(f"Failed to generate Lincoln preview: {e}", exc_info=True)
-        return jsonify({'error': 'Failed to generate Lincoln preview'}), 500
 
 @mail_bp.route('/emails/<email_id>', methods=['DELETE'])
 def delete_email(email_id):
+    # ... (function is unchanged)
     service = get_gmail_service()
     if not service: return jsonify({'error': 'Not authenticated'}), 401
     try:
