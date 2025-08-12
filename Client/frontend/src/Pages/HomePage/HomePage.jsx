@@ -1,11 +1,24 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom'; // Import useNavigate for redirection
 import config from './../../../config'; // Import the config file
 import './HomePage.css';
+import '../ChatPage/ChatPage.css'; // Import ChatPage styles for input box
 import Open from "../../assets/open.png";
-import PdfIcon from "../../assets/pdf_icon.png";
-import LincolnIcon from "../../assets/lincoln.png";
+import PdfIcon from "../../assets/doc.png";
+import LincolnIcon from "../../assets/lincoln_logo/2.png";
+import ArrowUp from "../../assets/up1.png"
+
+// Helper function to create authenticated headers
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${token}`,
+  };
+};
 
 function HomePage() {
+  const navigate = useNavigate(); // Initialize navigate hook
   const [reviewThreads, setReviewThreads] = useState([]);
   const [fetchError, setFetchError] = useState(null);
   const [isSummaryCardOpen, setIsSummaryCardOpen] = useState(false);
@@ -23,32 +36,31 @@ function HomePage() {
   const [isSummarizing, setIsSummarizing] = useState(false);
   const [isExtracting, setIsExtracting] = useState(false);
   const [isCheckingGrammar, setIsCheckingGrammar] = useState(false);
+  const [prompt, setPrompt] = useState(''); // State for the input prompt
+  const [error, setError] = useState(null); // State for error handling
 
   useEffect(() => {
     console.log('useEffect triggered for fetching review threads');
-    
+
     const fetchReviewThreads = async () => {
       try {
         const url = `${config.backendUrl}/get_latest_review_threads`;
         console.log(`Attempting to fetch from: ${url}`);
-        const response = await fetch(`${config.backendUrl}/get_latest_review_threads`, {
+        const response = await fetch(url, {
           method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include' // 👈 ADD THIS
+          headers: getAuthHeaders(), // Use auth headers
+          credentials: 'include',
         });
-        
-        
+
         console.log('Fetch response status:', response.status, response.statusText);
-        
+
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status} ${response.statusText}`);
         }
-        
+
         const data = await response.json();
         console.log('Fetched review threads:', data);
-        
+
         if (data.review_threads) {
           data.review_threads.forEach(thread => {
             console.log(`Thread ID: ${thread.id}, Has PDF: ${thread.has_pdf}, PDF Length: ${thread.pdf_length}`);
@@ -66,6 +78,36 @@ function HomePage() {
 
     fetchReviewThreads();
   }, []);
+
+  const startNewChat = async () => {
+    if (!prompt.trim()) {
+      alert('Please enter a message to start a new chat.');
+      return;
+    }
+
+    try {
+      const response = await fetch(`${config.backendUrl}/start_chat`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ prompt }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const newChatThreadId = data.chat_id;
+
+      // Redirect to the chat page with the new chat ID
+      navigate(`/chat/${newChatThreadId}`);
+      setPrompt(''); // Clear the prompt after successful submission
+      setError(null);
+    } catch (error) {
+      console.error('Error starting new chat:', error.message);
+      setError('Failed to start a new chat. Please try again later.');
+    }
+  };
 
   const handlePdfClick = (threadId, hasPdf) => {
     const canView = hasPdf !== false;
@@ -172,10 +214,10 @@ function HomePage() {
     try {
       const response = await fetch(`${config.backendUrl}/summarize_document`, {
         method: 'POST',
+        headers: getAuthHeaders(), // Use auth headers
         body: formData,
-        credentials: 'include' // 👈 add this here too
+        credentials: 'include',
       });
-      
 
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
@@ -213,7 +255,9 @@ function HomePage() {
     try {
       const response = await fetch(`${config.backendUrl}/extract_timeline`, {
         method: 'POST',
+        headers: getAuthHeaders(), // Use auth headers
         body: formData,
+        credentials: 'include',
       });
 
       if (!response.ok) {
@@ -252,7 +296,9 @@ function HomePage() {
     try {
       const response = await fetch(`${config.backendUrl}/check_grammar`, {
         method: 'POST',
+        headers: getAuthHeaders(), // Use auth headers
         body: formData,
+        credentials: 'include',
       });
 
       if (!response.ok) {
@@ -284,26 +330,42 @@ function HomePage() {
             <p>omar's workspace</p>
           </div>
           <div className='lincoln-tag'>
-            <p className='lincoln-heading'>
-              Ask <span className="green-text">Lincoln.</span> Navigate the Law.
-            </p>
+            <img src={LincolnIcon} width='75px' height='75px'style={{marginBottom: '2rem'}}/>
+            
           </div>
+              <div className="input-bot-home">
+              <div className="input-section-home">
+                <div className="input-container-home">
+                  <textarea
+                    className="message-input-1-home"
+                    value={prompt}
+                    onChange={e => setPrompt(e.target.value)}
+                    placeholder="Enter your message here..."
+                    onKeyPress={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), startNewChat())}
+                  />
+                  <button className="send-button-home" onClick={startNewChat}>
+                    <img src={ArrowUp} width='20px' height='20px'/>
+                  </button>
+                </div>
+                {error && <p className="error-message-1">{error}</p>}
+              </div>
+            </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', marginTop: '2.01rem', marginLeft: '2rem' }}>
-              <div className='filler1-h' style={{ marginRight: '2.68rem' }} onClick={handleSummaryCardClick}>
+            <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', marginTop: '2.01rem', marginLeft: '2rem', marginRight: '1rem'}}>
+              <div className='filler1-h' style={{ marginRight: '2rem' }} onClick={handleSummaryCardClick}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', marginRight: '0.5rem'}}>
+                  <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', marginRight: '0.5rem' }}>
                     <h2 className='filler-heading-h'>Summarize Legal Documents</h2>
                     <button className="open-tab">
                       <img src={Open} width="18" height="18" className="opentab-icon" alt="scroll Icon" />
                     </button>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'row' }}>
-                    <p className='filler-text-h'>Generate clear and concise summary of your document, highlighting key points, obligations, and clauses for better understanding and decision-making.</p>
+                    <p className='filler-text-h'>Generate clear and concise summary of your document, highlighting key points, obligations, and clauses for better understanding and decision-making fill some text</p>
                   </div>
                 </div>
               </div>
-              <div className='filler2-h' style={{ marginRight: '2.68rem' }} onClick={handleTimelineCardClick}>
+              <div className='filler2-h' style={{ marginRight: '2rem' }} onClick={handleTimelineCardClick}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', marginRight: '0.5rem' }}>
                     <h2 className='filler-heading-h'>Extract Timelines and Events</h2>
@@ -312,11 +374,11 @@ function HomePage() {
                     </button>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'row' }}>
-                    <p className='filler-text-h'>Identify and organize important dates, milestones, and events from documents, helping users track obligations, deadlines, and key developments.</p>
+                    <p className='filler-text-h'>Generate clear and concise summary of your document, highlighting key points, obligations, and clauses for better understanding and decision-making fill some text</p>
                   </div>
                 </div>
               </div>
-              <div className='filler3-h' style={{ marginRight: '2.68rem' }} onClick={handleGrammarCardClick}>
+              <div className='filler3-h' style={{ marginRight: '1rem' }} onClick={handleGrammarCardClick}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', marginRight: '0.5rem' }}>
                     <h2 className='filler-heading-h'>Grammar Check for Precision</h2>
@@ -325,48 +387,7 @@ function HomePage() {
                     </button>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'row' }}>
-                    <p className='filler-text-h'>Ensure legal documents are free from grammatical errors and inconsistencies, enhancing professionalism, and overall document quality.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', marginTop: '2.01rem', marginLeft: '2rem' }}>
-              <div className='filler1-h' style={{ marginRight: '2.68rem' }} >
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', marginRight: '0.5rem' }}>
-                    <h2 className='filler-heading-h'>Draft Legal Documents</h2>
-                    <button className="open-tab">
-                      <img src={Open} width="18" height="18" className="opentab-icon" alt="scroll Icon" />
-                    </button>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'row' }}>
-                    <p className='filler-text-h'>Create tailored agreements & contracts that accurately define responsibilities, protect interests, and support smooth business relationships.</p>
-                  </div>
-                </div>
-              </div>
-              <div className='filler2-h' style={{ marginRight: '2.68rem' }}>
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', marginRight: '0.5rem' }}>
-                    <h2 className='filler-heading-h'>Review and Compliance Check</h2>
-                    <button className="open-tab">
-                      <img src={Open} width="18" height="18" className="opentab-icon" alt="scroll Icon" />
-                    </button>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'row' }}>
-                    <p className='filler-text-h'>Analyze legal documents to ensure they meet regulatory requirements, highlight inconsistencies, and flag potential compliance risks before finalization.</p>
-                  </div>
-                </div>
-              </div>
-              <div className='filler3-h' style={{ marginRight: '2.68rem' }}>
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', marginRight: '0.5rem' }}>
-                    <h2 className='filler-heading-h'>Draft a Partnership Agreement</h2>
-                    <button className="open-tab">
-                      <img src={Open} width="18" height="18" className="opentab-icon" alt="scroll Icon" />
-                    </button>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'row' }}>
-                    <p className='filler-text-h'>Draft a partnership agreement between two entrepreneurs outlining capital contributions, profit sharing, decision-making authority, dispute resolution methods, and roles and responsibilities of each partner.</p>
+                    <p className='filler-text-h'>Generate clear and concise summary of your document, highlighting key points, obligations, and clauses for better understanding and decision-making fill some text</p>
                   </div>
                 </div>
               </div>
@@ -387,14 +408,15 @@ function HomePage() {
                   <div key={thread.id} className="doc-section">
                     <img
                       src={PdfIcon}
-                      width="33.5"
-                      height="33.5"
+                      width="20"
+                      height="22"
                       alt="PDF Icon"
+                      style={{marginTop: '0.3rem'}}
                       className={`cursor-pointer ${!thread.has_pdf ? 'opacity-50' : ''}`}
                       onClick={() => handlePdfClick(thread.id, thread.has_pdf)}
                     />
                     <div className='flex flex-row margin-left justify-between mt-1-2 pr-4 mr-1'>
-                      <p className="doc-name">{thread.doc_type.replace(/"/g, "").slice(0, 17).toUpperCase()}</p>
+                      <p className="doc-name">{thread.doc_type.replace(/"/g, "").slice(0, 17)}</p>
                       <p className="doc-size">{formatFileSize(thread.pdf_length)}</p>
                     </div>
                   </div>

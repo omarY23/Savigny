@@ -3,6 +3,21 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import config from './../../../config.js'; // Import the config file
 import './ChatPage.css';
 import IconSideBar from '../IconSidebar/IconSidebar.jsx';
+import ArrowUp from "../../assets/up1.png"
+import LincolnIcon from "../../assets/lincoln_logo/2.png";
+
+
+// --- START OF EDITED SECTION ---
+// Helper function to create authenticated headers
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${token}`
+  };
+};
+// --- END OF EDITED SECTION ---
+
 
 // Utility function to format bot response
 function formatBotResponse(response) {
@@ -21,7 +36,7 @@ function formatBotResponse(response) {
         formatted += '</pre>';
         inCodeBlock = false;
       } else {
-        formatted += '<pre className="bot-message-code-block-1">';
+        formatted += '<pre class="bot-message-code-block-1">';
         inCodeBlock = true;
       }
       return;
@@ -31,25 +46,25 @@ function formatBotResponse(response) {
       return;
     }
 
-    if (line.match(/^$$ .* $$.*:$/)) {
-      formatted += `<h2 className="bot-message-heading-1">${line}</h2>`;
+    if (line.match(/^$$.*$$.*:$/)) {
+      formatted += `<h2 class="bot-message-heading-1">${line}</h2>`;
     } else if (line.match(/^\d+\.\s*\*\*.*\*\*:/)) {
       if (!inList) {
-        formatted += '<ol className="bot-message-list-1">';
+        formatted += '<ol class="bot-message-list-1">';
         inList = true;
       }
       const match = line.match(/^\d+\.\s*\*\*(.*)\*\*:(.*)/);
       formatted += `<li><strong>${match[1]}</strong>:${match[2]}</li>`;
     } else if (line.match(/^\d+\.\s*.*:/)) {
       if (!inList) {
-        formatted += '<ol className="bot-message-list-1">';
+        formatted += '<ol class="bot-message-list-1">';
         inList = true;
       }
       const match = line.match(/^\d+\.\s*(.*):(.*)/);
       formatted += `<li><strong>${match[1]}</strong>:${match[2]}</li>`;
     } else if (line.match(/^>\s*.+/)) {
       const quoteText = line.replace(/^>\s*/, '');
-      formatted += `<blockquote className="bot-message-quote-1">${quoteText}</blockquote>`;
+      formatted += `<blockquote class="bot-message-quote-1">${quoteText}</blockquote>`;
     } else if (line.match(/^\s*$/)) {
       if (inList) {
         formatted += '</ol>';
@@ -59,14 +74,14 @@ function formatBotResponse(response) {
       let processedLine = line
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.*?)\*/g, '<em>$1</em>')
-        .replace(/`(.*?)`/g, '<code className="bot-message-inline-code-1">$1</code>')
-        .replace(/$$ Section \d+.*? $$/g, '<span className="section-citation-1">$&</span>')
-        .replace(/$$ .*?\d{4}.*? $$/g, '<span className="case-citation-1">$&</span>');
+        .replace(/`(.*?)`/g, '<code class="bot-message-inline-code-1">$1</code>')
+        .replace(/$$Section \d+.*?$$/g, '<span class="section-citation-1">$&</span>')
+        .replace(/$$.*?\d{4}.*?$$/g, '<span class="case-citation-1">$&</span>');
       if (inList) {
         formatted += '</ol>';
         inList = false;
       }
-      formatted += `<p className="bot-message-paragraph-1">${processedLine}</p>`;
+      formatted += `<p class="bot-message-paragraph-1">${processedLine}</p>`;
     }
   });
 
@@ -169,12 +184,18 @@ function ChatPage() {
 
   const fetchChatHistory = async (threadId) => {
     try {
-      const response = await fetch(`${config.backendUrl}/get_chat_history/${threadId}`);
+      const response = await fetch(`${config.backendUrl}/get_chat_history/${threadId}`, {
+        headers: getAuthHeaders() // Add auth headers
+      });
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
       const data = await response.json();
-      setMessages(Array.isArray(data.messages) ? data.messages : []);
+      const fetchedMessages = Array.isArray(data.messages) ? data.messages : [];
+    setMessages(fetchedMessages);
+    if (fetchedMessages.length > 0 && fetchedMessages[fetchedMessages.length - 1]?.bot_response === 'Processing...') {
+      pollForResponse(threadId);
+    }
       setError(null);
     } catch (error) {
       console.error('Error fetching chat history:', error.message);
@@ -184,7 +205,9 @@ function ChatPage() {
 
   const fetchThreads = async () => {
     try {
-      const response = await fetch(`${config.backendUrl}/get_chat_threads`);
+      const response = await fetch(`${config.backendUrl}/get_chat_threads`, {
+        headers: getAuthHeaders() // Add auth headers
+      });
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
@@ -193,7 +216,12 @@ function ChatPage() {
       setError(null);
     } catch (error) {
       console.error('Error fetching chat threads:', error.message);
-      setError(error.message);
+      if (error.response && error.response.status === 401) {
+        setError("Your session has expired. Please log in again.");
+        navigate('/login');
+      } else {
+        setError(error.message);
+      }
       setThreads([]);
     }
   };
@@ -206,7 +234,7 @@ function ChatPage() {
     try {
       const response = await fetch(`${config.backendUrl}/start_chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(), // Add auth headers
         body: JSON.stringify({ prompt }),
       });
       if (!response.ok) {
@@ -215,7 +243,16 @@ function ChatPage() {
       const data = await response.json();
       const newChatThreadId = data.chat_id;
       setChatThreadId(newChatThreadId);
+
+      // Add the initial message to the UI immediately
+      setMessages([{ user_message: prompt, bot_response: 'Processing...' }]);
+
       navigate(`/chat/${newChatThreadId}`);
+      
+      // *** ADD THIS LINE ***
+      // Start polling for the final response.
+      pollForResponse(newChatThreadId); 
+      
       setError(null);
     } catch (error) {
       console.error('Error starting new chat:', error.message);
@@ -231,7 +268,7 @@ function ChatPage() {
     try {
       const response = await fetch(`${config.backendUrl}/send_chat_message`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(), // Add auth headers
         body: JSON.stringify({ chat_id: chatThreadId, user_message: newMessage }),
       });
       if (!response.ok) {
@@ -253,7 +290,9 @@ function ChatPage() {
     while (attempts < 10) {
       await new Promise(resolve => setTimeout(resolve, 5000));
       try {
-        const response = await fetch(`${config.backendUrl}/get_chat_history/${threadId}`);
+        const response = await fetch(`${config.backendUrl}/get_chat_history/${threadId}`, {
+          headers: getAuthHeaders() // Add auth headers
+        });
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
@@ -320,11 +359,13 @@ function ChatPage() {
   const groupedThreads = groupThreadsByTime(filteredThreads);
 
   return (
+    <div className='chat-main'>
+
     <div className="chat-page-1">
       <div className={`sidebar-1 ${isSidebarVisible ? 'sidebar-visible-1' : 'sidebar-hidden-1'}`}>
         <div className="sidebar-header-1">
-          <h1>Aditya's Chat</h1>
-          <span className="version-tag-1">v1.1 RAG</span>
+          {/* Changed to be more generic */}
+          <p>omar's workspace</p>
         </div>
         <div className="thread-search-container-1">
           <input
@@ -354,11 +395,11 @@ function ChatPage() {
                       key={thread.id}
                       className={`thread-card-1 ${String(thread.id) === String(chatThreadId) ? 'active' : ''}`}
                     >
-                      <div className="thread-categories-1">
+                      {/* <div className="thread-categories-1">
                         {getCategories(thread.prompt).map((cat, index) => (
                           <span key={index} className="category-tag-1">{cat}</span>
                         ))}
-                      </div>
+                      </div> */}
                       <Link to={`/chat/${thread.id}`} className="thread-link-1">
                         <div className="thread-content-1">
                           <div className="thread-title-1">
@@ -366,9 +407,9 @@ function ChatPage() {
                               ? thread.prompt.substring(0, 30) + '...'
                               : thread.prompt || 'Untitled'}
                           </div>
-                          <div className="thread-header-1">
+                          {/* <div className="thread-header-1">
                             <span className="thread-timestamp-1">{formatRelativeTime(thread.created_at)}</span>
-                          </div>
+                          </div> */}
                         </div>
                       </Link>
                       {hasAiResponded(thread.id) && <span className="ai-badge-1">AI Responded</span>}
@@ -386,11 +427,11 @@ function ChatPage() {
                       key={thread.id}
                       className={`thread-card-1 ${String(thread.id) === String(chatThreadId) ? 'active' : ''}`}
                     >
-                      <div className="thread-categories-1">
+                      {/* <div className="thread-categories-1">
                         {getCategories(thread.prompt).map((cat, index) => (
                           <span key={index} className="category-tag-1">{cat}</span>
                         ))}
-                      </div>
+                      </div> */}
                       <Link to={`/chat/${thread.id}`} className="thread-link-1">
                         <div className="thread-content-1">
                           <div className="thread-title-1">
@@ -398,9 +439,9 @@ function ChatPage() {
                               ? thread.prompt.substring(0, 30) + '...'
                               : thread.prompt || 'Untitled'}
                           </div>
-                          <div className="thread-header-1">
+                          {/* <div className="thread-header-1">
                             <span className="thread-timestamp-1">{formatRelativeTime(thread.created_at)}</span>
-                          </div>
+                          </div> */}
                         </div>
                       </Link>
                       {hasAiResponded(thread.id) && <span className="ai-badge-1">AI Responded</span>}
@@ -418,11 +459,11 @@ function ChatPage() {
                       key={thread.id}
                       className={`thread-card-1 ${String(thread.id) === String(chatThreadId) ? 'active' : ''}`}
                     >
-                      <div className="thread-categories-1">
+                      {/* <div className="thread-categories-1">
                         {getCategories(thread.prompt).map((cat, index) => (
                           <span key={index} className="category-tag-1">{cat}</span>
                         ))}
-                      </div>
+                      </div> */}
                       <Link to={`/chat/${thread.id}`} className="thread-link-1">
                         <div className="thread-content-1">
                           <div className="thread-title-1">
@@ -430,9 +471,9 @@ function ChatPage() {
                               ? thread.prompt.substring(0, 30) + '...'
                               : thread.prompt || 'Untitled'}
                           </div>
-                          <div className="thread-header-1">
+                          {/* <div className="thread-header-1">
                             <span className="thread-timestamp-1">{formatRelativeTime(thread.created_at)}</span>
-                          </div>
+                          </div> */}
                         </div>
                       </Link>
                       {hasAiResponded(thread.id) && <span className="ai-badge-1">AI Responded</span>}
@@ -448,9 +489,8 @@ function ChatPage() {
           </div>
         </div>
       </div>
-      <div>
-        <IconSideBar />
-      </div>
+    
+      <div className='wrapper-doc-chat'>
       <div className="main-content-1">
         {error && (
           <div className="error-message-1">
@@ -458,7 +498,55 @@ function ChatPage() {
           </div>
         )}
         <div className="chat-container-1">
-          <div className="messages-container-1">
+          {/* <div className="messages-container-1">
+            {messages.map((msg, index) => (
+              <div key={index} className="chat-space-1">
+                <div className="message-bubble-1 user-message-1">
+                  <p className="message-content-1">{msg.user_message}</p>
+                </div>
+                <div className="message-bubble-1 bot-message-1">
+                  {msg.bot_response === 'Processing...' ? (
+                    <p className="message-content-1 status-processing-1">
+                      Processing<span className="loading-dots-1"></span>
+                    </p>
+                  ) : (
+                    <div
+                      className="message-content-1"
+                      dangerouslySetInnerHTML={{ __html: formatBotResponse(msg.bot_response) }}
+                    />
+                  )}
+                </div>
+              </div>
+            ))}
+          </div> */}
+          <div className="input-bot-1">
+            <div className="input-section-1">
+              {!chatThreadId && (
+                <div>
+                  <div className='lincoln-tag'>
+                    <img src={LincolnIcon} width='75px' height='75px'style={{marginBottom: '2rem'}}/>
+                  </div>
+                  <p className='chat-heading'>
+                  <span className='chat'>Chat. </span> <span className='edit'>Resolve. </span> <span className='proceed'>Proceed. </span>
+                </p>
+
+                <div className="input-container-1-new">
+                  <textarea
+                    className="message-input-1"
+                    value={prompt}
+                    onChange={e => setPrompt(e.target.value)}
+                    placeholder="Enter your message here..."
+                    onKeyPress={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), startNewChat())}
+                  />
+                  <button className="send-button-1-chat" onClick={startNewChat}>
+                    <img src={ArrowUp} width='20px' height='20px'/>
+                  </button>
+                </div>
+                </div>
+              )}
+              {chatThreadId && (
+                <div>
+                   <div className="messages-container-1">
             {messages.map((msg, index) => (
               <div key={index} className="chat-space-1">
                 <div className="message-bubble-1 user-message-1">
@@ -479,23 +567,6 @@ function ChatPage() {
               </div>
             ))}
           </div>
-          <div className="input-bot-1">
-            <div className="input-section-1">
-              {!chatThreadId && (
-                <div className="input-container-1">
-                  <textarea
-                    className="message-input-1"
-                    value={prompt}
-                    onChange={e => setPrompt(e.target.value)}
-                    placeholder="Enter your message here..."
-                    onKeyPress={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), startNewChat())}
-                  />
-                  <button className="send-button-1" onClick={startNewChat}>
-                    <div className="icon send-icon"></div>
-                  </button>
-                </div>
-              )}
-              {chatThreadId && (
                 <div className="input-container-1">
                   <textarea
                     className="message-input-1"
@@ -504,15 +575,19 @@ function ChatPage() {
                     placeholder="Type your message..."
                     onKeyPress={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), sendMessage())}
                   />
-                  <button className="send-button-1" onClick={sendMessage}>
-                    <div className="icon send-icon"></div>
+                  <button className="send-button-1-chat" onClick={sendMessage}>
+                    <img src={ArrowUp} width='20px' height='20px'/>
                   </button>
+                </div>
                 </div>
               )}
             </div>
           </div>
         </div>
       </div>
+      </div>
+      {/* {here goes wrapper doc} */}
+    </div>
     </div>
   );
 }

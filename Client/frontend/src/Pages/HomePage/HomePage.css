@@ -1,9 +1,42 @@
+
+html,body{
+  overflow: hidden;
+}
+
+.libre-caslon-text-regular {
+  font-family: "Libre Caslon Text", serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.libre-caslon-text-bold {
+  font-family: "Libre Caslon Text", serif;
+  font-weight: 600;
+  font-style: normal;
+}
+
+.roboto-regular {
+  font-family: "Roboto", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+  font-variation-settings:
+    "wdth" 100;
+}
+
+.jost-regular {
+  font-family: "Jost", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
+
 .workspace-header-home {
   display: flex;
   justify-content: flex-start;
   align-items: center;
   padding: 0.67rem; /* 1rem * 0.67 */
-  margin-left: 0rem; /* 0.5rem * 0.67 */
+  margin-left: 0.3rem; /* 0.5rem * 0.67 */
   font-size: 14px; /* 20px * 0.67 */
   font-weight: 600;
   font-family: "Merriweather Sans", sans-serif;
@@ -51,19 +84,100 @@
 
 .lincoln-tag{
   display: flex;
-  align-items: flex-start;
-  padding-left: 2.5vw;
+  justify-content: center;
+  padding-top: 2rem;
 }
 .home-page {
   display: flex;
   flex-direction: column;
+  background-color: #ffffff !important;
+  border-top-left-radius: 0.75rem;
+}
+
+.input-bot-home {
+  width: 100%;
+  padding: 1.5rem;
+  /* background: white; */
+  position: sticky;
+  bottom: 0;
+}
+
+.input-section-home {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.input-container-home {
+  display: flex;
+  align-items: center;
+  border: solid 1px #c1c1c1;
+  border-radius: 20px;
+  padding: 0.75rem 1rem;
+  transition: box-shadow 0.3s;
+}
+
+.input-container-home:hover {
+  box-shadow: 0 4px 12px rgba(41, 41, 41, 0.15);
+}
+
+.message-input-1-home {
+  flex-grow: 1;
+  border: none;
+  outline: none;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  padding: 0.5rem;
+  resize: none;
+  background: transparent;
+  min-height: 48px;
+  max-height: 120px;
+  overflow-y: auto;
+  font-family: "Jost", serif;
+  font-weight: 400;
+}
+
+.message-input-1-home::placeholder {
+  color: #919191;
+}
+
+.message-input-1:focus {
+  outline: none;
+}
+
+.send-button-home {
+  background-color: #242424;
+  border: none;
+  margin-top: 1.5rem;
+  border-radius: 50%;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+}
+
+.send-button-1:hover {
+  background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+  transform: scale(1.1);
+}
+
+.send-button-1:active {
+  transform: scale(0.95);
+}
+
+.send-button-1 .icon {
+  width: 24px;
+  height: 24px;
 }
 
 .filler1-h {
-  width: 335px; /* 500px * 0.67 */
-  height: 187.6px; /* 280px * 0.67 */
-  background-color: #f6f8fa;
-  border-radius: 16.75px; /* 25px * 0.67 */
+  width: 21vw; /* 500px * 0.67 */
+  height: 30vh; /* 280px * 0.67 */
+  background-color: #F5F5F1;
+  border-radius: 0.8rem; /* 25px * 0.67 */
   cursor: pointer;
   transition: transform 0.2s;
 }
@@ -73,10 +187,10 @@
 }
 
 .filler2-h {
-  width: 335px; /* 500px * 0.67 */
-  height: 187.6px; /* 280px * 0.67 */
-  background-color: #f6f8fa;
-  border-radius: 16.75px; /* 25px * 0.67 */
+  width: 21vw; /* 500px * 0.67 */
+  height: 30vh; /* 280px * 0.67 */
+  background-color: #F5F5F1;
+  border-radius: 1rem; /* 25px * 0.67 */
   cursor: pointer;
   transition: transform 0.2s;
 }
@@ -86,10 +200,10 @@
 }
 
 .filler3-h {
-  width: 335px; /* 500px * 0.67 */
-  height: 187.6px; /* 280px * 0.67 */
-  background-color: #f6f8fa;
-  border-radius: 16.75px; /* 25px * 0.67 */
+  width: 21vw; /* 500px * 0.67 */
+  height: 30vh; /* 280px * 0.67 */
+  background-color: #F5F5F1;
+  border-radius: 1rem; /* 25px * 0.67 */
   cursor: pointer;
   transition: transform 0.2s;
 }
@@ -100,30 +214,32 @@
 
 .filler-text-h {
   text-align: left;
-  padding-left: 13.4px; /* 20px * 0.67 */
-  padding-bottom: 6.7px; /* 10px * 0.67 */
-  padding-right: 6.7px; /* 10px * 0.67 */
-  font-family: "Inter", sans-serif;
-  font-weight: 500;
-  font-size: 15px; /* 20px * 0.67 */
-  margin-left: 12px; /* 18px * 0.67 */
-  margin-right: 12px; /* 30px * 0.67 */
-  line-height: 1.65; /* 1.75 * 0.67 */
-  color: #3d3d3dff;
+  padding-left: 0.6rem; /* 20px * 0.67 */
+  padding-right: 0.6rem; /* 10px * 0.67 */
+  padding-top: 0.5rem;
+  font-family: "Jost", serif;
+  font-weight: 400;
+  font-size: 1.05rem; /* 20px * 0.67 */
+  margin-left: 1rem; /* 18px * 0.67 */
+  margin-right: 1rem; /* 30px * 0.67 */
+  line-height: 1.5; /* 1.75 * 0.67 */
+  color: #4b5563;
 }
 
 .home-page-main {
   display: flex;
   flex-direction: row;
+  background-color: #F5F5F1;
+  padding-top: 0.5rem;
 }
 
 .filler-heading-h {
-  padding-top: 20.1px; /* 30px * 0.67 */
+  padding-top: 1rem; /* 30px * 0.67 */
   align-items: flex-start;
-  margin-left: 24.12px; /* 36px * 0.67 */
-  font-family: "Inter", sans-serif;
-  font-weight: 600;
-  font-size: 16.75px; /* 25px * 0.67 */
+  margin-left: 1.5rem; /* 36px * 0.67 */
+  font-family: "Jost", serif;
+  font-weight: 550;
+  font-size: 18px; /* 25px * 0.67 */
 }
 
 .documents-display {
@@ -145,7 +261,7 @@
   top: 10%; /* 10% * 0.67 */
   left: 0;
   height: 80%; /* 80% * 0.67 */
-  width: 1.5px; /* 2px * 0.67 */
+  width: 1px; /* 2px * 0.67 */
   background-color: #e6e7e8;
 }
 
@@ -427,16 +543,16 @@
 }
 
 .label-doc {
-  border-radius: 8.04px; /* 12px * 0.67 */
+  border-radius: 8px; /* 12px * 0.67 */
   width:9.5vw; /* 9vw * 0.67 */
   text-align: center;
   padding: 8px;
   margin-top: 1.34rem; /* 2rem * 0.67 */
   margin-left: 0.67rem; /* 1rem * 0.67 */
-  background-color: #f6f8fa;
-  font-family: "Manrope", sans-serif;
-  font-size: 14px; /* 18px * 0.67 */
-  font-weight: 600;
+  background-color: #f5f5f1;
+  font-family: "Jost", sans-serif;
+  font-size: 15px; /* 18px * 0.67 */
+  font-weight: 450;
 }
 
 .margin-left {
@@ -452,9 +568,9 @@
 }
 
 .doc-name {
-  font-family: "Poppins", sans-serif;
-  font-size: 12.06px; /* 18px * 0.67 */
-  font-weight: 600;
+  font-family: "Jost", sans-serif;
+  font-size: 15px; /* 18px * 0.67 */
+  font-weight: 500;
 }
 
 .jc-bet {
@@ -471,9 +587,9 @@
 }
 
 .doc-size {
-  font-family: "Poppins", sans-serif;
-  font-size: 12.06px; /* 18px * 0.67 */
-  font-weight: 600;
+  font-family: "Jost", sans-serif;
+  font-size: 15px; /* 18px * 0.67 */
+  font-weight: 500;
   align-items: flex-end;
 }
 
@@ -493,5 +609,5 @@
 
 .open-tab{
   padding-right: 0.4rem;
-  background-color: #f6f8fa;
+  outline: none !important;
 }

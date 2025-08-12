@@ -1,5 +1,4 @@
 # celery_worker.py
-# celery_worker.py
 import os
 import sys
 
@@ -14,7 +13,9 @@ celery = Celery(
     __name__,
     broker='redis://localhost:6379/0',
     backend='redis://localhost:6379/0',
-    include=['lincoln_review', 'lincoln_contract','lincoln_case_scenario']  # <-- This tells Celery to load tasks from lincoln_review.py
+    # Add the new chat tasks module to the include list
+    include=['lincoln_review', 'lincoln_contract', 'lincoln_case_scenario', 'tasks.chat_tasks',
+        'tasks.mail_tasks']
 )
 
 # 2. The ContextTask is defined but the app context will be added later.

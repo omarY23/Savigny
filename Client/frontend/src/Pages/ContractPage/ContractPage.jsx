@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, Component } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import '../ContractHistoryPage/ContractHistoryPage.css';
 import './ContractPage.css';
 import ContentIcon from "../../assets/content.png";
@@ -12,9 +12,22 @@ import Open from "../../assets/open.png";
 import Doc from "../../assets/docs.png";
 import  config  from './../../../config';
 import { height } from '@mui/system';
+import LincolnIcon from "../../assets/lincoln_logo/2.png";
 import logo from './../../assets/LOGO_BG_REMOVE.png';
 
-// Error Boundary Component (no changes)
+// Helper function to create authenticated headers
+const getAuthHeaders = (isFormData = false) => {
+  const token = localStorage.getItem('token');
+  const headers = {
+    'Authorization': `Bearer ${token}`
+  };
+  if (!isFormData) {
+    headers['Content-Type'] = 'application/json';
+  }
+  return headers;
+};
+
+// Error Boundary Component
 class ErrorBoundary extends Component {
   state = { hasError: false, error: null };
 
@@ -42,7 +55,7 @@ class ErrorBoundary extends Component {
   }
 }
 
-// MODIFIED: Updated ProcessingOverlay to be a full-screen loader
+// Processing Overlay Component
 const ProcessingOverlay = ({ loading, steps }) => {
   if (!loading) return null;
 
@@ -52,7 +65,7 @@ const ProcessingOverlay = ({ loading, steps }) => {
     left: 0,
     width: '100vw',
     height: '100vh',
-    background: '#ffffff', // Solid white background
+    background: '#ffffff',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
@@ -62,8 +75,8 @@ const ProcessingOverlay = ({ loading, steps }) => {
 
   const contentStyle = {
     textAlign: 'center',
-    width: '100%',
-    maxWidth: '500px',
+    width: '40%',
+    height: '40%',
     padding: '20px',
   };
 
@@ -109,6 +122,8 @@ const ProcessingOverlay = ({ loading, steps }) => {
 
 
 const ContractPage = () => {
+    const { id } = useParams();
+  
   const [docType, setDocType] = useState('');
   const [initialDetails, setInitialDetails] = useState('');
   const [referenceFile, setReferenceFile] = useState(null);
@@ -131,16 +146,30 @@ const ContractPage = () => {
   const [isScrolledToBottom, setIsScrolledToBottom] = useState(false);
   const navigate = useNavigate();
   const { id: routeThreadId } = useParams();
+    const [threadSearchQuery, setThreadSearchQuery] = useState('');
+  
 
-  // State for async handling
   const [taskId, setTaskId] = useState(null);
   const [progressSteps, setProgressSteps] = useState([]);
 
-  // Fetch contract threads
+
+  useEffect(() => {
+      const isNewContractPage = location.pathname === '/contract' && !id;
+      if (isNewContractPage) {
+        setThreadSearchQuery('');
+      } else if (id && id !== caseThreadId) {
+        setThreadSearchQuery('');
+      }
+
+      return () => ({});
+    }, [location.pathname, id, contractThreadId]);
+
   useEffect(() => {
     const fetchContractThreads = async () => {
       try {
-        const response = await fetch(`${config.backendUrl}/get_contract_threads`);
+        const response = await fetch(`${config.backendUrl}/get_contract_threads`, {
+            headers: getAuthHeaders()
+        });
         const data = await response.json();
         if (response.ok) {
           setContractThreads(data.threads || []);
@@ -154,14 +183,12 @@ const ContractPage = () => {
     fetchContractThreads();
   }, []);
 
-  // Effect to fetch history if ID is in URL
   useEffect(() => {
     if (routeThreadId) {
       fetchContractHistory(routeThreadId);
     }
   }, [routeThreadId]);
 
-  // Update section titles when drafts change
   useEffect(() => {
     if (drafts.length > 0) {
       const latestDraft = drafts[drafts.length - 1];
@@ -172,7 +199,6 @@ const ContractPage = () => {
     }
   }, [drafts]);
 
-  // Scroll handling
   useEffect(() => {
     const checkRefAndAttachScroll = () => {
       const container = draftsContainerRef.current;
@@ -194,20 +220,20 @@ const ContractPage = () => {
     checkRefAndAttachScroll();
   }, []);
 
-  // Textarea adjustment
   useEffect(() => {
     if (textareaRef.current) {
       adjustRows(textareaRef.current);
     }
   }, [initialDetails]);
 
-  // Polling effect for task status
   useEffect(() => {
     if (!taskId) return;
 
     const pollTaskStatus = async () => {
       try {
-        const response = await fetch(`${config.backendUrl}/contracts/task_status/${taskId}`);
+        const response = await fetch(`${config.backendUrl}/contracts/task_status/${taskId}`, {
+            headers: getAuthHeaders()
+        });
         const data = await response.json();
 
         if (data.state === 'PROGRESS' && data.details?.status) {
@@ -277,6 +303,7 @@ const ContractPage = () => {
     try {
       const response = await fetch(`${config.backendUrl}/lincoln_contract`, {
         method: 'POST',
+        headers: getAuthHeaders(true),
         body: formData,
       });
 
@@ -312,7 +339,9 @@ const ContractPage = () => {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch(`${config.backendUrl}/get_contract_history/${threadId}`);
+      const response = await fetch(`${config.backendUrl}/get_contract_history/${threadId}`, {
+          headers: getAuthHeaders()
+      });
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
@@ -354,7 +383,7 @@ const ContractPage = () => {
     try {
       const response = await fetch(`${config.backendUrl}/lincoln_contract/edit_section`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify(payload),
       });
       const data = await response.json();
@@ -383,7 +412,7 @@ const ContractPage = () => {
     try {
       const response = await fetch(`${config.backendUrl}/lincoln_contract/edit_whole`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           sections: sectionsToEdit,
           details,
@@ -408,19 +437,19 @@ const ContractPage = () => {
     }
   };
 
+    const handleThreadSearch = (e) => {
+    setThreadSearchQuery(e.target.value);
+  };
+
   const adjustRows = (textarea) => {
     textarea.rows = 2;
     const lineHeight = parseInt(window.getComputedStyle(textarea).lineHeight, 10) || 20;
-    const minRows = 2;
-    const maxRows = 10;
+    const maxRows = 6;
+    textarea.rows = 1;
     const contentHeight = textarea.scrollHeight;
     const currentRows = Math.floor(contentHeight / lineHeight);
 
-    if (currentRows > minRows && currentRows <= maxRows) {
-      textarea.rows = currentRows;
-    } else if (currentRows > maxRows) {
-      textarea.rows = maxRows;
-    }
+   textarea.rows = Math.min(currentRows, maxRows);
   };
 
   const scrollToSection = (sectionTitle, index) => {
@@ -463,334 +492,299 @@ const ContractPage = () => {
 
   return (
     <ErrorBoundary>
-      <div className="app-container" style={{ display: 'flex', flexDirection: 'column' }}>
-        <div className='workspace-header-contract'>
-          <p className='workspace-text'>omar's workspace</p>
-        </div>
-        <div style={{ display: 'flex' }}>
-          {/* Previous Contracts Sidebar */}
-          <div className="section-list" style={{ flex: '1.5', top: '20px', alignSelf: 'flex-start' }}>
-            <h3>Previous Contracts</h3>
-            <ul style={{ listStyle: 'none', padding: '0 0 0 20px' }}>
-              {contractThreads.length > 0 ? (
-                contractThreads.map((thread) => (
-                  <li key={thread.id} style={{ margin: '10px 0', padding: '5px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <img src={ContentIcon} width="26" height="26" className="content-icon" alt="Content Icon" />
-                    <button
-                      onClick={() => navigate(`/contract/${thread.id}`)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#000000',
-                        cursor: 'pointer',
-                        padding: '0',
-                        textAlign: 'left',
-                        fontSize: '18px',
-                        flex: '1',
-                        overflowWrap: 'break-word',
-                      }}
-                    >
-                      {truncatePrompt(thread.prompt || `Contract ${thread.id}`)} (Created: {new Date(thread.created_at).toLocaleString()})
-                    </button>
-                  </li>
-                ))
-              ) : (
-                <li>No previous contracts available</li>
-              )}
-            </ul>
-          </div>
-
-          {/* Main Content */}
-          <div style={{ flex: '6', overflowY: 'auto' }}>
-            {drafts.length === 0 && !loading && (
-              <div style={{ maxWidth: '700px', marginTop: '2rem', marginLeft: '22rem', padding: '10px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <p className='draft-heading'>
-                  <span className='draft'>Draft. </span> <span className='edit'>Edit. </span> <span className='proceed'>Proceed. </span>
-                </p>
-
-                <div style={{ marginTop: '1.5rem', marginLeft: '10rem', display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
-                  <div style={{ position: 'relative', width: '40px', height: '40px', marginLeft: '-12rem' }}>
-                    <input
-                      id="file-input"
-                      type="file"
-                      accept="application/pdf"
-                      onChange={handleFileChange}
-                      required
-                      style={{ opacity: 0, position: 'absolute', width: '100%', height: '100%', top: 0, left: 0, zIndex: 1 }}
-                    />
-                    <label htmlFor="file-input" className="attach-button">
-                      <img src={Attach} alt="Attach file" style={{ width: '18px', height: '18px' }} />
-                    </label>
-                  </div>
-                  <p className='attach-ref'>
-                    Attach a reference document
-                  </p>
-                </div>
-
-                <form onSubmit={handleGenerate}>
-                  <div className='initial-prompt-box'>
-                    <textarea
-                      className='custom-textarea'
-                      value={initialDetails}
-                      onChange={(e) => {
-                        setInitialDetails(e.target.value);
-                        adjustRows(e.target);
-                      }}
-                      rows="2"
-                      ref={textareaRef}
-                      placeholder="Enter Document Details, e.g. Parties involved, Effective Dates, Jurisdiction, etc."
-                      required
-                      style={{
-                        width: '100%',
-                        padding: '8px',
-                        border: 'none',
-                        outline: 'none',
-                        borderRadius: '4px',
-                        boxSizing: 'border-box',
-                        resize: 'none'
-                      }}
-                    />
-                    <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <div style={{ padding: '5px', backgroundColor: '#fff' }}>
-                        <select
-                          className='custom-select'
-                          value={docType}
-                          onChange={(e) => setDocType(e.target.value)}
-                          required
+      <div className='draft-page'>
+        <div className="app-container-draft" style={{ display: 'flex' }}>
+            <div className='sidebar-contract'>
+              <div className='workspace-header-contract'>
+                <p className='workspace-text'>omar's workspace</p>
+              </div>
+              <div className="thread-search-container-1">
+                <input
+                  type="text"
+                  className="thread-search-bar-1"
+                  value={threadSearchQuery}
+                  onChange={handleThreadSearch}
+                  placeholder="Search conversations..."
+                />
+              </div>
+              <div className="section-list">
+                <h3>Previous Contracts</h3>
+                <ul style={{ listStyle: 'none', padding: '0 0 0 10px' }}>
+                  {contractThreads.length > 0 ? (
+                    contractThreads.map((thread) => (
+                     <li className='threadc-list' key={thread.id} style={{ margin: '10px 0', padding: '5px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <button
+                          onClick={() => navigate(`/contract/${thread.id}`)}
                           style={{
-                            width: '90%',
-                            marginLeft: '-1rem',
-                            height: '35px',
-                            padding: '6px',
-                            borderRadius: '20px',
-                            backgroundColor: '#f6f8fa',
-                            outline: 'none !important'
+                            background: 'none',
+                            border: 'none',
+                            color: '#000000',
+                            cursor: 'pointer',
+                            padding: '0',
+                            textAlign: 'left',
+                            fontSize: '0.95rem',
+                            fontWeight: '500',
+                            fontFamily: 'Jost',
+                            textAlign: 'left',
+                            flex: '1',
+                            overflowWrap: 'break-word',
+                          }}
+  
+                        >
+                          {thread.prompt.length > 70 ? thread.prompt.substring(0, 70) + '...' : thread.prompt || `Contract ${thread.id}`}
+                        </button>
+                      </li>
+                    ))
+                  ) : (
+                    <li>No previous contracts available</li>
+                  )}
+                </ul>
+              </div>
+                          <div className="new-contract-button-container">
+                            <Link to="/contract">
+                              <button className="new-contract-button">New Draft</button>
+                            </Link>
+                          </div>
+            </div>
+
+            {/* Main Content */}
+            <div className='contract-main' style={{overflowY: 'auto' }}>
+              {drafts.length === 0 && !loading && (
+                
+                <div style={{ maxWidth: '100vw', padding: '10px', display: 'flex', flexDirection: 'column', justifyContent:'center', alignItems: 'center' }}>
+                    <div className='lincoln-tag'>
+                        <img src={LincolnIcon} width='75px' height='75px' style={{marginBottom: '2rem'}}/>
+                    </div>
+                  <p className='draft-heading'>
+                    <span className='draft'>Draft. </span> <span className='edit'>Edit. </span> <span className='proceed'>Proceed. </span>
+                  </p>
+
+                  <div style={{ marginTop: '1.5rem', marginLeft: '10rem', display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
+                    <div style={{ position: 'relative', width: '40px', height: '40px', marginLeft: '-12rem' }}>
+                      <input
+                        id="file-input"
+                        type="file"
+                        accept="application/pdf"
+                        onChange={handleFileChange}
+                        required
+                        style={{ opacity: 0, position: 'absolute', width: '100%', height: '100%', top: 0, left: 0, zIndex: 1 }}
+                      />
+                      <label htmlFor="file-input" className="attach-button">
+                        <img src={Attach} alt="Attach file" style={{ width: '18px', height: '18px' }} />
+                      </label>
+                    </div>
+                    <p className='attach-ref'>
+                      Attach a reference document
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleGenerate}>
+                    <div className='initial-prompt-box'>
+                      <textarea
+                        className='custom-textarea'
+                        value={initialDetails}
+                        onChange={(e) => {
+                          setInitialDetails(e.target.value);
+                          adjustRows(e.target);
+                        }}
+                        rows="1"
+                        ref={textareaRef}
+                        placeholder="Enter Document Details, e.g. Parties involved, Effective Dates, Jurisdiction, etc."
+                        required
+                        style={{
+                          width: '100%',
+                          padding: '8px',
+                          border: 'none',
+                          outline: 'none',
+                          borderRadius: '4px',
+                          boxSizing: 'border-box',
+                          resize: 'none'
+                        }}
+                      />
+                      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <div style={{ padding: '5px', backgroundColor: '#fff' }}>
+                          <select
+                            className='custom-select'
+                            value={docType}
+                            onChange={(e) => setDocType(e.target.value)}
+                            required
+                            style={{
+                              width: '90%',
+                              marginLeft: '-1rem',
+                              height: '35px',
+                              padding: '6px',
+                              borderRadius: '20px',
+                              backgroundColor: '#f6f8fa',
+                              outline: 'none !important'
+                            }}
+                          >
+                            <option value="" disabled>Document Type</option>
+                            <option value="Service Agreement">Service Agreement</option>
+                            <option value="Non-Disclosure Agreement">Non-Disclosure Agreement</option>
+                            <option value="Employment Contract">Employment Contract</option>
+                            <option value="Lease Agreement">Lease Agreement</option>
+                          </select>
+                        </div>
+                        <button
+                          className='send-prompt'
+                          type="submit"
+                          disabled={loading || !referenceFile}
+                          style={{
+                            color: 'white',
+                            border: 'none',
+                            cursor: loading || !referenceFile ? 'not-allowed' : 'pointer',
+                            opacity: loading || !referenceFile ? 0.7 : 1,
                           }}
                         >
-                          <option value="" disabled>Document Type</option>
-                          <option value="Service Agreement">Service Agreement</option>
-                          <option value="Non-Disclosure Agreement">Non-Disclosure Agreement</option>
-                          <option value="Employment Contract">Employment Contract</option>
-                          <option value="Lease Agreement">Lease Agreement</option>
-                        </select>
+                          <img src={Up} width="18" height="18" />
+                        </button>
                       </div>
+                    </div>
+                  </form>
+                </div>
+              )}
+
+              {drafts.length > 0 && (
+                <div style={{ marginLeft: '-8rem', padding: '10px' }}>
+                  <div
+                    className={`drafts-container ${isScrolledToBottom ? 'scrolled-to-bottom' : ''}`}
+                    ref={draftsContainerRef}
+                  >
+                    <div className="section-prompt-box">
+                      <p>{initialDetails}</p>
+                    </div>
+                    {drafts.map((draft, draftIndex) => (
+                      <div key={draftIndex} className="draft-wrapper">
+                        <div className={`message ${draft.isEdited ? 'user' : 'bot'}`}>
+                          <div className="message-header">
+                            <h4>
+                              {draft.isEdited ? 'Edited Contract' : 'Initial Contract'} (Created: {new Date(draft.created_at).toLocaleString()})
+                            </h4>
+                          </div>
+                          <div className="message-body">
+                            {draft.sections.map((sec, sectionIndex) => (
+                              <div
+                                key={sectionIndex}
+                                ref={(el) => (sectionRefs.current[`${draftIndex}-${sec.section}`] = el)}
+                                className="section"
+                              >
+                                <h6>{sec.section}</h6>
+                                <p style={{ whiteSpace: 'pre-wrap', lineHeight: '2' }}>{sec.content}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    onClick={scrollToBottom}
+                    className="scroll-to-bottom-button"
+                  >
+                    <img src={Down} width="26" height="26" className="scroll-icon" alt="scroll Icon" />
+                  </button>
+
+                  <div className="edit-whole-section">
+                    <div className="prompt-box-c1" ref={promptBoxRef}>
+                      <textarea
+                        id="global-changes-input"
+                        ref={textareaRef}
+                        value={globalChanges || ''}
+                        onChange={(e) => setGlobalChanges(e.target.value)}
+                        placeholder="Enter global changes (e.g., 'Increase all payment terms by 10%')"
+                        className="global-changes-input"
+                        disabled={loading}
+                        rows={1}
+                      />
                       <button
-                        className='send-prompt'
-                        type="submit"
-                        disabled={loading || !referenceFile}
-                        style={{
-                          color: 'white',
-                          border: 'none',
-                          cursor: loading || !referenceFile ? 'not-allowed' : 'pointer',
-                          opacity: loading || !referenceFile ? 0.7 : 1,
-                        }}
+                        onClick={handleEditWhole}
+                        disabled={loading || drafts.length === 0}
+                        className="send-button1"
                       >
-                        <img src={Up} width="18" height="18" />
-                      </button>
-                    </div>
-                  </div>
-                </form>
-                <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', marginTop: '3rem', marginLeft: '6rem' }}>
-                  <div className='filler1' style={{ marginRight: '4rem' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <h2 className='filler-heading'>Draft a Non-disclosure Agreement</h2>
-                        <button className="open-tab">
-                          <img src={Open} width="23" height="23" className="opentab-icon" alt="scroll Icon" />
-                        </button>
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'row' }}>
-                        <p className='filler-text' style={{ lineHeight: '1.65' }}>
-                        Draft a simple NDA between a freelance graphic designer and a startup client to protect confidential project details, intellectual property, and sensitive business information during collaboration.
-                        </p>
-                      </div>
-                      <button className="doc-tab">
-                        <img src={Doc} width="30" height="30" className="doc-icon" alt="scroll Icon" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className='filler2' style={{ marginRight: '4rem' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <h2 className='filler-heading'>Draft a Service Agreement</h2>
-                        <button className="open-tab">
-                          <img src={Open} width="23" height="23" className="opentab-icon" alt="scroll Icon" />
-                        </button>
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'row' }}>
-                        <p className='filler-text' style={{ lineHeight: '1.65' }}>
-                        Draft a simple service agreement between a marketing consultant and a small business outlining services provided, payment schedule, duration, termination clauses, and confidentiality obligations.
-                        </p>
-                      </div>
-                      <button className="doc-tab">
-                        <img src={Doc} width="30" height="30" className="doc-icon" alt="scroll Icon" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className='filler3' style={{ marginRight: '4rem' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <h2 className='filler-heading'>Draft a Partnership Agreement</h2>
-                        <button className="open-tab">
-                          <img src={Open} width="23" height="23" className="opentab-icon" alt="scroll Icon" />
-                        </button>
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'row' }}>
-                        <p className='filler-text' style={{ lineHeight: '1.65' }}>
-                        Draft a  partnership agreement between two entrepreneurs outlining capital contributions, profit sharing, decision-making authority, dispute resolution methods, and roles and responsibilities of each partner.
-                        </p>
-                      </div>
-                      <button className="doc-tab">
-                        <img src={Doc} width="30" height="30" className="doc-icon" alt="scroll Icon" />
+                        <img src={Up1} width="22" height="22" className="send-icon"/>
                       </button>
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {drafts.length > 0 && (
-              <div style={{ marginLeft: '-8rem', padding: '10px' }}>
-                <div
-                  className={`drafts-container ${isScrolledToBottom ? 'scrolled-to-bottom' : ''}`}
-                  ref={draftsContainerRef}
-                >
-                  <div className="section-prompt-box">
-                    <p style={{ margin: 0, whiteSpace: 'pre-wrap', padding: '30px' }}>{initialDetails}</p>
-                  </div>
-                  {drafts.map((draft, draftIndex) => (
-                    <div key={draftIndex} className="draft-wrapper">
-                      <div className={`message ${draft.isEdited ? 'user' : 'bot'}`}>
-                        <div className="message-header">
-                          <h4>
-                            {draft.isEdited ? 'Edited Contract' : 'Initial Contract'} (Created: {new Date(draft.created_at).toLocaleString()})
-                          </h4>
-                        </div>
-                        <div className="message-body">
-                          {draft.sections.map((sec, sectionIndex) => (
-                            <div
-                              key={sectionIndex}
-                              ref={(el) => (sectionRefs.current[`${draftIndex}-${sec.section}`] = el)}
-                              className="section"
-                            >
-                              <h6>{sec.section}</h6>
-                              <p style={{ whiteSpace: 'pre-wrap', lineHeight: '2' }}>{sec.content}</p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  onClick={scrollToBottom}
-                  className="scroll-to-bottom-button"
-                >
-                  <img src={Down} width="26" height="26" className="scroll-icon" alt="scroll Icon" />
-                </button>
-
-                <div className="edit-whole-section">
-                  <div className="prompt-box-c1" ref={promptBoxRef}>
-                    <textarea
-                      id="global-changes-input"
-                      ref={textareaRef}
-                      value={globalChanges || ''}
-                      onChange={(e) => setGlobalChanges(e.target.value)}
-                      placeholder="Enter global changes (e.g., 'Increase all payment terms by 10%')"
-                      className="global-changes-input"
-                      disabled={loading}
-                      rows={1}
-                    />
-                    <button
-                      onClick={handleEditWhole}
-                      disabled={loading || drafts.length === 0}
-                      className="send-button1"
-                    >
-                      <img src={Up1} width="22" height="22" className="send-icon" alt="send Icon" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {message && <p style={{ marginTop: '20px', color: '#28A745', textAlign: 'center' }}>{message}</p>}
-            {error && <p className="error">{error}</p>}
-          </div>
-
-          {/* Table of Contents */}
-          {sectionTitles.length > 0 && !loading && (
-            <div className="section-list" style={{ flex: '1.5', top: '20px', alignSelf: 'flex-start' }}>
-              <h3>Table of Contents</h3>
-              <ul style={{ listStyle: 'none', padding: '0 0 0 20px' }}>
-                {sectionTitles.map((title, index) => (
-                  <li key={index} style={{ margin: '10px 0', padding: '5px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '10px' }}>
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', width: '100%' }}>
-                      <img src={ContentIcon} width="26" height="26" className="content-icon" alt="Content Icon" />
-                      <button
-                        onClick={() => scrollToSection(title, index)}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: '#000000',
-                          cursor: 'pointer',
-                          padding: '0',
-                          textAlign: 'left',
-                          fontSize: '20px',
-                          flex: '1',
-                          marginLeft: '0.5rem',
-                          overflowWrap: 'break-word',
-                        }}
-                      >
-                        {title}
-                      </button>
-                    </div>
-                    {editIndex === `${drafts.length - 1}-${index}` && (
-                      <div className="edit-section-modal">
-                        <textarea
-                          value={editChanges}
-                          onChange={(e) => setEditChanges(e.target.value)}
-                          rows="3"
-                          placeholder="Enter changes for this section (e.g., 'Add a clause for late payment penalties')"
-                          className="edit-textarea"
-                        />
-                        <div className="edit-buttons">
-                          <button
-                            onClick={() => setEditIndex(null)}
-                            className="cancel-button"
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            onClick={() => {
-                              const [draftIdx, sectionIdx] = editIndex.split('-').map(Number);
-                              handleEditSection(draftIdx, sectionIdx);
-                            }}
-                            disabled={loading}
-                            className="save-button"
-                          >
-                            <img src={Up} width="16" height="16" className="send-icon" alt="send Icon" />
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              {message && <p style={{ marginTop: '20px', color: '#28A745', textAlign: 'center' }}>{message}</p>}
+              {error && <p className="error">{error}</p>}
             </div>
-          )}
+
+            {/* Table of Contents */}
+            {sectionTitles.length > 0 && !loading && (
+              <div className="section-list" style={{ flex: '1.5', top: '20px', alignSelf: 'flex-start' }}>
+                <h3>Table of Contents</h3>
+                <ul style={{ listStyle: 'none', padding: '0 0 0 20px' }}>
+                  {sectionTitles.map((title, index) => (
+                    <li key={index} style={{ margin: '10px 0', padding: '5px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', width: '100%' }}>
+                        <img src={ContentIcon} width="26" height="26" className="content-icon" alt="Content Icon" />
+                        <button
+                          onClick={() => scrollToSection(title, index)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#000000',
+                            cursor: 'pointer',
+                            padding: '0',
+                            textAlign: 'left',
+                            fontSize: '20px',
+                            flex: '1',
+                            marginLeft: '0.5rem',
+                            overflowWrap: 'break-word',
+                          }}
+                        >
+                          {title}
+                        </button>
+                      </div>
+                      {editIndex === `${drafts.length - 1}-${index}` && (
+                        <div className="edit-section-modal">
+                          <textarea
+                            value={editChanges}
+                            onChange={(e) => setEditChanges(e.target.value)}
+                            rows="3"
+                            placeholder="Enter changes for this section (e.g., 'Add a clause for late payment penalties')"
+                            className="edit-textarea"
+                          />
+                          <div className="edit-buttons">
+                            <button
+                              onClick={() => setEditIndex(null)}
+                              className="cancel-button"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              onClick={() => {
+                                const [draftIdx, sectionIdx] = editIndex.split('-').map(Number);
+                                handleEditSection(draftIdx, sectionIdx);
+                              }}
+                              disabled={loading}
+                              className="save-button"
+                            >
+                              <img src={Up} width="16" height="16" className="send-icon" alt="send Icon" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+          <ProcessingOverlay
+            loading={loading}
+            steps={progressSteps}
+          />
         </div>
 
-        {/* Processing Overlay now receives steps */}
-        <ProcessingOverlay
-          loading={loading}
-          steps={progressSteps}
-        />
       </div>
     </ErrorBoundary>
   );
 };
 
-// CSS animations
 const styles = `
   @keyframes fadeIn {
     from { opacity: 0; }
