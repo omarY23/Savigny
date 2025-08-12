@@ -1,10 +1,19 @@
 import React, { useState, useEffect, useRef, Component } from 'react';
 import { useParams } from 'react-router-dom';
-import config from './../../../config'; // Import the config file
+import config from './../../../config';
 import './ContractHistoryPage.css';
 import ContentIcon from "../../assets/content.png";
 import Down from "../../assets/down.png";
 import Up from "../../assets/up.png";
+
+// Helper function to create authenticated headers
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${token}`
+  };
+};
 
 // Error Boundary Component
 class ErrorBoundary extends Component {
@@ -119,7 +128,6 @@ function ContractHistoryPage() {
     }
   }, [drafts]);
 
-  // Dynamically adjust textarea and prompt box height
   useEffect(() => {
     const textarea = textareaRef.current;
     const promptBox = promptBoxRef.current;
@@ -144,24 +152,17 @@ function ContractHistoryPage() {
     }
   }, [globalChanges]);
 
-  // Handle scroll detection for drafts container
   useEffect(() => {
-    console.log('useEffect for scroll detection triggered');
     const checkRefAndAttachScroll = () => {
       const container = draftsContainerRef.current;
       if (!container) {
-        console.log('draftsContainerRef is null, retrying in 100ms...');
         setTimeout(checkRefAndAttachScroll, 100);
         return;
       }
-      console.log('draftsContainerRef attached to:', container);
 
       const handleScroll = () => {
-        console.log('Scroll event triggered');
         const { scrollTop, scrollHeight, clientHeight } = container;
-        console.log('Scroll values:', { scrollTop, clientHeight, scrollHeight });
         const isAtBottom = scrollTop + clientHeight >= scrollHeight - 1;
-        console.log('Is at bottom:', isAtBottom);
         setIsScrolledToBottom(isAtBottom);
       };
 
@@ -175,13 +176,14 @@ function ContractHistoryPage() {
   const fetchContractHistory = async (threadId) => {
     setLoading(true);
     try {
-      const response = await fetch(`${config.backendUrl}/get_contract_history/${threadId}`);
+      const response = await fetch(`${config.backendUrl}/get_contract_history/${threadId}`, {
+          headers: getAuthHeaders()
+      });
       if (!response.ok) {
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
       const data = await response.json();
       console.log('Contract history response:', data);
-      // Validate details.parties before setting state
       const validatedDetails = {
         ...data.details,
         parties: data.details?.parties?.length > 0 ? data.details.parties : ['Unknown'],
@@ -193,7 +195,6 @@ function ContractHistoryPage() {
       setCompanyName(data.company_name || '');
       setContractThreadId(data.contract_thread_id);
       setInitialDetails(data.prompt || '');
-      console.log('Initial details set to:', data.prompt || '');
       if (!data.doc_type) {
         console.warn('doc_type is missing in contract history response. Using fallback:', fetchedDocType);
       }
@@ -238,12 +239,10 @@ function ContractHistoryPage() {
       return;
     }
 
-    console.log('Sending edit section request with body:', requiredFields);
-
     try {
       const response = await fetch(`${config.backendUrl}/lincoln_contract/edit_section`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify(requiredFields),
       });
       const data = await response.json();
@@ -276,7 +275,7 @@ function ContractHistoryPage() {
     try {
       const response = await fetch(`${config.backendUrl}/lincoln_contract/edit_whole`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           sections: sectionsToEdit,
           details,
@@ -317,7 +316,6 @@ function ContractHistoryPage() {
           behavior: 'smooth',
         });
       }
-      console.log(`Scrolled to section: ${sectionTitle} in draft ${latestDraftIndex}`);
     } else {
       console.warn(`Section ref not found for: ${sectionTitle}`);
     }
@@ -334,27 +332,13 @@ function ContractHistoryPage() {
     }
   };
 
-  const getSectionTitle = (editIdx) => {
-    if (!editIdx || typeof editIdx !== 'string') return 'Unknown Section';
-    const [, sectionIdx] = editIdx.split('-').map(Number);
-    if (
-      drafts.length === 0 ||
-      !drafts[drafts.length - 1] ||
-      !drafts[drafts.length - 1].sections ||
-      !drafts[drafts.length - 1].sections[sectionIdx]
-    ) {
-      return 'Unknown Section';
-    }
-    return drafts[drafts.length - 1].sections[sectionIdx].section;
-  };
-
   return (
     <ErrorBoundary>
-      <div className="app-container" style={{ display: 'flex' }}>
+    <div className='draft-page'>
+      <div className="app-container-draft" style={{ display: 'flex' }}>
         <div className="workspace-header-contract">
           <p className="workspace-text">omar's workspace</p>
         </div>
-        {/* Main Content */}
         <div style={{ flex: '6', marginLeft: '-14rem' }}>
           {loading ? (
             <p>Loading contract history...</p>
@@ -364,17 +348,17 @@ function ContractHistoryPage() {
               ref={draftsContainerRef}
             >
               <div className="section-prompt-box">
-                <p style={{ margin: 0, fontFamily: 'Inter', fontSize: '15px', whiteSpace: 'pre-wrap', padding: '30px' }}>
+                <p>
                   {initialDetails}
                 </p>
               </div>
               {drafts.map((draft, draftIndex) => (
                 <div key={draft.draft_id || draftIndex} className="draft-wrapper">
-                  <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', margin: '1rem' }}>
+                  <div className={`message ${draft.isEdited ? 'user' : 'bot'}`}>
+                  <div className='draft-metadata' style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', margin: '1rem' }}>
                     <h4>{draft.isEdited ? `Edited Contract ${draftIndex}` : 'Initial Contract'}</h4>
                     <p>Created: {new Date(draft.created_at).toLocaleString()}</p>
                   </div>
-                  <div className={`message ${draft.isEdited ? 'user' : 'bot'}`}>
                     <div className="message-body">
                       {draft.sections && draft.sections.length > 0 ? (
                         draft.sections.map((sec, sectionIndex) => (
@@ -384,7 +368,7 @@ function ContractHistoryPage() {
                             ref={(el) => (sectionRefs.current[`${draftIndex}-${sec.section}`] = el)}
                           >
                             <h6>{sec.section}</h6>
-                            <p style={{ whiteSpace: 'pre-wrap', lineHeight: '2' }}>{sec.content}</p>
+                            <p style={{ whiteSpace: 'pre-wrap' }}>{sec.content}</p>
                           </div>
                         ))
                       ) : (
@@ -398,10 +382,6 @@ function ContractHistoryPage() {
           ) : (
             <p>No drafts available for this contract thread.</p>
           )}
-          <button onClick={scrollToBottom} className="scroll-to-bottom-button">
-            <img src={Down} width="26" height="26" className="scroll-icon" alt="scroll Icon" />
-          </button>
-
           <div className="edit-whole-section">
             <div className="prompt-box" ref={promptBoxRef}>
               <textarea
@@ -431,80 +411,81 @@ function ContractHistoryPage() {
           {message && <p style={{ marginTop: '20px', color: '#28A745', textAlign: 'center' }}>{message}</p>}
           {error && <p className="error">{error}</p>}
         </div>
-
-        {/* Content Library */}
-        <div className="section-list" style={{ flex: '1.5', top: '20px', alignSelf: 'flex-start' }}>
-          <h3>Content Library</h3>
-          <ul style={{ listStyle: 'none', padding: '0 0 0 20px' }}>
-            {sectionTitles.length > 0 ? (
-              sectionTitles.map((title, index) => (
-                <li key={index} style={{ margin: '10px 0', padding: '2px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '10px' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', width: '100%' }}>
-                    <img src={ContentIcon} width="26" height="26" className="content-icon" alt="Content Icon" />
-                    <button
-                      onClick={() => scrollToSection(title, index)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#000000',
-                        cursor: 'pointer',
-                        padding: '0',
-                        textAlign: 'left',
-                        fontSize: '17px',
-                        flex: '1',
-                        marginLeft: '0.5rem',
-                        overflowWrap: 'break-word',
-                      }}
-                    >
-                      {title}
-                    </button>
-                  </div>
-                  {editIndex === `${drafts.length - 1}-${index}` && (
-                    <div className="edit-section-modal">
-                      <textarea
-                        value={editChanges}
-                        onChange={(e) => setEditChanges(e.target.value)}
-                        rows="3"
-                        placeholder="Enter changes for this section (e.g., 'Add a clause for late payment penalties')"
-                        className="edit-textarea"
-                      />
-                      <div className="edit-buttons">
-                        <button onClick={() => setEditIndex(null)} className="cancel-button">
-                          Cancel
-                        </button>
-                        <button
-                          onClick={() => {
-                            const [draftIdx, sectionIdx] = editIndex.split('-').map(Number);
-                            handleEditSection(draftIdx, sectionIdx);
-                          }}
-                          disabled={loading}
-                          className="save-button"
-                        >
-                          {loading ? (
-                            <span className="loading-text">Applying...</span>
-                          ) : (
-                            <img src={Up} width="16" height="16" className="send-icon" alt="send Icon" />
-                          )}
-                        </button>
-                      </div>
+        <div className='section-list-wrapper'>
+          <div className="section-list" style={{ flex: '1.5', alignSelf: 'flex-start' }}>
+            <h3>Content Library</h3>
+            <ul style={{ listStyle: 'none', padding: '0 0 0 20px' }}>
+              {sectionTitles.length > 0 ? (
+                sectionTitles.map((title, index) => (
+                  <li key={index} style={{ margin: '14px 0', padding: '2px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', width: '100%' }}>
+                      <button
+                        onClick={() => scrollToSection(title, index)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: '#000000',
+                          cursor: 'pointer',
+                          padding: '0',
+                          textAlign: 'left',
+                          fontSize: '1rem',
+                          fontFamily: 'Jost',
+                          fontWeight: '450',
+                          flex: '1',
+                          marginLeft: '0.5rem',
+                          overflowWrap: 'break-word',
+                        }}
+                      >
+                        {title}
+                      </button>
                     </div>
-                  )}
-                </li>
-              ))
-            ) : (
-              <li>No sections available</li>
-            )}
-          </ul>
+                    {editIndex === `${drafts.length - 1}-${index}` && (
+                      <div className="edit-section-modal">
+                        <textarea
+                          value={editChanges}
+                          onChange={(e) => setEditChanges(e.target.value)}
+                          rows="3"
+                          placeholder="Enter changes for this section (e.g., 'Add a clause for late payment penalties')"
+                          className="edit-textarea"
+                        />
+                        <div className="edit-buttons">
+                          <button onClick={() => setEditIndex(null)} className="cancel-button">
+                            Cancel
+                          </button>
+                          <button
+                            onClick={() => {
+                              const [draftIdx, sectionIdx] = editIndex.split('-').map(Number);
+                              handleEditSection(draftIdx, sectionIdx);
+                            }}
+                            disabled={loading}
+                            className="save-button"
+                          >
+                            {loading ? (
+                              <span className="loading-text">Applying...</span>
+                            ) : (
+                              <img src={Up} width="12" height="12" className="send-icon1" alt="send Icon" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </li>
+                ))
+              ) : (
+                <li>No sections available</li>
+              )}
+            </ul>
+          </div>
+
         </div>
 
-        {/* Processing Overlay */}
         <ProcessingOverlay loading={loading} steps={['Fetching History...', 'Processing Sections...', 'Finalizing Draft...']} />
+      </div>
       </div>
     </ErrorBoundary>
   );
 }
 
-// CSS animations for ProcessingOverlay
 const styles = `
   @keyframes fadeIn {
     from { opacity: 0; }

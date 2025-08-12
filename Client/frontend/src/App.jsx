@@ -10,6 +10,10 @@ import ChatPage from './Pages/ChatPage/ChatPage.jsx';
 import CasePage from './Pages/CasePage/CasePage.jsx';
 import EmailPage from './Pages/EmailPage/EmailPage.jsx';
 import IconSideBar from './Pages/IconSidebar/IconSidebar.jsx';
+import LoginPage from './Pages/LoginPage/LoginPage.jsx';
+import SignupPage from './Pages/SignupPage/SignupPage.jsx';
+import ProtectedRoute from './Pages/components/ProtectedRoute.jsx';
+import LandingPage from './Pages/LandingPage/LandingPage.jsx';
 import './App.css';
 
 function AppContent() {
@@ -17,19 +21,52 @@ function AppContent() {
   const [reviewThreads, setReviewThreads] = useState([]);
   const [overflowText, setOverflowText] = useState('');
   const headerRef = useRef(null);
-  const location = useLocation(); // Get the current route
+  const location = useLocation();
 
   // Define routes where the sidebar should be hidden
-  const hideSidebarRoutes = ['/chat', '/case'];
+  const hideSidebarRoutes = ['/','/login', '/signup'];
   const shouldHideSidebar = hideSidebarRoutes.some(route => 
-    location.pathname === route || location.pathname.startsWith(`${route}/`)
+    location.pathname === route || (route !== '/home' && location.pathname.startsWith(`${route}/`))
   );
 
+  const isLandingPage = location.pathname === '/';
+
+  const homeLikePages = ['/home', '/chat', '/case', '/contract', '/review/new','/emails'];
+  const isHomePage = homeLikePages.includes(location.pathname);
+
+  // Detect history thread routes (e.g., /chat/:id, /case/:id, /contract/:id, /review/history/:id)
+  const isHistoryThread = location.pathname.match(/^\/(chat|case|contract)\/[^/]+$/) || location.pathname.match(/^\/review\/history\/[^/]+$/);
+
+  // Conditionally set the sidebar class name and mode
+  const sidebarClassName = (isHomePage && !isHistoryThread) ? 'left-sidebar-home' : 'left-sidebar';
+  const isSidebarNarrow = isHistoryThread; // Narrow mode when history thread is active
+
+
   useEffect(() => {
+    // Helper function to create authorization headers
+    const getAuthHeaders = () => {
+      const token = localStorage.getItem('jwt_token'); // Assumes token is stored in localStorage
+      if (!token) return {};
+      return {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      };
+    };
+
     const fetchContractThreads = async () => {
       try {
-        const response = await fetch(`${config.backendUrl}/get_contract_threads`);
+        const headers = getAuthHeaders();
+        if (!headers.Authorization) {
+            console.log("No auth token found, skipping fetch for contract threads.");
+            return; // Don't fetch if no token
+        }
+        const response = await fetch(`${config.backendUrl}/get_contract_threads`, { headers });
         if (!response.ok) {
+          // If token is expired or invalid, server will return 401/422
+          if (response.status === 401 || response.status === 422) {
+            console.error("Auth error fetching contract threads. Token might be invalid or expired.");
+            // Optionally, trigger logout logic here
+          }
           throw new Error(`Failed to fetch contract threads: ${response.status}`);
         }
         const data = await response.json();
@@ -42,8 +79,16 @@ function AppContent() {
 
     const fetchReviewThreads = async () => {
       try {
-        const response = await fetch(`${config.backendUrl}/get_review_threads`);
+        const headers = getAuthHeaders();
+        if (!headers.Authorization) {
+            console.log("No auth token found, skipping fetch for review threads.");
+            return; // Don't fetch if no token
+        }
+        const response = await fetch(`${config.backendUrl}/get_review_threads`, { headers });
         if (!response.ok) {
+          if (response.status === 401 || response.status === 422) {
+            console.error("Auth error fetching review threads. Token might be invalid or expired.");
+          }
           throw new Error(`Failed to fetch review threads: ${response.status}`);
         }
         const data = await response.json();
@@ -54,10 +99,15 @@ function AppContent() {
       }
     };
 
-    fetchContractThreads();
-    fetchReviewThreads();
-  }, []);
+    // We only fetch this data if the user is likely logged in (not on public pages)
+    if (!shouldHideSidebar) {
+        fetchContractThreads();
+        fetchReviewThreads();
+    }
+  }, [shouldHideSidebar]);
 
+  // This effect seems complex and might be for a specific header component.
+  // It's kept as is.
   useEffect(() => {
     if (!headerRef.current) return;
 
@@ -99,47 +149,59 @@ function AppContent() {
 
     if (document.fonts) {
       document.fonts.ready.then(() => {
-        const rafId = requestAnimationFrame(() => {
-          calculateOverflow();
-        });
-        return () => cancelAnimationFrame(rafId);
+        requestAnimationFrame(calculateOverflow);
       }).catch((err) => {
         console.error('Font loading failed:', err);
-        const rafId = requestAnimationFrame(() => {
-          calculateOverflow();
-        });
-        return () => cancelAnimationFrame(rafId);
+        requestAnimationFrame(calculateOverflow);
       });
     } else {
-      const rafId = requestAnimationFrame(() => {
-        calculateOverflow();
-      });
-      return () => cancelAnimationFrame(rafId);
+        requestAnimationFrame(calculateOverflow);
     }
   }, []);
 
   return (
     <div className="app-container">
       {!shouldHideSidebar && (
-        <div className="left-sidebar">
-          <IconSideBar />
-        </div>
+        <div className={sidebarClassName}>
+                  <IconSideBar
+                    isHomePage={isHomePage && !isHistoryThread}
+                    isSidebarNarrow={isSidebarNarrow}
+                    currentComponent={
+                      location.pathname.startsWith('/chat') ? 'chat' :
+                      location.pathname.startsWith('/case') ? 'case' :
+                      location.pathname.startsWith('/contract') ? 'contract' :
+                      location.pathname.startsWith('/review') ? 'review' :
+                      location.pathname.startsWith('/emails') ? 'emails' :
+                      location.pathname === '/home' ? 'home' : 'home'
+                    }
+                  />
+                  </div>
       )}
-      <div className="main-content">
+      <div className={isLandingPage ? "lp-main-content" : "main-content"}>
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/chat" element={<ChatPage />} />
-          <Route path="/chat/:id" element={<ChatPage />} />
-          <Route path="/case" element={<CasePage />} />
-          <Route path="/case/:id" element={<CasePage />} />
-          <Route path="/emails" element={<EmailPage />} />
-          <Route path="/contract" element={<ContractPage />} />
-          <Route path="/contract/:id" element={<ContractHistoryPage />} />
-          <Route path="/review/new" element={<ReviewPage />} />
-          <Route path="/review/history/:id" element={<ReviewHistoryPage overflowText={overflowText} />} />
-          <Route path="/history" element={<HomePage />} />
-          <Route path="/updates" element={<HomePage />} />
-          <Route path="*" element={<HomePage />} />
+          {/* Public Routes - No login required */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+
+          {/* Protected Routes - User must be logged in */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/home" element={<HomePage />} />
+            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/chat/:id" element={<ChatPage />} />
+            <Route path="/case" element={<CasePage />} />
+            <Route path="/case/:id" element={<CasePage />} />
+            <Route path="/emails" element={<EmailPage />} />
+            <Route path="/contract" element={<ContractPage />} />
+            <Route path="/contract/:id" element={<ContractHistoryPage />} />
+            <Route path="/review/new" element={<ReviewPage />} />
+            <Route path="/review/history/:id" element={<ReviewHistoryPage overflowText={overflowText} />} />
+            <Route path="/history" element={<HomePage />} />
+            <Route path="/updates" element={<HomePage />} />
+          </Route>
+
+          {/* Fallback Route - Redirects to landing page if no match is found */}
+          <Route path="*" element={<LandingPage />} />
         </Routes>
       </div>
     </div>

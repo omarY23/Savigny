@@ -82,6 +82,7 @@ body {
   font-size: 16px;
   cursor: pointer;
   flex-shrink: 0;
+  border-radius: 1rem;
 }
 
 .threads-section-bw {
@@ -272,6 +273,7 @@ body {
   background: none;
   cursor: pointer;
   margin-left: 10px;
+  border-radius: 10%;
 }
 
 .compose-actions-bw button:last-child {

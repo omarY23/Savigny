@@ -1,22 +1,21 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import Home from "../../assets/home.png";
-import HomeActive from "../../assets/home-active.png";
-import Chat from "../../assets/chat.png";
-import ChatActive from "../../assets/chat-active.png";
-import ReviewIcon from "../../assets/review.png";
-import ReviewActive from "../../assets/review-active.png";
-import DraftIcon from "../../assets/draft.png";
-import DraftActive from "../../assets/draft-active.png";
-import MailIcon from "../../assets/mail.png";
-import MailActive from "../../assets/mail-active.png";
+import Home from "../../assets/new icons/home.png";
+import HomeActive from "../../assets/new icons/home-active.png";
+import Chat from "../../assets/new icons/chat.png";
+import ChatActive from "../../assets/new icons/chat-active.png";
+import ReviewIcon from "../../assets/new icons/review.png";
+import ReviewActive from "../../assets/new icons/review-active.png";
+import DraftIcon from "../../assets/new icons/draft.png";
+import DraftActive from "../../assets/new icons/draft-active.png";
+import MailIcon from "../../assets/new icons/mail.png";
+import MailActive from "../../assets//new icons/mail-active.png";
 import History from "../../assets/history.png";
 import HistoryActive from "../../assets/history.png";
 import Updates from "../../assets/updates.png";
 import UpdatesActive from "../../assets/updates.png";
-import CaseIcon from "../../assets/case.png";
-import CaseActive from "../../assets/case-active.png";
-
+import CaseIcon from "../../assets/new icons/case.png";
+import CaseActive from "../../assets/new icons/case-active.png";
 import './IconSidebar.css';
 
 const useTabSync = () => {
@@ -57,7 +56,7 @@ const useTabSync = () => {
 
   const setTab = (tab) => {
     const pathMap = {
-      home: '/',
+      home: '/home',
       contract: '/contract',
       review: '/review/new',
       chat: '/chat',
@@ -74,7 +73,7 @@ const useTabSync = () => {
   return [activeTab, setTab];
 };
 
-const IconSideBar = ({ toggleSidebar, currentComponent  }) => {
+const IconSideBar = ({ toggleSidebar, currentComponent, isHomePage, isSidebarNarrow }) => {
   const isWhiteBg = currentComponent === 'case' || currentComponent === 'chat';
   const [activeTab, setActiveTab] = useTabSync();
 
@@ -96,21 +95,45 @@ const IconSideBar = ({ toggleSidebar, currentComponent  }) => {
     }
   };
 
+  const handleCaseClick = () => {
+    setActiveTab('case');
+    if (toggleSidebar) {
+      toggleSidebar();
+    }
+  };
+
+  const handleContractClick = () => {
+    setActiveTab('contract');
+    if (toggleSidebar) {
+      toggleSidebar();
+    }
+  };
+
+  const handleReviewClick = () => {
+    setActiveTab('review');
+    if (toggleSidebar) {
+      toggleSidebar();
+    }
+  };
+
+  // Conditionally set the class name for the icon-sidebar div
+  const iconSidebarClassName = isSidebarNarrow ? 'icon-sidebar-narrow' : isHomePage ? 'icon-sidebar-home' : 'icon-sidebar';
+
   return (
-    <div className="icon-sidebar">
+    <div className={iconSidebarClassName}>
       <button
         onClick={() => setActiveTab('home')}
         className={`icon-tab ${activeTab === 'home' ? 'active' : ''}`}
-        style={{ backgroundColor: isWhiteBg ? '#ffffff' : '#f6f8fa' }}
         title="Home"
       >
         <img
           src={activeTab === 'home' ? iconMap['home'].active : iconMap['home'].inactive}
-          width="23"
-          height="23"
+          width="17"
+          height="17"
           className="home-icon"
           alt="Home Icon"
         />
+        <div className='Sidebar-text'>Desk</div>
       </button>
       <button
         onClick={handleChatClick}
@@ -119,40 +142,43 @@ const IconSideBar = ({ toggleSidebar, currentComponent  }) => {
       >
         <img
           src={activeTab === 'chat' ? iconMap['chat'].active : iconMap['chat'].inactive}
-          width="24"
-          height="24"
+          width="19"
+          height="19"
           className="chat-icon"
           alt="Chat Icon"
         />
+        <div className='Sidebar-text'>Counsel</div>
       </button>
       <button
-        onClick={() => setActiveTab('case')}
+        onClick={handleCaseClick}
         className={`icon-tab ${activeTab === 'case' ? 'active' : ''}`}
         title="Case"
       >
         <img
           src={activeTab === 'case' ? iconMap['case'].active : iconMap['case'].inactive}
-          width="25"
-          height="25"
+          width="19"
+          height="19"
           className="case-icon"
           alt="Case Icon"
         />
+        <div className='Sidebar-text'>Research</div>
       </button>
       <button
-        onClick={() => setActiveTab('contract')}
+        onClick={handleContractClick}
         className={`icon-tab ${activeTab === 'contract' ? 'active' : ''}`}
         title="Contract"
       >
         <img
           src={activeTab === 'contract' ? iconMap['contract'].active : iconMap['contract'].inactive}
-          width="24"
-          height="24"
+          width="18"
+          height="18"
           className="draft-icon"
           alt="Contract Icon"
         />
+        <div className='Sidebar-text'>Draft</div>
       </button>
       <button
-        onClick={() => setActiveTab('review')}
+        onClick={handleReviewClick}
         className={`icon-tab ${activeTab === 'review' ? 'active' : ''}`}
         title="Review"
       >
@@ -161,6 +187,7 @@ const IconSideBar = ({ toggleSidebar, currentComponent  }) => {
           className={`review-icon ${activeTab === 'review' ? 'active-review' : ''}`}
           alt="Review Icon"
         />
+        <div className='Sidebar-text'>Review</div>
       </button>
       <button
         onClick={() => setActiveTab('emails')}
@@ -169,37 +196,12 @@ const IconSideBar = ({ toggleSidebar, currentComponent  }) => {
       >
         <img
           src={activeTab === 'emails' ? iconMap['emails'].active : iconMap['emails'].inactive}
-          width="25"
-          height="27"
+          width="20"
+          height="20"
           className="email-icon"
           alt="Email Icon"
         />
-      </button>
-      {/* <button
-        onClick={() => setActiveTab('history')}
-        className={`icon-tab ${activeTab === 'history' ? 'active' : ''}`}
-        title="History"
-      >
-        <img
-          src={activeTab === 'history' ? iconMap['history'].active : iconMap['history'].inactive}
-          width="30"
-          height="30"
-          className="history-icon"
-          alt="History Icon"
-        />
-      </button> */}
-      <button
-        onClick={() => setActiveTab('updates')}
-        className={`icon-tab ${activeTab === 'updates' ? 'active' : ''}`}
-        title="Updates"
-      >
-        <img
-          src={activeTab === 'updates' ? iconMap['updates'].active : iconMap['updates'].inactive}
-          width="30"
-          height="26"
-          className="updates-icon"
-          alt="Updates Icon"
-        />
+        <div className='Sidebar-text'>Inbox</div>
       </button>
     </div>
   );

@@ -6,9 +6,8 @@ from sentence_transformers import SentenceTransformer
 import chromadb
 from nltk.tokenize import sent_tokenize
 from dotenv import load_dotenv
-from phi.agent import Agent
-from phi.model.groq import Groq
 import os
+import google.generativeai as genai
 
 from celery_worker import celery
 from database import db
@@ -16,612 +15,459 @@ from models import ContractThread, ReferenceContract, DraftedContract, DraftedCo
 
 # Setup
 load_dotenv()
-logging.basicConfig(level=logging.DEBUG)
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 embedder = SentenceTransformer("all-MiniLM-L6-v2")
 chroma_client = chromadb.Client()
 clause_collection = chroma_client.get_or_create_collection("contract_clauses")
-TOKEN_LIMIT = 5500
+TOKEN_LIMIT = 8000 # Increased token limit for larger contexts
 
-def initialize_agent():
-    """Initialize Groq's LLaMA model agent."""
-    return Agent(
-        model=Groq(
-            id="llama-3.3-70b-versatile",
-            api_key=os.getenv("GROQ_API_KEY"),
-            temperature=0.7,
-            max_tokens=4000
-        )
-    )
+try:
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY not found in .env file.")
+    genai.configure(api_key=api_key)
+except Exception as e:
+    logging.critical(f"Failed to configure Gemini API: {e}")
 
-def parse_initial_details(initial_details):
+
+# In lincoln_contract.py
+
+# ... (other imports)
+
+# ✅ NEW: Full LLM-based function to extract headings, subheadings, and content.
+def extract_sections_with_llm(reference_text: str, user_input: str, doc_type: str):
     """
-    Parse initial details into a structured dictionary for any contract type.
-    Extracts common contract fields dynamically.
+    Uses Gemini to extract all sections, including headings and content,
+    from a reference contract, guided by user input.
     """
-    details = {
-        'parties': [],
-        'effective_date': '',
-        'jurisdiction': '',
-        'doc_type': '',
-        'project_name': '',
-        'term': '',
-        'exceptions': [],
-        'additional_terms': {}
+    model = genai.GenerativeModel("gemini-1.5-flash-latest")
+
+    # Define the desired output structure for the LLM
+    schema = {
+        "type": "object",
+        "properties": {
+            "sections": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        # --- START: Updated "heading" description ---
+                        "heading": {"type": "string", "description": "A concise and meaningful title for the section, strictly under 255 characters. e.g., '1. Definitions'"},
+                        # --- END: Updated "heading" description ---
+                        "content": {"type": "string", "description": "The complete text content under that heading."},
+                    },
+                    "required": ["heading", "content"],
+                },
+            }
+        },
+        "required": ["sections"],
     }
+
+    prompt = f"""
+    You are a meticulous legal assistant specializing in contract analysis.
+    Your task is to deconstruct the provided 'REFERENCE CONTRACT' into a structured list of all its sections.
+
+    Analyze the document and identify every heading and subheading. For each one, extract the corresponding text content that falls under it until the next heading begins.
+
+    USER INPUT (for context on what the new contract is about):
+    {user_input}
+
+    DOCUMENT TYPE:
+    {doc_type}
+
+    REFERENCE CONTRACT:
+    ```
+    {reference_text}
+    ```
+
+    Extract all sections and return them in the specified JSON format.
+    IMPORTANT: The value for the "heading" key must be a concise and meaningful title, and it MUST NOT exceed 255 characters for database compatibility.
+    """
     
-    # Normalize input
+    response = None
+    try:
+        response = model.generate_content(
+            prompt,
+            generation_config={"response_mime_type": "application/json"},
+        )
+        
+        result = json.loads(response.text)
+        
+        if isinstance(result, dict) and 'sections' in result:
+            extracted_data = result['sections']
+        elif isinstance(result, list):
+            extracted_data = result
+        else:
+            logger.error(f"LLM returned unexpected JSON structure: {type(result)}")
+            return []
+
+        normalized_sections = []
+        for item in extracted_data:
+            normalized_item = {
+                'heading': item.get('heading') or item.get('section_title') or item.get('section'),
+                'content': item.get('content') or item.get('section_content')
+            }
+            if normalized_item['heading'] and normalized_item['content']:
+                normalized_sections.append(normalized_item)
+
+        logger.info(f"LLM successfully extracted and normalized {len(normalized_sections)} sections.")
+        return normalized_sections
+
+    except (json.JSONDecodeError, ValueError, Exception) as e:
+        logger.error(f"Error decoding LLM response or during API call: {e}")
+        raw_text = getattr(response, 'text', 'N/A')
+        logger.error(f"LLM raw response text: {raw_text}")
+        return []
+
+# ... (rest of the file remains the same until save_contract_to_db)
+# ---------------------------
+# parse_initial_details (unchanged)
+# ---------------------------
+def parse_initial_details(initial_details):
+    details = {
+        'parties': [], 'effective_date': '', 'jurisdiction': '', 'doc_type': '',
+        'project_name': '', 'term': '', 'exceptions': [], 'additional_terms': {}
+    }
     text = initial_details.lower().replace('\n', ' ').replace('"', '')
-    
-    # Extract doc_type
     doc_type_match = re.search(r'(?:draft\s+a\s+|type\s*=\s*)([\w\s]+?)(?:,|\s+between|\s+for|\s*$)', text)
-    if doc_type_match:
-        details['doc_type'] = doc_type_match.group(1).title().strip()
-    
-    # Extract parties
-    parties_match = re.search(r'between\s+(.+?),\s*(?:a|an)\s+.+?,\s*and\s+(.+?)(?:,|\s+dated|\s+for)', text)
-    if parties_match:
-        details['parties'] = [parties_match.group(1).title(), parties_match.group(2).title()]
-    else:
-        parties_match = re.search(r'between\s+(.+?)\s+and\s+(.+?)(?:,|\s+dated|\s+for)', text)
-        if parties_match:
-            details['parties'] = [parties_match.group(1).title(), parties_match.group(2).title()]
-    
-    # Extract effective_date
+    if doc_type_match: details['doc_type'] = doc_type_match.group(1).title().strip()
+    parties_match = re.search(r'between\s+(.+?)\s+and\s+(.+?)(?:,|\s+dated|\s+for)', text)
+    if parties_match: details['parties'] = [parties_match.group(1).title(), parties_match.group(2).title()]
     date_match = re.search(r'dated\s+(\d{1,2}\s+[a-z]+\s+\d{4})', text)
-    if date_match:
-        details['effective_date'] = date_match.group(1)
-    
-    # Extract jurisdiction
+    if date_match: details['effective_date'] = date_match.group(1)
     jurisdiction_match = re.search(r'(?:jurisdiction\s+|courts\s+of\s+|governed\s+by\s+.+\s+of\s+)([\w\s]+?)(?:\.|\s+having|\s*$)', text)
-    if jurisdiction_match:
-        details['jurisdiction'] = jurisdiction_match.group(1).title()
-    
-    # Extract project_name
+    if jurisdiction_match: details['jurisdiction'] = jurisdiction_match.group(1).title()
     project_match = re.search(r'(?:called|named|for\s+a\s+project\s+called)\s+([\w\s]+?)(?:\.|\s+it\s+should|\s+the\s+)', text)
-    if project_match:
-        details['project_name'] = project_match.group(1).title().strip()
-    
-    # Extract term
+    if project_match: details['project_name'] = project_match.group(1).title().strip()
     term_match = re.search(r'(?:valid\s+for|lasts\s+for|term\s+of)\s+(.+?)(?:\s+from|\s+unless|\s+\.)', text)
-    if term_match:
-        details['term'] = term_match.group(1).strip()
-    
-    # Extract exceptions
+    if term_match: details['term'] = term_match.group(1).strip()
     exceptions_match = re.search(r'exceptions\s+\(e\.g\.\s+(.+?)\)', text)
-    if exceptions_match:
-        exceptions = exceptions_match.group(1).split(', ')
-        details['exceptions'] = [exc.strip() for exc in exceptions]
-    
-    # Capture additional terms as key-value pairs
+    if exceptions_match: details['exceptions'] = [exc.strip() for exc in exceptions_match.group(1).split(', ')]
     terms_match = re.findall(r'(\w+)\s*=\s*([^,]+?)(?=\s*(?:,|$))', text)
-    for key, value in terms_match:
-        details['additional_terms'][key.strip()] = value.strip()
-    
-    logger.debug(f"Parsed details: {details}")
+    for key, value in terms_match: details['additional_terms'][key.strip()] = value.strip()
     return details
 
-def infer_template_from_reference(text):
-    """
-    Dynamically infer section headings from a reference contract.
-    Uses agent-based extraction with improved regex fallback.
-    """
-    agent = initialize_agent()
-    template = []
-    
-    # Updated regex patterns to capture diverse section formats
-    section_patterns = [
-        r'^\d+\.\s*[A-Za-z\s]+$',  # e.g., "1. Definitions"
-        r'^\d+\s*[A-Za-z\s]+$',  # e.g., "1 CONFIDENTIALITY"
-        r'^[A-Z][A-Za-z\s]+$',  # e.g., "Scope of the Agreement"
-        r'^[A-Z\s]+$',  # e.g., "TERM"
-        r'^(Article|Section|Clause)\s+\d+[A-Za-z\s]*$',  # e.g., "Article 1"
-        r'^[A-Z][A-Za-z\s]+\s*[:-]\s*[A-Za-z\s]*$'  # e.g., "In this agreement:"
-    ]
-    
-    def is_non_section(sent_text, line_index, total_lines):
-        sent_text = sent_text.strip()
-        if not sent_text:
-            return True
-        if re.match(r'^\s*[-*+=~#]\s*$', sent_text):
-            return True
-        if line_index < 5 and len(sent_text.split()) <= 5 and sent_text.isupper() and not any(re.match(p, sent_text, re.IGNORECASE) for p in section_patterns):
-            return True
-        if line_index > total_lines * 0.8 and (
-            re.search(r'(sign|execute|witness|signature|by|name|title|designation|_+)', sent_text, re.IGNORECASE) or
-            "_" in sent_text
-        ):
-            return True
-        if len(sent_text.split()) > 20 or len(sent_tokenize(sent_text)) > 1:
-            return True
-        return False
-    
-    def sanitize_text(input_text):
-        return (input_text
-                .replace("{", "{{")
-                .replace("}", "}}")
-                .replace("%", "%%")
-                .replace("\r", " ")
-                .replace("\t", " ")
-                .replace("'", "''"))
-    
-    # Improved chunking to avoid splitting section headings
-    max_input_length = 4000
-    lines = text.split('\n')
-    total_lines = len(lines)
-    chunks = []
-    current_chunk = ""
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        # Check if line is a potential section heading
-        is_section = any(re.match(pattern, line.strip(), re.IGNORECASE) for pattern in section_patterns)
-        if is_section and current_chunk:
-            chunks.append(current_chunk)
-            current_chunk = line + "\n"
-            i += 1
-            continue
-        if len(current_chunk) + len(line) + 1 <= max_input_length:
-            current_chunk += line + "\n"
-            i += 1
-        else:
-            chunks.append(current_chunk)
-            current_chunk = ""
-            # Backtrack to include potential section heading in next chunk
-            if i > 0 and any(re.match(pattern, lines[i-1].strip(), re.IGNORECASE) for pattern in section_patterns):
-                i -= 1
-                current_chunk = lines[i] + "\n"
-                i += 1
-    if current_chunk:
-        chunks.append(current_chunk)
-    
-    logger.debug(f"Split text into {len(chunks)} chunks")
-    
-    prompt_extract = (
-        "You are a legal document expert tasked with identifying section headings in a contract.\n"
-        "Text chunk:\n{sanitized_text}\n\n"
-        "Extract all section headings (e.g., '1. Definitions', 'TERM', 'Scope of the Agreement').\n"
-        "Headings may:\n"
-        "- Start with a number (e.g., '1.', '2.').\n"
-        "- Be in all-caps (e.g., 'TERM').\n"
-        "- Use title case (e.g., 'Scope of the Agreement').\n"
-        "- Include 'Article', 'Section', or 'Clause'.\n"
-        "- Be standalone lines or followed by a colon.\n"
-        "Ignore:\n"
-        "- Document titles (short, all-caps, at start).\n"
-        "- Signature blocks (end, with 'sign,' 'witness,' '___').\n"
-        "- Paragraphs, preambles, or numbered clauses (e.g., '(i)', '(ii)').\n"
-        "For each heading, provide the clause type (lowercase, spaces to underscores, no punctuation).\n"
-        "Return a JSON list: [{\"section\": \"1. Definitions\", \"clause_type\": \"definitions\"}, ...]\n"
-        "Return only the list, no explanations."
-    )
-    
-    for i, chunk in enumerate(chunks):
-        sanitized_chunk = sanitize_text(chunk)
-        formatted_prompt = prompt_extract.replace("{sanitized_text}", sanitized_chunk)
-        logger.debug(f"Agent prompt chunk {i+1}: {formatted_prompt[:500]}...")
-        
-        try:
-            response = agent.run(formatted_prompt)
-            agent_template = json.loads(response.content)
-            if isinstance(agent_template, list):
-                template.extend(agent_template)
-            else:
-                logger.warning(f"Invalid agent response for chunk {i+1}: {response.content}")
-        except Exception as e:
-            logger.error(f"Agent error for chunk {i+1}: {str(e)}. Using regex.")
-            sentences = sent_tokenize(chunk)
-            for j, sent in enumerate(sentences):
-                sent_text = sent.strip()
-                if not sent_text:
-                    continue
-                line_index = i * max_input_length // len(lines) + j
-                if not is_non_section(sent_text, line_index, total_lines):
-                    section_name = sent_text
-                    clause_type = (section_name.lower()
-                                  .replace(" ", "_")
-                                  .replace(".", "")
-                                  .replace(":", "")
-                                  .replace("-", "_"))
-                    template.append({"section": section_name, "clause_type": clause_type})
-        time.sleep(1)
-        
 
-    
-    # Deduplicate while preserving all unique sections
-    unique_template = []
-    seen_sections = set()
-    for item in template:
-        section_name = item["section"]
-        if not is_non_section(section_name, 0, total_lines) and section_name not in seen_sections:
-            seen_sections.add(section_name)
-            unique_template.append(item)
-    
-    # If template is empty or too short, use fallback
-    if len(unique_template) < 2:
-        logger.warning("Insufficient sections detected. Using fallback template.")
-        unique_template = [
-            {"section": "1. Definitions", "clause_type": "definitions"},
-            {"section": "2. Scope", "clause_type": "scope"},
-            {"section": "3. Obligations", "clause_type": "obligations"},
-            {"section": "4. Term", "clause_type": "term"},
-            {"section": "5. Dispute Resolution", "clause_type": "dispute_resolution"},
-            {"section": "6. Governing Law", "clause_type": "governing_law"},
-            {"section": "7. Entire Agreement", "clause_type": "entire_agreement"},
-            {"section": "8. Severability", "clause_type": "severability"}
-        ]
-    
-    logger.debug(f"Final inferred template: {unique_template}")
-    return unique_template
-
-def chunk_document(text, template):
-    """
-    Chunk reference document into clauses based on inferred sections.
-    Returns a dictionary mapping section titles to their content.
-    """
-    clauses = {}
-    current_section = None
-    current_content = []
-    
-    # Normalize template sections for matching
-    section_titles = [item["section"].strip() for item in template]
-    
-    for line in text.split('\n'):
-        line = line.strip()
-        if not line:
-            continue
-        if line in section_titles:
-            if current_section and current_content:
-                clauses[current_section] = " ".join(current_content).strip()
-                current_content = []
-            current_section = line
-        elif current_section:
-            current_content.append(line)
-    
-    if current_section and current_content:
-        clauses[current_section] = " ".join(current_content).strip()
-    
-    return clauses
-
-def store_clauses(clauses, contract_details):
-    """Store clauses in ChromaDB."""
-    tagged_clauses = []
-    for i, (section, text) in enumerate(clauses.items()):
-        metadata = {"section": section, "jurisdiction": contract_details.get("jurisdiction", "Unknown")}
-        tagged_clauses.append({"text": text, "metadata": metadata})
-    
-    embeddings = embedder.encode([c["text"] for c in tagged_clauses], batch_size=32).tolist()
-    clause_collection.add(
-        ids=[f"ref_{c['metadata']['section']}_{i}" for i, c in enumerate(tagged_clauses)],
-        embeddings=embeddings,
-        metadatas=[c["metadata"] for c in tagged_clauses],
-        documents=[c["text"] for c in tagged_clauses]
-    )
-    return tagged_clauses
-
-def draft_clause(section, retrieved_clause, contract_details, doc_type, agent, company_name, edits=""):
-    """Draft a clause using the agent, tailored to the contract type and details."""
-    modifications = []
-    for key, value in contract_details.items():
-        if key == 'additional_terms':
-            for k, v in value.items():
-                modifications.append(f"{k.title()} = {v}")
-        elif isinstance(value, list):
-            modifications.append(f"{key.title()} = {', '.join(value)}")
-        else:
-            modifications.append(f"{key.title().replace('_', ' ')} = {value}")
-    
+def draft_clause(section_heading, retrieved_clause, contract_details, doc_type, model, company_name, edits=""):
+    modifications = [f"{k.title().replace('_', ' ')} = {v}" for k, v in contract_details.items() if not isinstance(v, (dict, list))]
     other_parties = ", ".join(contract_details.get("parties", ["Second Party"])[1:]) if len(contract_details.get("parties", [])) > 1 else "Second Party"
-    
+
     prompt = (
-        f"You are a legal advisor for {company_name}, drafting the '{section['section']}' section of a {doc_type}.\n"
-        f"Use this reference clause as inspiration (do NOT copy verbatim): '{retrieved_clause}'\n"
-        f"Apply these details: [{', '.join(modifications)}]\n\n"
-        f"Maximize {company_name}'s protections subtly, appearing fair to {other_parties}. Consider:\n"
-        f"- Broadening {company_name}'s rights (e.g., oversight, termination).\n"
-        f"- Adding protections (e.g., indemnities, notifications).\n"
-        f"- Framing as mutual or standard.\n"
-        f"- Ensuring enforceability under {contract_details.get('jurisdiction', 'applicable')} law.\n"
+        f"You are a legal advisor for {company_name}, drafting the '{section_heading}' section of a {doc_type}.\n"
+        f"Reference clause: '{retrieved_clause}'\n"
+        f"Details: [{', '.join(modifications)}]\n"
+        f"Subtly maximize {company_name}'s protections while appearing fair to {other_parties}. "
+        f"Ensure enforceability under {contract_details.get('jurisdiction', 'applicable')} law.\n"
         f"{f'Apply edits: {edits}' if edits else ''}\n"
-        f"Return only the clause text."
+        f"Return only the revised clause text, without the heading."
     )
-    
-    max_retries = 5
-    retry_delay = 10
+
+    max_retries = 3
     for attempt in range(max_retries):
         try:
-            response = agent.run(prompt)
-            return response.content.strip()
+            response = model.generate_content(prompt)
+            return response.text.strip()
         except Exception as e:
-            if "429" in str(e) or "rate limit" in str(e).lower():
-                if attempt == max_retries - 1:
-                    logger.error("Max retries reached due to rate limits.")
-                    raise
-                logger.warning(f"Rate limit hit. Retrying in {retry_delay}s (attempt {attempt + 1}/{max_retries})...")
-                time.sleep(retry_delay)
-                retry_delay += 5
-            else:
-                logger.error(f"Error drafting clause {section['section']}: {str(e)}")
+            logger.warning(f"Gemini API error on attempt {attempt+1} for drafting clause '{section_heading}': {e}")
+            if attempt == max_retries - 1:
                 raise
+            time.sleep(5 * (attempt + 1))
+
+
+def store_clauses(extracted_sections, contract_details):
+    """Stores clauses from the LLM-extracted sections."""
+    if not extracted_sections:
+        logger.warning("No sections extracted to store.")
+        return
+
+    valid_sections = [s for s in extracted_sections if s.get("content", "").strip()]
+
+    if not valid_sections:
+        logger.warning("No valid content found in extracted sections to store.")
+        return
+
+    texts_to_embed = [s["content"] for s in valid_sections]
+    metadatas = [{"section": s["heading"], "jurisdiction": contract_details.get("jurisdiction", "Unknown")} for s in valid_sections]
+    ids = [f"ref_{time.time()}_{i}" for i in range(len(valid_sections))]
+
+    try:
+        embeddings = embedder.encode(texts_to_embed, batch_size=32).tolist()
+        clause_collection.add(
+            ids=ids,
+            embeddings=embeddings,
+            metadatas=metadatas,
+            documents=texts_to_embed,
+        )
+        logger.info(f"Successfully stored {len(valid_sections)} clauses in ChromaDB.")
+    except Exception as e:
+        logger.error(f"Failed to store clauses in ChromaDB: {e}", exc_info=True)
+
 
 def get_fallback_reference(doc_type):
-    """Return a fallback reference contract."""
     template = TemplateContract.query.filter_by(contract_type=doc_type).first()
     if template:
         return template.content
     sample = SampleContract.query.filter_by(contract_type=doc_type).first()
     if sample:
         return sample.content
-    return (
-        f"{doc_type.upper()}\n"
-        f"This {doc_type} is made on 1 January, 20XX between\n"
-        f"Party A and Party B;\n"
-        f"1. Definitions\nDefinitions apply as agreed.\n"
-        f"2. Scope\nParties agree to terms herein.\n"
-        f"3. Term\nEffective for 2 years."
-    )
+    return f"""
+    1. AGREEMENT
+    This agreement is made between Party A and Party B.
+
+    2. TERM
+    This agreement will commence on the effective date and continue for a period of one year.
+
+    3. GOVERNING LAW
+    This agreement shall be governed by the laws of the specified jurisdiction.
+    """
+
 
 def save_contract_to_db(contract_thread_id, sections, content, user_id=1, is_edited=False):
-    """Saves a drafted contract and its sections to the database."""
+    logger.info(f"Saving to DB. Thread: {contract_thread_id}. Is Edited: {is_edited}. Sections data: {sections}")
     try:
         contract_thread = ContractThread.query.get(contract_thread_id)
         if not contract_thread:
-            # This case should ideally be handled before calling the task
-            logger.error(f"ContractThread with id {contract_thread_id} not found.")
+            logger.error(f"ContractThread {contract_thread_id} not found.")
             return None
-
-        drafted_contract = DraftedContract(
-            contract_thread_id=contract_thread_id,
-            content=content
-        )
+        drafted_contract = DraftedContract(contract_thread_id=contract_thread_id, content=content)
         db.session.add(drafted_contract)
         db.session.flush()
-
         for i, section in enumerate(sections):
+            heading = section.get('heading') or section.get('section_title') or section.get('section')
+
+            # --- START: This is the code safeguard ---
+            # Truncate the heading if it's too long, adding an ellipsis.
+            # This will only run if the prompt engineering step fails.
+            if heading and len(heading) > 255:
+                logger.warning(f"PROMPT FAILED: Truncating section_title from {len(heading)} to 255 characters. Original: '{heading}'")
+                heading = heading[:252] + "..."
+            # --- END: This is the code safeguard ---
+            
             drafted_section = DraftedContractSection(
                 contract_thread_id=contract_thread_id,
                 drafted_contract_id=drafted_contract.id,
-                section_title=section['section'],
-                content=section['content'],
-                order_index=i
+                section_title=heading,
+                content=section.get("content"),
+                order_index=i,
             )
             db.session.add(drafted_section)
-
-        if is_edited:
-            contract_thread.status = "edited"
-        else:
-            contract_thread.status = "drafted"
-        
+        contract_thread.status = "edited" if is_edited else "drafted"
         db.session.commit()
-        logger.info(f"Successfully saved draft {drafted_contract.id} for thread {contract_thread_id}")
         return drafted_contract.id
     except Exception as e:
         db.session.rollback()
-        logger.error(f"Error saving contract to DB for thread {contract_thread_id}: {e}", exc_info=True)
+        logger.error(f"Error saving contract: {e}", exc_info=True)
         raise
+
 
 @celery.task(bind=True)
 def lincoln_contract_scenario(self, doc_type=None, initial_details=None, reference_contract=None, user_id=1):
-    """Celery task to draft a contract following the pipeline."""
-    agent = initialize_agent()
-    logger.info(f"Task {self.request.id}: Drafting {doc_type} with Groq's LLaMA model.")
-    
-    if not doc_type or not initial_details:
-        return {"status": "FAILURE", "message": "Missing doc_type or initial_details"}
+    """Celery task to draft a contract using Gemini with LLM-based section extraction."""
+
+    model = genai.GenerativeModel("gemini-1.5-flash-latest")
+    logger.info(f"Task {self.request.id}: Starting draft for {doc_type} with LLM extraction.")
 
     try:
-        # Step 0: Create and save the initial thread
-        self.update_state(state='PROGRESS', meta={'status': 'Initializing contract thread...'})
+        self.update_state(state="PROGRESS", meta={"status": "Initializing and parsing details..."})
         contract_thread = ContractThread(
             user_id=user_id,
             prompt=initial_details,
             contract_details=initial_details,
-            status="drafting"
+            status="drafting",
         )
         db.session.add(contract_thread)
         db.session.commit()
 
-        ref_text = reference_contract if reference_contract else get_fallback_reference(doc_type)
-        
-        if reference_contract:
-            ref_contract_db = ReferenceContract(
-                contract_thread_id=contract_thread.id,
-                content=reference_contract
-            )
-            db.session.add(ref_contract_db)
-            db.session.commit()
-
+        ref_text = reference_contract or get_fallback_reference(doc_type)
         details = parse_initial_details(initial_details)
-        if not details.get('doc_type'):
-            details['doc_type'] = doc_type
-        
+        if not details.get("doc_type"):
+            details["doc_type"] = doc_type
         company_name = details.get("parties", ["First Party"])[0]
-        logger.info(f"Task {self.request.id}: Advising {company_name}. Reference tokens: {len(ref_text.split()) * 1.3:.0f}.")
-        
-        self.update_state(state='PROGRESS', meta={'status': 'Inferring sections from reference...'})
-        template = infer_template_from_reference(ref_text)
-        
-        self.update_state(state='PROGRESS', meta={'status': 'Chunking document and storing clauses...'})
-        clauses = chunk_document(ref_text, template)
-        store_clauses(clauses, details)
-        
-        self.update_state(state='PROGRESS', meta={'status': 'Drafting individual sections...'})
-        sections = []
-        for i, section in enumerate(template):
-            self.update_state(state='PROGRESS', meta={'status': f'Drafting section {i+1}/{len(template)}: {section["section"]}'})
-            retrieved_clause = clauses.get(section["section"], "Default content.")
-            clause = draft_clause(section, retrieved_clause, details, doc_type, agent, company_name)
-            sections.append({"section": section['section'], "content": clause})
-        
-        self.update_state(state='PROGRESS', meta={'status': 'Constructing and saving final draft...'})
-        preamble = (
-            f"{doc_type.upper()}\n\n"
-            f"THIS {doc_type.upper()} is made on {details.get('effective_date', 'the date of execution')} "
-            f"between {details.get('parties', ['First Party'])[0]}, "
-            f"with its registered office in {details.get('jurisdiction', 'Unknown')} (“Party A”), "
-            f"and {details.get('parties', ['Second Party'])[1] if len(details.get('parties', [])) > 1 else 'Second Party'}, "
-            f"with its registered office in {details.get('jurisdiction', 'Unknown')} (“Party B”), "
-            f"collectively the “Parties.”"
-        )
-        sections_text = '\n\n'.join(f"{sec['section']}\n{sec['content']}" for sec in sections)
-        signature_block = (
-            f"IN WITNESS WHEREOF, the Parties have executed this {doc_type} as of the date first written above.\n\n"
-            f"For {details.get('parties', ['First Party'])[0]}: ____________________\n(Signature, Name, Designation)\n\n"
-            f"For {details.get('parties', ['Second Party'])[1] if len(details.get('parties', [])) > 1 else 'Second Party'}: ____________________\n(Signature, Name, Designation)\n\n"
-            f"Witnesses:\n1. ____________________\n2. ____________________"
-        )
-        full_draft = f"{preamble}\n\n{sections_text}\n\n{signature_block}"
-        
+
+        self.update_state(state="PROGRESS", meta={"status": "Extracting sections from reference document using AI..."})
+        extracted_sections = extract_sections_with_llm(ref_text, initial_details, doc_type)
+
+        if not extracted_sections:
+            logger.error("LLM failed to extract any sections. Aborting task.")
+            raise ValueError("Failed to parse the reference contract. The document might be empty or in an unsupported format.")
+
+        store_clauses(extracted_sections, details)
+
+        drafted_sections = []
+        total_sections = len(extracted_sections)
+        for i, section in enumerate(extracted_sections):
+            heading = section.get('heading') # Should exist from normalization
+            self.update_state(state="PROGRESS", meta={"status": f"Drafting section {i+1}/{total_sections}: {heading}"})
+            
+            retrieved_clause = section.get("content", "Default content to be drafted.")
+
+            clause_content = draft_clause(heading, retrieved_clause, details, doc_type, model, company_name)
+            drafted_sections.append({"heading": heading, "content": clause_content})
+
+        self.update_state(state="PROGRESS", meta={"status": "Finalizing and saving draft..."})
+        full_draft = "\n\n".join([f"**{sec['heading']}**\n{sec['content']}" for sec in drafted_sections])
         draft_id = save_contract_to_db(
             contract_thread_id=contract_thread.id,
-            sections=sections,
+            sections=drafted_sections,
             content=full_draft,
             user_id=user_id,
-            is_edited=False
         )
 
         return {
             "status": "SUCCESS",
-            "message": f"Contract drafted successfully, favoring {company_name}. Consult a legal professional.",
-            "sections": sections,
+            "message": "Contract drafted successfully.",
+            "sections": drafted_sections,
             "details": details,
             "doc_type": doc_type,
             "company_name": company_name,
             "contract_thread_id": contract_thread.id,
-            "draft_id": draft_id
+            "draft_id": draft_id,
         }
+
     except Exception as e:
         logger.error(f"Task {self.request.id} failed: {e}", exc_info=True)
         db.session.rollback()
-        # Ensure thread status is updated on failure
-        if 'contract_thread' in locals() and contract_thread:
+        if "contract_thread" in locals() and contract_thread:
             contract_thread.status = "failed"
             db.session.commit()
+        self.update_state(state="FAILURE", meta={"status": str(e)})
         return {"status": "FAILURE", "message": str(e)}
+
 
 @celery.task(bind=True)
 def edit_section(self, index, sections, contract_details, doc_type, company_name, changes, contract_thread_id, user_id=1):
     """Celery task for editing a single section."""
-    agent = initialize_agent()
-    logger.info(f"Task {self.request.id}: Editing section {index} for contract thread {contract_thread_id}")
-    self.update_state(state='PROGRESS', meta={'status': f'Re-drafting section {index}...' })
-    
+    model = genai.GenerativeModel("gemini-1.5-flash-latest")
+    logger.info(f"Task {self.request.id}: Editing section {index} for thread {contract_thread_id} with Gemini.")
+    logger.info(f"Received sections for editing: {sections}")
+
     try:
         selected_section = sections[index]
+        logger.info(f"Selected section for editing (index {index}): {selected_section}")
+        
+        heading = None
+        if isinstance(selected_section, dict):
+            heading = selected_section.get('heading') or selected_section.get('section_title') or selected_section.get('section')
+
+        if not heading:
+            logger.error(f"Could not find a valid heading in selected_section: {selected_section}")
+            raise KeyError("Section dictionary is missing a valid 'heading', 'section_title', or 'section' key.")
+
+        self.update_state(state="PROGRESS", meta={"status": f"Re-drafting section: {heading}"})
+
         if changes.lower() != "none":
             results = clause_collection.query(
-                query_embeddings=[embedder.encode(selected_section['section'].lower().replace(" ", "_").replace(".", "")).tolist()],
+                query_embeddings=[embedder.encode(heading.lower()).tolist()],
                 n_results=1,
-                where={"jurisdiction": contract_details.get("jurisdiction", "India")}
             )
-            retrieved_clause = results["documents"][0][0] if results["documents"] and results["documents"][0] else "Default content."
-            revised_clause = draft_clause(
-                {"section": selected_section['section'], "clause_type": selected_section['section'].lower().replace(" ", "_").replace(".", "")},
-                retrieved_clause, contract_details, doc_type, agent, company_name, edits=changes
-            )
-            sections[index]["content"] = revised_clause
+            retrieved_clause = results["documents"][0][0] if results["documents"] and results["documents"][0] else selected_section.get("content")
 
-        self.update_state(state='PROGRESS', meta={'status': 'Saving edited section...'})
-        content = "\n\n".join([f"{sec['section']}\n{sec['content']}" for sec in sections])
+            revised_clause = draft_clause(
+                heading,
+                retrieved_clause,
+                contract_details,
+                doc_type,
+                model,
+                company_name,
+                edits=changes,
+            )
+            selected_section["content"] = revised_clause
+            selected_section['heading'] = heading
+            if 'section_title' in selected_section:
+                del selected_section['section_title']
+            if 'section' in selected_section:
+                del selected_section['section']
+
+        content = "\n\n".join([f"**{s.get('heading') or s.get('section_title') or s.get('section')}**\n{s.get('content')}" for s in sections if s])
         draft_id = save_contract_to_db(
             contract_thread_id=contract_thread_id,
             sections=sections,
             content=content,
             user_id=user_id,
-            is_edited=True
+            is_edited=True,
         )
-        
-        return {
-            "status": "SUCCESS",
-            "message": f"Section {index} edited successfully.",
-            "sections": sections,
-            "draft_id": draft_id
-        }
+
+        return {"status": "SUCCESS", "message": f"Section {index} edited.", "sections": sections, "draft_id": draft_id}
+
     except Exception as e:
-        logger.error(f"Task {self.request.id} failed: {e}", exc_info=True)
+        logger.error(f"Task {self.request.id} failed during edit: {e}", exc_info=True)
         db.session.rollback()
         return {"status": "FAILURE", "message": str(e)}
+
 
 @celery.task(bind=True)
 def edit_whole_contract(self, sections, contract_details, doc_type, company_name, global_changes, contract_thread_id, user_id=1):
     """Celery task for editing the entire contract."""
-    agent = initialize_agent()
-    logger.info(f"Task {self.request.id}: Editing whole contract for thread {contract_thread_id}")
-    
+    model = genai.GenerativeModel("gemini-1.5-flash-latest")
+    logger.info(f"Task {self.request.id}: Editing whole contract for thread {contract_thread_id} with Gemini.")
+    logger.info(f"Received sections for whole contract edit: {sections}")
+
     try:
         revised_sections = []
+        total_sections = len(sections)
         for i, section in enumerate(sections):
-            self.update_state(state='PROGRESS', meta={'status': f'Re-drafting section {i+1}/{len(sections)}: {section["section"]}'})
-            results = clause_collection.query(
-                query_embeddings=[embedder.encode(section['section'].lower().replace(" ", "_").replace(".", "")).tolist()],
-                n_results=1,
-                where={"jurisdiction": contract_details.get("jurisdiction", "India")}
-            )
-            retrieved_clause = results["documents"][0][0] if results["documents"] and results["documents"][0] else "Default content."
-            revised_clause = draft_clause(
-                {"section": section['section'], "clause_type": section['section'].lower().replace(" ", "_").replace(".", "")},
-                retrieved_clause, contract_details, doc_type, agent, company_name, edits=global_changes
-            )
-            revised_sections.append({"section": section['section'], "content": revised_clause})
+            heading = None
+            if isinstance(section, dict):
+                heading = section.get('heading') or section.get('section_title') or section.get('section')
+            
+            if not heading:
+                logger.warning(f"Skipping section at index {i} due to missing heading: {section}")
+                continue
 
-        self.update_state(state='PROGRESS', meta={'status': 'Constructing and saving final edited draft...'})
-        preamble = (
-            f"{doc_type.upper()}\n\n"
-            f"THIS {doc_type.upper()} is made on {contract_details.get('effective_date', 'the date of execution')} "
-            f"between {contract_details.get('parties', ['First Party'])[0]}, "
-            f"with its registered office in {contract_details.get('jurisdiction', 'Unknown')} (“Party A”), "
-            f"and {contract_details.get('parties', ['Second Party'])[1] if len(contract_details.get('parties', [])) > 1 else 'Second Party'}, "
-            f"with its registered office in {contract_details.get('jurisdiction', 'Unknown')} (“Party B”), "
-            f"collectively the “Parties.”"
-        )
-        sections_text = '\n\n'.join(f"{sec['section']}\n{sec['content']}" for sec in revised_sections)
-        signature_block = (
-            f"IN WITNESS WHEREOF, the Parties have executed this {doc_type} as of the date first written above.\n\n"
-            f"For {contract_details.get('parties', ['First Party'])[0]}: ____________________\n(Signature, Name, Designation)\n\n"
-            f"For {contract_details.get('parties', ['Second Party'])[1] if len(contract_details.get('parties', [])) > 1 else 'Second Party'}: ____________________\n(Signature, Name, Designation)\n\n"
-            f"Witnesses:\n1. ____________________\n2. ____________________"
-        )
-        full_draft = f"{preamble}\n\n{sections_text}\n\n{signature_block}"
-        
+            self.update_state(state="PROGRESS", meta={"status": f"Re-drafting section {i+1}/{total_sections}: {heading}"})
+
+            results = clause_collection.query(
+                query_embeddings=[embedder.encode(heading.lower()).tolist()],
+                n_results=1,
+            )
+            retrieved_clause = results["documents"][0][0] if results["documents"] and results["documents"][0] else section.get("content")
+
+            revised_clause = draft_clause(
+                heading,
+                retrieved_clause,
+                contract_details,
+                doc_type,
+                model,
+                company_name,
+                edits=global_changes,
+            )
+            revised_sections.append({"heading": heading, "content": revised_clause})
+
+        # FIX: Re-introduced logic to build the full contract string for the response.
+        full_draft = "\n\n".join([f"**{sec['heading']}**\n{sec['content']}" for sec in revised_sections])
         draft_id = save_contract_to_db(
             contract_thread_id=contract_thread_id,
             sections=revised_sections,
             content=full_draft,
             user_id=user_id,
-            is_edited=True
+            is_edited=True,
         )
 
+        # FIX: Restore the 'contract_display' key in the return dictionary.
         return {
             "status": "SUCCESS",
-            "message": f"Contract edited successfully, favoring {company_name}. Consult a legal professional for compliance.",
+            "message": "Contract edited successfully.",
             "contract_display": {
                 "edited_contract": full_draft
             },
             "revised_sections": revised_sections,
             "draft_id": draft_id
         }
+
     except Exception as e:
-        logger.error(f"Task {self.request.id} failed: {e}", exc_info=True)
+        logger.error(f"Task {self.request.id} failed during whole contract edit: {e}", exc_info=True)
         db.session.rollback()
         return {"status": "FAILURE", "message": str(e)}
 
+
+# ---------------------------
+# MAIN EXECUTION FOR LOCAL TESTING
+# ---------------------------
 if __name__ == "__main__":
     import nltk
-    nltk.download('punkt')
-    # This block is for direct execution testing and won't use Celery.
-    # To test Celery tasks, you need to run a worker and call the tasks from a shell or another script.
-    sample_reference = """
-    NON-DISCLOSURE AGREEMENT
-    This NON-DISCLOSURE AGREEMENT is made on 1 January, 20XX between
-    ABC Corp and XYZ Inc;
-    1. DEFINITIONS
-    Confidential Information includes all data shared.
-    2. OBLIGATIONS
-    Recipient shall not disclose information.
-    3. TERM
-    Effective for 2 years.
-    """
-    # Note: Running this directly won't use Celery and will not have app context for DB operations.
-    # It is left here for potential non-Celery-based testing of the core logic.
+    try:
+        nltk.data.find('tokenizers/punkt')
+    except nltk.downloader.DownloadError:
+        nltk.download("punkt")
     print("This script defines Celery tasks. To run them, start a Celery worker.")
-    print("Example: celery -A celery_worker.celery worker --loglevel=info") 

@@ -1,14 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
-import config from './../../../config.js'; // Import the config file
+import config from './../../../config.js';
 import './CasePage.css';
-import IconSideBar from '../IconSidebar/IconSidebar.jsx';
+import logo from './../../assets/LOGO_BG_REMOVE.png';
+import LincolnIcon from "../../assets/lincoln_logo/2.png";
+import ArrowUp from "../../assets/up1.png";
 
-// MODIFICATION: Add an import for your logo.
-// Please ensure the path to your logo is correct.
-import logo from './../../assets/LOGO_BG_REMOVE.png'; 
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${token}`
+  };
+};
 
-// MODIFICATION: The LoadingOverlay is now a full-screen sequential step indicator.
 function LoadingOverlay({ isRunning, steps }) {
   if (!isRunning) return null;
 
@@ -29,8 +34,8 @@ function LoadingOverlay({ isRunning, steps }) {
 
   const contentStyle = {
     textAlign: 'center',
-    width: '100%',
-    maxWidth: '550px',
+    width: '40%',
+    height: '40%',
     padding: '20px',
   };
 
@@ -39,7 +44,7 @@ function LoadingOverlay({ isRunning, steps }) {
     marginTop: '2rem',
     width: '100%',
   };
-  
+
   const getStepStyle = (status) => ({
     display: 'flex',
     justifyContent: 'space-between',
@@ -54,7 +59,6 @@ function LoadingOverlay({ isRunning, steps }) {
   return (
     <div style={containerStyle}>
       <div style={contentStyle}>
-        {/* MODIFICATION: Using the logo and specific paragraph as requested */}
         <img src={logo} style={{height: '40%' , width: '40%'}} alt="Processing Logo" />
         <p style={{ fontSize: '1rem', color: '#666', marginTop: '0.5rem' }}>
           Processing.....
@@ -75,7 +79,6 @@ function LoadingOverlay({ isRunning, steps }) {
   );
 }
 
-// Utility function to format bot response (no changes)
 function formatBotResponse(response) {
   if (!response || response === 'Processing...') return response;
   const lines = response.split('\n').filter(line => line.trim());
@@ -108,7 +111,6 @@ function formatBotResponse(response) {
   return formatted;
 }
 
-// Utility function to deduplicate messages (no changes)
 function deduplicateMessages(messages) {
   const seen = new Set();
   return messages.filter(msg => {
@@ -136,9 +138,10 @@ function CasePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [taskId, setTaskId] = useState(null);
   const [isPipelineRunning, setIsPipelineRunning] = useState(false);
-  
-  // MODIFICATION: Replaced loadingMessage with progressSteps
   const [progressSteps, setProgressSteps] = useState([]);
+  const [threadSearchQuery, setThreadSearchQuery] = useState('');
+  const [filteredThreads, setFilteredThreads] = useState([]);
+  const [isSidebarVisible, setIsSidebarVisible] = useState(true);
 
   useEffect(() => {
     const isNewCasePage = location.pathname === '/case' && !id;
@@ -146,10 +149,14 @@ function CasePage() {
       setPrompt('');
       setMessages([]);
       setCaseThreadId(null);
+      setThreadSearchQuery('');
+      setFilteredThreads(threads);
       setError(null);
     } else if (id && id !== caseThreadId) {
       setCaseThreadId(id);
+      setThreadSearchQuery('');
       setMessages([]);
+      setFilteredThreads(threads);
     }
     fetchThreads();
     const intervalId = setInterval(fetchThreads, 5000);
@@ -162,12 +169,24 @@ function CasePage() {
     }
   }, [caseThreadId]);
 
-  // MODIFICATION: Updated polling logic to manage the steps array
+  useEffect(() => {
+    if (threadSearchQuery) {
+      const filtered = (threads || []).filter(thread =>
+        thread.prompt?.toLowerCase().includes(threadSearchQuery.toLowerCase())
+      );
+      setFilteredThreads(filtered);
+    } else {
+      setFilteredThreads(threads || []);
+    }
+  }, [threads, threadSearchQuery]);
+
   useEffect(() => {
     if (!taskId) return;
     const intervalId = setInterval(async () => {
       try {
-        const response = await fetch(`${config.backendUrl}/case/task_status/${taskId}`);
+        const response = await fetch(`${config.backendUrl}/case/task_status/${taskId}`, {
+          headers: getAuthHeaders()
+        });
         const data = await response.json();
         if (data.state === 'PROGRESS') {
           const newStepText = data.details.status || 'Processing...';
@@ -181,13 +200,11 @@ function CasePage() {
         } else if (data.state === 'SUCCESS') {
           clearInterval(intervalId);
           setProgressSteps(prevSteps => prevSteps.map(step => ({ ...step, status: 'completed' })));
-          
           setTimeout(() => {
             setIsPipelineRunning(false);
             setTaskId(null);
             navigate(`/case/${data.result.case_thread_id}`);
-          }, 1000); // Wait a second before navigating
-
+          }, 1000);
         } else if (data.state === 'FAILURE') {
           clearInterval(intervalId);
           setIsPipelineRunning(false);
@@ -205,7 +222,9 @@ function CasePage() {
 
   const fetchCaseHistory = async (threadId) => {
     try {
-      const response = await fetch(`${config.backendUrl}/get_case_history/${threadId}`);
+      const response = await fetch(`${config.backendUrl}/get_case_history/${threadId}`, {
+        headers: getAuthHeaders()
+      });
       if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
       const data = await response.json();
       setMessages(deduplicateMessages(data.messages || []));
@@ -219,7 +238,9 @@ function CasePage() {
 
   const fetchThreads = async () => {
     try {
-      const response = await fetch(`${config.backendUrl}/get_case_threads`);
+      const response = await fetch(`${config.backendUrl}/get_case_threads`, {
+        headers: getAuthHeaders()
+      });
       if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
       const data = await response.json();
       const sortedThreads = (data.threads || []).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
@@ -231,7 +252,6 @@ function CasePage() {
     }
   };
 
-  // MODIFICATION: Initialize progressSteps on new case start
   const startNewCase = async () => {
     if (!prompt.trim()) return;
     setIsPipelineRunning(true);
@@ -240,7 +260,7 @@ function CasePage() {
     try {
       const response = await fetch(`${config.backendUrl}/start_case`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ prompt }),
       });
       if (response.status === 202) {
@@ -256,12 +276,16 @@ function CasePage() {
     }
   };
 
+  const handleThreadSearch = (e) => {
+    setThreadSearchQuery(e.target.value);
+  };
+
   const sendMessage = async () => {
     if (!newMessage.trim()) return;
     try {
       const response = await fetch(`${config.backendUrl}/send_case_message`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify({ case_thread_id: caseThreadId, user_message: newMessage }),
       });
       if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
@@ -292,140 +316,151 @@ function CasePage() {
     setFilteredSummaries(summaries.filter(s => s.content.toLowerCase().includes(query)));
   };
 
+  const toggleSidebar = () => {
+    setIsSidebarVisible(!isSidebarVisible);
+  };
+
   return (
     <div className="case-page">
-      {/* MODIFICATION: Pass 'steps' prop to the overlay */}
       <LoadingOverlay isRunning={isPipelineRunning} steps={progressSteps} />
-      <div className="icon-sidebar-container"><IconSideBar /></div>
-
-      <div className="sidebar-2">
-        <div className="sidebar-header">
-          <Link to="/case" className="new-case-button">
-            <span className="plus-icon">+</span> New Case
-          </Link>
-        </div>
-        <div className="threads-section">
-          <h3 className="recent-title">Recent</h3>
-          {isLoading ? (
-            <p className="sidebar-info-text">Loading...</p>
-          ) : threads.length > 0 ? (
-            threads.map(thread => (
-              <div key={thread.id} className={`thread-card ${String(thread.id) === String(caseThreadId) ? 'active' : ''}`}>
-                <Link to={`/case/${thread.id}`} className="thread-link">
-                  <div className="thread-title">
-                    {thread.prompt.length > 50 ? thread.prompt.substring(0, 50) + '...' : thread.prompt}
-                  </div>
-                </Link>
-              </div>
-            ))
-          ) : (
-            <p className="sidebar-info-text">No recent cases.</p>
-          )}
-        </div>
-      </div>
-
-      <div className="main-content">
-        {error && <div className="error-message">{error}</div>}
-        {!caseThreadId && !isPipelineRunning ? (
-          <div className="case-initiation-view">
-            <div className="greeting">
-              <h1 className="greeting-title">Lincoln Case</h1>
-              <p className="greeting-subtitle">Describe your legal scenario!</p>
+      <div className="case-page-1">
+        <div className={`sidebar-2 ${isSidebarVisible ? 'sidebar-visible-2' : 'sidebar-hidden-2'}`}>
+          <div className="sidebar-header">
+            <p>omar's workspace</p>
+          </div>
+          <div className="thread-search-container-1">
+            <input
+              type="text"
+              className="thread-search-bar-1"
+              value={threadSearchQuery}
+              onChange={handleThreadSearch}
+              placeholder="Search conversations..."
+            />
+          </div>
+          <div className="threads-section">
+            <h3 className="recent-title">Recent</h3>
+            {isLoading ? (
+              <p className="sidebar-info-text">Loading...</p>
+            ) : threads.length > 0 ? (
+              threads.map(thread => (
+                <div key={thread.id} className={`thread-card ${String(thread.id) === String(caseThreadId) ? 'active' : ''}`}>
+                  <Link to={`/case/${thread.id}`} className="thread-link">
+                    <div className="thread-title">
+                      {thread.prompt.length > 40 ? thread.prompt.substring(0, 30) + '...' : thread.prompt}
+                    </div>
+                  </Link>
+                </div>
+              ))
+            ) : (
+              <p className="sidebar-info-text">No recent cases.</p>
+            )}
+            <div className="new-case-button-container">
+              <Link to="/case">
+                <button className="new-case-button">New Case</button>
+              </Link>
             </div>
-            <div className="input-bot standalone-input">
-              <div className="input-section">
-                <div className="input-container">
+          </div>
+        </div>
+        <div className='wrapper-doc-case'>
+          <div className="main-content">
+            {error && <div className="error-message">{error}</div>}
+            {!caseThreadId && !isPipelineRunning ? (
+              <div>
+                <div className='lincoln-tag'>
+                  <img src={LincolnIcon} width='75px' height='75px' style={{marginBottom: '2rem'}}/>
+                </div>
+                <p className='case-heading'>
+                  <span className='case'>State. </span> <span className='edit'>Analyze. </span> <span className='proceed'>Act. </span>
+                </p>
+                <div className="input-container-2-new">
                   <textarea
-                    className="message-input"
+                    className="message-input-2"
                     value={prompt}
                     onChange={e => setPrompt(e.target.value)}
                     placeholder="Enter a case scenario to begin analysis..."
                     onKeyPress={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), startNewCase())}
                     rows="1"
                   />
-                  <button className="send-button" onClick={startNewCase} disabled={!prompt.trim()}>
-                    <div className="icon send-icon"></div>
+                  <button className="send-button-2-case" onClick={startNewCase} disabled={!prompt.trim()}>
+                    <img src={ArrowUp} width='19px' height='19px'/>
                   </button>
                 </div>
               </div>
-            </div>
-          </div>
-        ) : (
-          <div className="case-history">
-            <div className="case-history-container">
-              <div className="messages-container">
-                {messages.map((msg, index) => (
-                  <div key={index} className="chat-space">
-                    <div className="message-bubble user-message">
-                      <p className="message-content">{msg.user_message}</p>
-                    </div>
-                    <div className="message-bubble bot-message">
-                      {msg.bot_response === 'Processing...' ? (
-                        <div className="message-content status-processing">
-                          <div className="typing-indicator"><span></span><span></span><span></span></div>
+            ) : (
+              <div className="case-history">
+                <div className="case-history-container">
+                  <div className="messages-container">
+                    {messages.map((msg, index) => (
+                      <div key={index} className="chat-space">
+                        <div className="message-bubble user-message">
+                          <p className="message-content">{msg.user_message}</p>
                         </div>
-                      ) : (
-                        <div className="message-content" dangerouslySetInnerHTML={{ __html: formatBotResponse(msg.bot_response) }} />
-                      )}
+                        <div className="message-bubble bot-message">
+                          {msg.bot_response === 'Processing...' ? (
+                            <div className="message-content status-processing">
+                              <div className="typing-indicator"><span></span><span></span><span></span></div>
+                            </div>
+                          ) : (
+                            <div className="message-content" dangerouslySetInnerHTML={{ __html: formatBotResponse(msg.bot_response) }} />
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className='prompt-container-2'>
+                    <div className="input-container-2">
+                      <textarea
+                        className="message-input"
+                        value={newMessage}
+                        onChange={e => setNewMessage(e.target.value)}
+                        placeholder="Enter a follow-up message..."
+                        onKeyPress={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), sendMessage())}
+                        rows="1"
+                      />
+                      <button className="send-button-2-case" onClick={sendMessage} disabled={!newMessage.trim()}>
+                        <img src={ArrowUp} width='20px' height='20px'/>
+                      </button>
                     </div>
                   </div>
-                ))}
-              </div>
-              <div className="input-bot">
-                <div className="input-section">
-                  <div className="input-container">
-                    <textarea
-                      className="message-input"
-                      value={newMessage}
-                      onChange={e => setNewMessage(e.target.value)}
-                      placeholder="Enter a follow-up message..."
-                      onKeyPress={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), sendMessage())}
-                      rows="1"
+                </div>
+                <div className="summaries-section">
+                  <div className="summaries-container">
+                    <h3 className="side-panel-header">Relevant Judgements</h3>
+                    <input
+                      type="text"
+                      className="search-bar"
+                      value={searchQuery}
+                      onChange={handleSearch}
+                      placeholder="Search summaries..."
                     />
-                    <button className="send-button" onClick={sendMessage} disabled={!newMessage.trim()}>
-                      <div className="icon send-icon"></div>
-                    </button>
+                    {filteredSummaries.length > 0 ? (
+                      filteredSummaries.map((summary, index) => {
+                        const { h3, p } = truncateSummary(summary);
+                        return (
+                          <div key={summary.id || index} className="summary-bubble" onClick={() => openModal(summary)}>
+                            <h4 className="summary-title">{h3}</h4>
+                            {p && <p className="summary-preview">{p}</p>}
+                          </div>
+                        );
+                      })
+                    ) : (
+                      <p className="info-text">No summaries available.</p>
+                    )}
                   </div>
                 </div>
               </div>
-            </div>
-            <div className="summaries-section">
-              <div className="summaries-container">
-                <h3 className="side-panel-header">Relevant Cases</h3>
-                <input
-                  type="text"
-                  className="search-bar"
-                  value={searchQuery}
-                  onChange={handleSearch}
-                  placeholder="Search summaries..."
-                />
-                {filteredSummaries.length > 0 ? (
-                  filteredSummaries.map((summary, index) => {
-                    const { h3, p } = truncateSummary(summary);
-                    return (
-                      <div key={summary.id || index} className="summary-bubble" onClick={() => openModal(summary)}>
-                        <h4 className="summary-title">{h3}</h4>
-                        {p && <p className="summary-preview">{p}</p>}
-                      </div>
-                    );
-                  })
-                ) : (
-                  <p className="info-text">No summaries available.</p>
-                )}
+            )}
+            {selectedSummary && (
+              <div className="modal" onClick={closeModal}>
+                <div className="modal-content" onClick={e => e.stopPropagation()}>
+                  <span className="modal-close" onClick={closeModal}>×</span>
+                  <h3>Summary</h3>
+                  <p>{selectedSummary.content}</p>
+                </div>
               </div>
-            </div>
+            )}
           </div>
-        )}
-
-        {selectedSummary && (
-          <div className="modal" onClick={closeModal}>
-            <div className="modal-content" onClick={e => e.stopPropagation()}>
-              <span className="modal-close" onClick={closeModal}>×</span>
-              <h3>Summary</h3>
-              <p>{selectedSummary.content}</p>
-            </div>
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );
