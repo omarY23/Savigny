@@ -1,0 +1,29 @@
+{
+  "tender_id": 1,
+  "requirements": [
+    {
+      "external_id": "REQ-72",
+      "category": "Financial",
+      "text": "The bidder must provide evidence of annual turnover above EUR 1,000,000.",
+      "mandatory": true,
+      "source_document": "tender-specification.pdf",
+      "source_section": "Section 9.2",
+      "source_page": 41,
+      "conditions": [
+        {
+          "label": "Annual turnover is at least EUR 1,000,000",
+          "operator": "gte",
+          "expected_value": "1000000"
+        }
+      ]
+    }
+  ],
+  "required_documents": [
+    {
+      "name": "Audited annual accounts",
+      "source_section": "Section 9.2",
+      "mandatory": true
+    }
+  ],
+  "deadlines": []
+}
