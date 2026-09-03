@@ -16,3 +16,4 @@ Services/Database/__pycache__/app.cpython-312.pyc
 Services/Database/__pycache__/models.cpython-312.pyc
 Services/Database/__pycache__
 Services/Database/routes/__pycache__
+.venv
