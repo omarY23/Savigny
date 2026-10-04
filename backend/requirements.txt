@@ -15,3 +15,5 @@ numpy
 python-dateutil
 
 sqlmodel
+httpx
+pymupdf

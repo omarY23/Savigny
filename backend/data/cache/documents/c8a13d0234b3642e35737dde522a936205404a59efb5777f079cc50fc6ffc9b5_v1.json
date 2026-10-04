@@ -1,0 +1,7600 @@
+{
+  "id": "89f5d3e6-8e7a-4910-b84b-e93ee1a77ee9",
+  "filename": "sample_tender.pdf",
+  "file_hash": "c8a13d0234b3642e35737dde522a936205404a59efb5777f079cc50fc6ffc9b5",
+  "page_count": 28,
+  "blocks": [
+    {
+      "id": "p1-b1",
+      "page": 1,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG",
+      "section": null,
+      "bbox": {
+        "x0": 168.1878204345703,
+        "y0": 154.83627319335938,
+        "x1": 427.0877990722656,
+        "y1": 182.3762664794922
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p1-b2",
+      "page": 1,
+      "block_type": "paragraph",
+      "text": "Rahmenvertrag: Entwicklung, Betrieb und Support",
+      "section": null,
+      "bbox": {
+        "x0": 57.047794342041016,
+        "y0": 190.83627319335938,
+        "x1": 538.2277221679688,
+        "y1": 218.3762664794922
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p1-b3",
+      "page": 1,
+      "block_type": "paragraph",
+      "text": "einer KI-gestuetzten Verwaltungsplattform",
+      "section": null,
+      "bbox": {
+        "x0": 96.49779510498047,
+        "y0": 214.83627319335938,
+        "x1": 498.77777099609375,
+        "y1": 242.3762664794922
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p1-b4",
+      "page": 1,
+      "block_type": "paragraph",
+      "text": "Vergabenummer: MVA-IT-2026-047 | Auftraggeber: Musterstadt Verwaltungsagentur",
+      "section": null,
+      "bbox": {
+        "x0": 78.80928802490234,
+        "y0": 251.4662628173828,
+        "x1": 516.4662475585938,
+        "y1": 266.61328125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p1-b5",
+      "page": 1,
+      "block_type": "paragraph",
+      "text": "Dokumentstatus\nNur zu Test- und Demonstrationszwecken",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 285.48626708984375,
+        "x1": 404.09906005859375,
+        "y1": 299.22625732421875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p1-b6",
+      "page": 1,
+      "block_type": "paragraph",
+      "text": "Verfahrensart\nOffenes Verfahren (fiktiv)",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 305.48626708984375,
+        "x1": 329.0790710449219,
+        "y1": 319.22625732421875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p1-b7",
+      "page": 1,
+      "block_type": "paragraph",
+      "text": "Vertragslaufzeit\n48 Monate plus 2 x 12 Monate Verlängerungsoption",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 325.48626708984375,
+        "x1": 447.4990234375,
+        "y1": 339.22625732421875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p1-b8",
+      "page": 1,
+      "block_type": "paragraph",
+      "text": "Angebotsfrist\n15.10.2026, 12:00 Uhr CET",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 345.48626708984375,
+        "x1": 340.2190856933594,
+        "y1": 359.22625732421875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p1-b9",
+      "page": 1,
+      "block_type": "paragraph",
+      "text": "Bindefrist\n31.01.2027",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 365.48626708984375,
+        "x1": 267.9691162109375,
+        "y1": 379.22625732421875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p1-b10",
+      "page": 1,
+      "block_type": "paragraph",
+      "text": "Geplanter Vertragsbeginn\n01.03.2027",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 385.48626708984375,
+        "x1": 267.9691162109375,
+        "y1": 399.22625732421875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p1-b11",
+      "page": 1,
+      "block_type": "paragraph",
+      "text": "Hinweis: Dieses Dokument ist vollstaendig fiktiv und wurde ausschliesslich als Testdatensatz fuer Parser-,\nExtraktions-, Retrieval- und Compliance-Systeme erstellt.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 447.53948974609375,
+        "x1": 505.7848205566406,
+        "y1": 473.59246826171875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p1-b12",
+      "page": 1,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 1",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.582763671875,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p2-b1",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "Inhaltsuebersicht",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 181.2236328125,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p2-b2",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "Nr.\nAbschnitt",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 86.32368469238281,
+        "x1": 150.65330505371094,
+        "y1": 100.09368133544922
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p2-b3",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "1\nAllgemeine Verfahrensinformationen",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 106.273681640625,
+        "x1": 266.2732849121094,
+        "y1": 120.01367950439453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p2-b4",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "2\nAuftragsgegenstand und Zielbild",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 126.273681640625,
+        "x1": 247.95327758789062,
+        "y1": 140.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p2-b5",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "3\nLeistungsumfang",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 146.273681640625,
+        "x1": 180.69329833984375,
+        "y1": 160.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p2-b6",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "4\nEignungskriterien",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 166.273681640625,
+        "x1": 181.79330444335938,
+        "y1": 180.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p2-b7",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "5\nWirtschaftliche und finanzielle Leistungsfaehigkeit",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 186.273681640625,
+        "x1": 324.6332702636719,
+        "y1": 200.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p2-b8",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "6\nTechnische und berufliche Leistungsfaehigkeit",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 206.273681640625,
+        "x1": 309.6432800292969,
+        "y1": 220.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p2-b9",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "7\nNachweise und Zertifikate",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 226.273681640625,
+        "x1": 219.5832977294922,
+        "y1": 240.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p2-b10",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "8\nReferenzanforderungen",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 246.273681640625,
+        "x1": 210.15328979492188,
+        "y1": 260.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p2-b11",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "9\nSicherheits- und Datenschutzanforderungen",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 266.273681640625,
+        "x1": 300.1932678222656,
+        "y1": 280.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p2-b12",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "10\nTechnische Architektur",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 286.273681640625,
+        "x1": 206.24330139160156,
+        "y1": 300.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p2-b13",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "11\nKI- und Datenanforderungen",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 306.273681640625,
+        "x1": 231.2832794189453,
+        "y1": 320.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p2-b14",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "12\nBetrieb, Support und SLA",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 326.273681640625,
+        "x1": 217.9432830810547,
+        "y1": 340.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p2-b15",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "13\nProjektorganisation und Personal",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 346.273681640625,
+        "x1": 251.83328247070312,
+        "y1": 360.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p2-b16",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "14\nImplementierung und Migration",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 366.273681640625,
+        "x1": 242.373291015625,
+        "y1": 380.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 16
+      }
+    },
+    {
+      "id": "p2-b17",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "15\nTest, Abnahme und Qualitaet",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 386.273681640625,
+        "x1": 234.61328125,
+        "y1": 400.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 17
+      }
+    },
+    {
+      "id": "p2-b18",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "16\nPreismodell und Preisblatt",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 406.273681640625,
+        "x1": 220.69329833984375,
+        "y1": 420.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 18
+      }
+    },
+    {
+      "id": "p2-b19",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "17\nEinzureichende Formblaetter",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 426.273681640625,
+        "x1": 232.9232940673828,
+        "y1": 440.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 19
+      }
+    },
+    {
+      "id": "p2-b20",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "18\nFristen und Kommunikation",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 446.273681640625,
+        "x1": 226.25328063964844,
+        "y1": 460.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 20
+      }
+    },
+    {
+      "id": "p2-b21",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "19\nBewertungsmatrix",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 466.273681640625,
+        "x1": 184.5633087158203,
+        "y1": 480.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 21
+      }
+    },
+    {
+      "id": "p2-b22",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "20\nVertragsbedingungen",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 486.273681640625,
+        "x1": 200.15328979492188,
+        "y1": 500.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 22
+      }
+    },
+    {
+      "id": "p2-b23",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "21\nAusschlussgruende",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 506.273681640625,
+        "x1": 191.8032989501953,
+        "y1": 520.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 23
+      }
+    },
+    {
+      "id": "p2-b24",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "22\nSubunternehmer und Bietergemeinschaften",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 526.273681640625,
+        "x1": 297.9732666015625,
+        "y1": 540.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 24
+      }
+    },
+    {
+      "id": "p2-b25",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "23\nNachhaltigkeit und Barrierefreiheit",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 546.273681640625,
+        "x1": 255.15328979492188,
+        "y1": 560.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 25
+      }
+    },
+    {
+      "id": "p2-b26",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "24\nAnlagenverzeichnis",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 566.273681640625,
+        "x1": 191.24330139160156,
+        "y1": 580.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 26
+      }
+    },
+    {
+      "id": "p2-b27",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "25\nFiktive Formblaetter und Erklaerungen",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 586.273681640625,
+        "x1": 274.603271484375,
+        "y1": 600.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 27
+      }
+    },
+    {
+      "id": "p2-b28",
+      "page": 2,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 2",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.582763671875,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 28
+      }
+    },
+    {
+      "id": "p3-b1",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "1. Allgemeine Verfahrensinformationen",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 336.2635803222656,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p3-b2",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "Die Musterstadt Verwaltungsagentur (MVA) beabsichtigt die Beschaffung einer modularen Plattform fuer\nDokumentenverarbeitung, Wissensmanagement, Fallunterstuetzung und KI-gestuetzte Fachprozesse. Das\nSystem soll in mehreren Fachbereichen eingesetzt und schrittweise erweitert werden.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 82.3111801147461,
+        "x1": 505.30029296875,
+        "y1": 121.36418151855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p3-b3",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "R001 - MUSS: Das Angebot muss elektronisch ueber das fiktive Vergabeportal der MVA eingereicht werden. Eine",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 127.33366394042969,
+        "x1": 523.7864990234375,
+        "y1": 140.04806518554688
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p3-b4",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "Einreichung per E-Mail oder Papier ist nicht zulaessig.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 139.73367309570312,
+        "x1": 287.3913269042969,
+        "y1": 152.3744659423828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p3-b5",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "R002 - MUSS: Das Angebot muss in deutscher Sprache erstellt sein. Technische Produktblaetter duerfen zusaetzlich",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 158.13365173339844,
+        "x1": 537.5956420898438,
+        "y1": 170.84805297851562
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p3-b6",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "in englischer Sprache beigefuegt werden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 170.53366088867188,
+        "x1": 236.28526306152344,
+        "y1": 183.17445373535156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p3-b7",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "R003 - MUSS: Alle Preise muessen in EUR netto angegeben werden. Zusaetzliche Kosten, die nicht im Preisblatt",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 188.9336395263672,
+        "x1": 522.7651977539062,
+        "y1": 201.64804077148438
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p3-b8",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "ausgewiesen sind, werden nicht anerkannt.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 201.33364868164062,
+        "x1": 243.44290161132812,
+        "y1": 213.9744415283203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p3-b9",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "R004 - MUSS: Der Bieter muss waehrend der gesamten Angebotsfrist erreichbar sein und Rueckfragen der",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 219.7336883544922,
+        "x1": 498.21044921875,
+        "y1": 232.44808959960938
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p3-b10",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "Vergabestelle innerhalb von drei Werktagen beantworten.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 232.13369750976562,
+        "x1": 301.7341003417969,
+        "y1": 244.7744903564453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p3-b11",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "R005 - MUSS: Variantenangebote sind nicht zugelassen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 250.5336456298828,
+        "x1": 293.1977233886719,
+        "y1": 263.248046875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p3-b12",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "R006 - MUSS: Nebenangebote sind nicht zugelassen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 268.93365478515625,
+        "x1": 280.9249572753906,
+        "y1": 281.6480712890625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p3-b13",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "R007 - MUSS: Eine Bietergemeinschaft muss einen bevollmaechtigten Vertreter benennen und eine von allen",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 287.3336486816406,
+        "x1": 507.4472961425781,
+        "y1": 300.0480651855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p3-b14",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "Mitgliedern unterzeichnete Bietergemeinschaftserklaerung einreichen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 299.733642578125,
+        "x1": 351.8281555175781,
+        "y1": 312.37445068359375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p3-b15",
+      "page": 3,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 3",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.582763671875,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p4-b1",
+      "page": 4,
+      "block_type": "paragraph",
+      "text": "2. Auftragsgegenstand und Zielbild",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 307.8985900878906,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p4-b2",
+      "page": 4,
+      "block_type": "paragraph",
+      "text": "Ziel ist eine sichere, skalierbare und auditierbare Plattform, die Verwaltungsmitarbeitende bei der Bearbeitung\nstrukturierter und unstrukturierter Informationen unterstuetzt. Der Auftrag umfasst Konzeption, Implementierung,\nMigration, Integration, Betrieb, Wartung, Support und Weiterentwicklung.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 82.3111801147461,
+        "x1": 526.9413452148438,
+        "y1": 121.36418151855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p4-b3",
+      "page": 4,
+      "block_type": "paragraph",
+      "text": "R008 - MUSS: Die Loesung muss als mandantenfaehige Webanwendung bereitgestellt werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 127.33364868164062,
+        "x1": 450.68328857421875,
+        "y1": 140.0480499267578
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p4-b4",
+      "page": 4,
+      "block_type": "paragraph",
+      "text": "R009 - MUSS: Die Loesung muss mindestens 2.500 aktive Nutzerkonten und 800 gleichzeitige Sitzungen",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 145.7336883544922,
+        "x1": 490.0592956542969,
+        "y1": 158.44808959960938
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p4-b5",
+      "page": 4,
+      "block_type": "paragraph",
+      "text": "unterstuetzen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 158.13369750976562,
+        "x1": 125.32402801513672,
+        "y1": 170.7744903564453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p4-b6",
+      "page": 4,
+      "block_type": "paragraph",
+      "text": "R010 - MUSS: Der Bieter muss einen produktiven Betrieb in einem Rechenzentrum innerhalb der Europaeischen",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 176.53367614746094,
+        "x1": 520.1985473632812,
+        "y1": 189.24807739257812
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p4-b7",
+      "page": 4,
+      "block_type": "paragraph",
+      "text": "Union sicherstellen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 188.93368530273438,
+        "x1": 147.2936248779297,
+        "y1": 201.57447814941406
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p4-b8",
+      "page": 4,
+      "block_type": "paragraph",
+      "text": "R011 - MUSS: Die Speicherung produktiver Kundendaten ausserhalb des EWR ist unzulaessig.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 207.33364868164062,
+        "x1": 450.1589050292969,
+        "y1": 220.0480499267578
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p4-b9",
+      "page": 4,
+      "block_type": "paragraph",
+      "text": "R012 - SOLL: Die Plattform soll modular erweiterbar sein, ohne dass Kernfunktionen neu implementiert werden",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 225.7336883544922,
+        "x1": 514.0528564453125,
+        "y1": 238.44808959960938
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p4-b10",
+      "page": 4,
+      "block_type": "paragraph",
+      "text": "muessen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 238.13369750976562,
+        "x1": 106.90562438964844,
+        "y1": 250.7744903564453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p4-b11",
+      "page": 4,
+      "block_type": "paragraph",
+      "text": "R013 - MUSS: Die Loesung muss offene Schnittstellen fuer Drittsysteme anbieten.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 256.53363037109375,
+        "x1": 396.4676818847656,
+        "y1": 269.248046875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p4-b12",
+      "page": 4,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 4",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.582763671875,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p5-b1",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "3. Leistungsumfang",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 198.713623046875,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p5-b2",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "- Initiale Fachkonzeption und technische Feinkonzeption",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 82.3111801147461,
+        "x1": 293.5830993652344,
+        "y1": 95.36418151855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p5-b3",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "- Bereitstellung der Plattform",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 101.3111801147461,
+        "x1": 177.3981170654297,
+        "y1": 114.36418151855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p5-b4",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "- Integration in Identitaets-, Dokumenten- und Fachsysteme",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 120.3111801147461,
+        "x1": 307.3011169433594,
+        "y1": 133.3641815185547
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p5-b5",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "- Datenmigration",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 139.31118774414062,
+        "x1": 127.23812866210938,
+        "y1": 152.3641815185547
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p5-b6",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "- Schulung und Change-Unterstuetzung",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 158.31118774414062,
+        "x1": 224.4136199951172,
+        "y1": 171.3641815185547
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p5-b7",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "- Betrieb und 2nd/3rd-Level-Support",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 177.31118774414062,
+        "x1": 208.56761169433594,
+        "y1": 190.3641815185547
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p5-b8",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "- Kontinuierliche Weiterentwicklung",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 196.31118774414062,
+        "x1": 204.84361267089844,
+        "y1": 209.3641815185547
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p5-b9",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "R014 - MUSS: Der Bieter muss innerhalb von 20 Werktagen nach Zuschlag einen detaillierten Projektplan vorlegen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 215.33364868164062,
+        "x1": 531.9652099609375,
+        "y1": 228.0480499267578
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p5-b10",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "R015 - MUSS: Der Bieter muss eine Entwicklungs-, Test-, Abnahme- und Produktionsumgebung bereitstellen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 233.73367309570312,
+        "x1": 508.43170166015625,
+        "y1": 246.4480743408203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p5-b11",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "R016 - MUSS: Die Produktionsumgebung muss hochverfuegbar ausgelegt sein.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 252.13368225097656,
+        "x1": 386.2464904785156,
+        "y1": 264.84808349609375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p5-b12",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "R017 - MUSS: Der Bieter muss monatliche Betriebsberichte liefern.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 270.53363037109375,
+        "x1": 334.5700988769531,
+        "y1": 283.248046875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p5-b13",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "R018 - MUSS: Alle kundenindividuellen Konfigurationen muessen dokumentiert und versionsverwaltet werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 288.93365478515625,
+        "x1": 510.49249267578125,
+        "y1": 301.6480712890625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p5-b14",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "R019 - MUSS: Der Quellcode kundenspezifischer Erweiterungen muss in einem vom Auftraggeber zugaenglichen",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 307.3336486816406,
+        "x1": 523.7772827148438,
+        "y1": 320.0480651855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p5-b15",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "Repository verwaltet werden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 319.733642578125,
+        "x1": 185.63925170898438,
+        "y1": 332.37445068359375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p5-b16",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "R020 - MUSS: Die Loesung muss eine vollstaendige Exportfunktion fuer Dokumente, Metadaten und Auditdaten",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 338.1336364746094,
+        "x1": 517.171630859375,
+        "y1": 350.8480529785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 16
+      }
+    },
+    {
+      "id": "p5-b17",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "bereitstellen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 350.53363037109375,
+        "x1": 119.17842102050781,
+        "y1": 363.1744384765625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 17
+      }
+    },
+    {
+      "id": "p5-b18",
+      "page": 5,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 5",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.582763671875,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 18
+      }
+    },
+    {
+      "id": "p6-b1",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "4. Eignungskriterien",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 201.23362731933594,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p6-b2",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "Die folgenden Mindestkriterien werden als Ausschlusskriterien bewertet. Fehlt ein geforderter Nachweis oder ist\nein Mindestwert nicht erreicht, kann das Angebot ausgeschlossen werden.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 82.3111801147461,
+        "x1": 525.8583984375,
+        "y1": 108.36418151855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p6-b3",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "R021 - MUSS: Der Bieter muss seit mindestens drei Jahren am Markt bestehen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 114.33364868164062,
+        "x1": 387.2401123046875,
+        "y1": 127.04804992675781
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p6-b4",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "R022 - MUSS: Der Bieter muss im Handelsregister oder in einem vergleichbaren Berufs- oder Unternehmensregister",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 132.7336883544922,
+        "x1": 535.4981079101562,
+        "y1": 145.44808959960938
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p6-b5",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "eingetragen sein.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 145.13369750976562,
+        "x1": 137.59683227539062,
+        "y1": 157.7744903564453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p6-b6",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "R023 - MUSS: Der Bieter muss eine Eigenerklaerung zum Nichtvorliegen zwingender Ausschlussgruende einreichen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 163.53366088867188,
+        "x1": 538.2520751953125,
+        "y1": 176.24806213378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p6-b7",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "R024 - MUSS: Der Bieter muss eine aktuelle Eigenerklaerung zu Steuern und Sozialabgaben vorlegen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 181.93368530273438,
+        "x1": 480.8501281738281,
+        "y1": 194.64808654785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p6-b8",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "R025 - MUSS: Der Bieter muss nachweisen, dass gegen ihn kein laufendes Insolvenzverfahren besteht.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 200.33364868164062,
+        "x1": 484.42889404296875,
+        "y1": 213.0480499267578
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p6-b9",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "R026 - MUSS: Der Bieter muss einen festen deutschsprachigen Ansprechpartner fuer das Vergabeverfahren",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 218.7336883544922,
+        "x1": 503.34417724609375,
+        "y1": 231.44808959960938
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p6-b10",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "benennen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 231.13369750976562,
+        "x1": 110.50282287597656,
+        "y1": 243.7744903564453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p6-b11",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "R027 - MUSS: Der Bieter muss mindestens 40 festangestellte Mitarbeitende beschaeftigen, davon mindestens 15 im",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 249.53367614746094,
+        "x1": 535.55322265625,
+        "y1": 262.2480773925781
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p6-b12",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "Bereich Softwareentwicklung oder Plattformbetrieb.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 261.93365478515625,
+        "x1": 276.1488952636719,
+        "y1": 274.574462890625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p6-b13",
+      "page": 6,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 6",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.582763671875,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p7-b1",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "5. Wirtschaftliche und finanzielle Leistungsfaehigkeit",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 434.6186218261719,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p7-b2",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "R028 - MUSS: Der durchschnittliche Jahresumsatz des Bieters in den letzten drei abgeschlossenen",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 82.33367156982422,
+        "x1": 466.0013122558594,
+        "y1": 95.0480728149414
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p7-b3",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "Geschaeftsjahren muss mindestens 5.000.000 EUR betragen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 94.73367309570312,
+        "x1": 320.1432800292969,
+        "y1": 107.37447357177734
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p7-b4",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "R029 - MUSS: Der durchschnittliche Jahresumsatz im Bereich Softwareentwicklung, SaaS oder IT-Betrieb muss in",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 113.13365936279297,
+        "x1": 526.813232421875,
+        "y1": 125.84806060791016
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p7-b5",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "den letzten drei Geschaeftsjahren mindestens 2.500.000 EUR betragen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 125.53366088867188,
+        "x1": 361.0649108886719,
+        "y1": 138.17445373535156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p7-b6",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "R030 - MUSS: Der Bieter muss fuer die letzten drei Geschaeftsjahre testierte oder anderweitig bestaetigte",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 143.9336395263672,
+        "x1": 492.0832214355469,
+        "y1": 156.64804077148438
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p7-b7",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "Umsatzzahlen vorlegen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 156.33364868164062,
+        "x1": 165.7028350830078,
+        "y1": 168.9744415283203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p7-b8",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "R031 - MUSS: Eine Betriebshaftpflichtversicherung mit mindestens 5.000.000 EUR Deckung fuer Personen- und",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 174.7336883544922,
+        "x1": 519.1864624023438,
+        "y1": 187.44808959960938
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p7-b9",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "Sachschaeden muss bestehen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 187.13369750976562,
+        "x1": 195.38204956054688,
+        "y1": 199.7744903564453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p7-b10",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "R032 - MUSS: Eine Vermoegensschadenhaftpflichtversicherung mit mindestens 2.000.000 EUR Deckung je",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 205.53367614746094,
+        "x1": 500.77728271484375,
+        "y1": 218.24807739257812
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p7-b11",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "Schadensfall muss bestehen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 217.93368530273438,
+        "x1": 187.1940460205078,
+        "y1": 230.57447814941406
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p7-b12",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "R033 - MUSS: Die Versicherungsnachweise muessen mindestens bis zum 31.12.2027 gueltig sein oder eine",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 236.3336639404297,
+        "x1": 503.3348388671875,
+        "y1": 249.04806518554688
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p7-b13",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "schriftliche Zusage zur Verlaengerung enthalten.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 248.73365783691406,
+        "x1": 264.9156799316406,
+        "y1": 261.37445068359375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p7-b14",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "R034 - MUSS: Der Bieter muss eine Bankauskunft oder gleichwertige Bonitaetsbestaetigung einreichen, die bei",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 267.1336364746094,
+        "x1": 514.5956420898438,
+        "y1": 279.8480529785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p7-b15",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "Angebotsabgabe nicht aelter als sechs Monate ist.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 279.53363037109375,
+        "x1": 272.59771728515625,
+        "y1": 292.1744384765625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p7-b16",
+      "page": 7,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 7",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.582763671875,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 16
+      }
+    },
+    {
+      "id": "p8-b1",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "6. Technische und berufliche Leistungsfaehigkeit",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 408.7886047363281,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p8-b2",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "R035 - MUSS: Der Bieter muss mindestens drei produktive Softwareplattformen mit jeweils mindestens 500 aktiven",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 82.33367156982422,
+        "x1": 529.8859252929688,
+        "y1": 95.0480728149414
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p8-b3",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "Nutzern betrieben haben.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 94.73367309570312,
+        "x1": 170.8364715576172,
+        "y1": 107.37447357177734
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p8-b4",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "R036 - MUSS: Mindestens ein Projekt muss einen oeffentlichen Auftraggeber als Kunden gehabt haben.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 113.13369750976562,
+        "x1": 485.47772216796875,
+        "y1": 125.84809875488281
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p8-b5",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "R037 - MUSS: Mindestens zwei der benannten Projekte muessen Integrationen zu externen Fachverfahren oder",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 131.53367614746094,
+        "x1": 518.1837158203125,
+        "y1": 144.24807739257812
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p8-b6",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "DMS-Systemen umfasst haben.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 143.93368530273438,
+        "x1": 196.89085388183594,
+        "y1": 156.57447814941406
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p8-b7",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "R038 - MUSS: Der Bieter muss mindestens fuenf Mitarbeitende mit nachweisbarer Erfahrung in",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 162.3336639404297,
+        "x1": 449.1100769042969,
+        "y1": 175.04806518554688
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p8-b8",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "Python-Backend-Entwicklung einsetzen koennen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 174.73367309570312,
+        "x1": 269.0096740722656,
+        "y1": 187.3744659423828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p8-b9",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "R039 - MUSS: Der Bieter muss mindestens drei Mitarbeitende mit mindestens drei Jahren Erfahrung in Kubernetes",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 193.13365173339844,
+        "x1": 529.3892822265625,
+        "y1": 205.84805297851562
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p8-b10",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "oder vergleichbarer Container-Orchestrierung einsetzen koennen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 205.53366088867188,
+        "x1": 334.9553527832031,
+        "y1": 218.17445373535156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p8-b11",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "R040 - MUSS: Der Bieter muss mindestens zwei Informationssicherheitsfachkraefte benennen, von denen",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 223.9336395263672,
+        "x1": 493.1045227050781,
+        "y1": 236.64804077148438
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p8-b12",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "mindestens eine Person CISSP, CISM oder eine gleichwertige Zertifizierung besitzt.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 236.33364868164062,
+        "x1": 408.5736083984375,
+        "y1": 248.9744415283203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p8-b13",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "R041 - MUSS: Der Bieter muss einen technischen Projektleiter mit mindestens fuenf Jahren Erfahrung in",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 254.7336883544922,
+        "x1": 486.9588623046875,
+        "y1": 267.4480895996094
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p8-b14",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "Software-Grossprojekten benennen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 267.1336669921875,
+        "x1": 214.8032684326172,
+        "y1": 279.77447509765625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p8-b15",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "R042 - SOLL: Der Bieter soll Erfahrung mit Vergabe-, Justiz- oder Verwaltungsprozessen nachweisen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 285.53363037109375,
+        "x1": 478.2557373046875,
+        "y1": 298.248046875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p8-b16",
+      "page": 8,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 8",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.582763671875,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 16
+      }
+    },
+    {
+      "id": "p9-b1",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "7. Nachweise und Zertifikate",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 258.75860595703125,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p9-b2",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "Nachweis\nMindestanforderung\nGueltigkeit",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 86.32368469238281,
+        "x1": 468.03424072265625,
+        "y1": 100.09368133544922
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p9-b3",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "ISO 27001\nZertifizierung des relevanten Betriebsstandorts oder gleichwertiger Nachweis\nBei Angebotsabgabe gueltig",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 106.273681640625,
+        "x1": 543.8757934570312,
+        "y1": 120.01367950439453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p9-b4",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "ISO 9001\nQualitaetsmanagement oder gleichwertige dokumentierte Prozesse\nBei Angebotsabgabe gueltig",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 126.273681640625,
+        "x1": 541.4342651367188,
+        "y1": 140.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p9-b5",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "TISAX / BSI C5\nOptionaler Zusatznachweis\nOptional",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 146.273681640625,
+        "x1": 453.59429931640625,
+        "y1": 160.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p9-b6",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "Datenschutzmanagement\nBenannter Datenschutzbeauftragter und dokumentiertes DSMS\nAktuell",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 166.273681640625,
+        "x1": 484.44580078125,
+        "y1": 180.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p9-b7",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "Penetrationstest\nUnabhaengiger Test der Plattform\nNicht aelter als 12 Monate",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 186.273681640625,
+        "x1": 532.5142211914062,
+        "y1": 200.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p9-b8",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "R043 - MUSS: Der Bieter muss ein gueltiges ISO-27001-Zertifikat oder einen gleichwertigen Nachweis fuer den",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 214.3336639404297,
+        "x1": 514.0527954101562,
+        "y1": 227.04806518554688
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p9-b9",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "vorgesehenen Betriebsbereich vorlegen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 226.73367309570312,
+        "x1": 232.19126892089844,
+        "y1": 239.3744659423828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p9-b10",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "R044 - MUSS: Der Bieter muss einen unabhaengigen Penetrationstestbericht oder eine Management Summary",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 245.13365173339844,
+        "x1": 515.1016845703125,
+        "y1": 257.8480529785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p9-b11",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "vorlegen, die bei Angebotsabgabe nicht aelter als zwoelf Monate ist.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 257.53363037109375,
+        "x1": 344.6980895996094,
+        "y1": 270.1744384765625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p9-b12",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "R045 - MUSS: Kritische oder hohe Schwachstellen aus dem vorgelegten Penetrationstest muessen vor",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 275.9336242675781,
+        "x1": 480.8409118652344,
+        "y1": 288.6480407714844
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p9-b13",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "Produktivsetzung behoben sein.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 288.3336181640625,
+        "x1": 197.93966674804688,
+        "y1": 300.97442626953125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p9-b14",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "R046 - MUSS: Der Bieter muss einen benannten Datenschutzbeauftragten nachweisen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 306.733642578125,
+        "x1": 418.4740905761719,
+        "y1": 319.44805908203125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p9-b15",
+      "page": 9,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 9",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.582763671875,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p10-b1",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "8. Referenzanforderungen",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 242.88861083984375,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p10-b2",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "Referenzen dienen dem Nachweis vergleichbarer Projekterfahrung. Jede Referenz muss durch einen\nAnsprechpartner des Referenzkunden plausibilisierbar sein.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 82.3111801147461,
+        "x1": 482.5858459472656,
+        "y1": 108.36418151855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p10-b3",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "R047 - MUSS: Es muessen mindestens drei Referenzprojekte eingereicht werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 114.33364868164062,
+        "x1": 395.9432678222656,
+        "y1": 127.04804992675781
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p10-b4",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "R048 - MUSS: Jedes Referenzprojekt muss innerhalb der letzten fuenf Jahre vor Ende der Angebotsfrist",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 132.7336883544922,
+        "x1": 484.9349060058594,
+        "y1": 145.44808959960938
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p10-b5",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "abgeschlossen oder seit mindestens zwoelf Monaten produktiv sein.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 145.13369750976562,
+        "x1": 344.6796875,
+        "y1": 157.7744903564453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p10-b6",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "R049 - MUSS: Jedes Referenzprojekt muss einen Auftragswert von mindestens 500.000 EUR netto aufweisen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 163.53366088867188,
+        "x1": 512.5440673828125,
+        "y1": 176.24806213378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p10-b7",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "R050 - MUSS: Mindestens eine Referenz muss einen Auftragswert von mindestens 1.500.000 EUR netto aufweisen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 181.93368530273438,
+        "x1": 535.0472412109375,
+        "y1": 194.64808654785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p10-b8",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "R051 - MUSS: Mindestens eine Referenz muss aus dem oeffentlichen Sektor stammen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 200.33364868164062,
+        "x1": 418.4465026855469,
+        "y1": 213.0480499267578
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p10-b9",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "R052 - MUSS: Mindestens zwei Referenzen muessen den Betrieb einer produktiven Webplattform enthalten.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 218.73367309570312,
+        "x1": 503.3348083496094,
+        "y1": 231.4480743408203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p10-b10",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "R053 - MUSS: Fuer jede Referenz muessen Projektname, Kunde, Zeitraum, Auftragswert, Leistungsumfang und",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 237.13365173339844,
+        "x1": 518.1652221679688,
+        "y1": 249.84805297851562
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p10-b11",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "Ansprechpartner angegeben werden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 249.5336456298828,
+        "x1": 218.90646362304688,
+        "y1": 262.1744384765625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p10-b12",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "R054 - MUSS: Referenzen ohne pruefbaren Leistungszeitraum werden nicht gewertet.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 267.93365478515625,
+        "x1": 412.3284606933594,
+        "y1": 280.6480712890625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p10-b13",
+      "page": 10,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 10",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p11-b1",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "9. Sicherheits- und Datenschutzanforderungen",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 390.4136047363281,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p11-b2",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "R055 - MUSS: Die Loesung muss TLS 1.2 oder hoeher fuer alle externen Netzwerkverbindungen verwenden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 82.33364868164062,
+        "x1": 505.9017028808594,
+        "y1": 95.04804992675781
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p11-b3",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "R056 - MUSS: Passwoerter duerfen nicht im Klartext gespeichert werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 100.73367309570312,
+        "x1": 360.66131591796875,
+        "y1": 113.44807434082031
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p11-b4",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "R057 - MUSS: Administrative Konten muessen Mehrfaktorauthentifizierung verwenden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 119.13369750976562,
+        "x1": 415.8888854980469,
+        "y1": 131.8480987548828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p11-b5",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "R058 - MUSS: Die Loesung muss rollenbasierte Zugriffskontrolle unterstuetzen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 137.53366088867188,
+        "x1": 385.2068786621094,
+        "y1": 150.24806213378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p11-b6",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "R059 - MUSS: Berechtigungsrelevante Aktionen muessen revisionssicher protokolliert werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 155.93368530273438,
+        "x1": 446.0464782714844,
+        "y1": 168.64808654785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p11-b7",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "R060 - MUSS: Sicherheitslogs muessen mindestens 365 Tage aufbewahrt werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 174.33364868164062,
+        "x1": 399.0252685546875,
+        "y1": 187.0480499267578
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p11-b8",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "R061 - MUSS: Personenbezogene Daten muessen im Ruhezustand verschluesselt gespeichert werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 192.73367309570312,
+        "x1": 484.4197082519531,
+        "y1": 205.4480743408203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p11-b9",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "R062 - MUSS: Der Bieter muss Datenschutzverletzungen unverzueglich, spaetestens innerhalb von 12 Stunden nach",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 211.13365173339844,
+        "x1": 538.2520141601562,
+        "y1": 223.84805297851562
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p11-b10",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "Bekanntwerden, an den Auftraggeber melden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 223.53366088867188,
+        "x1": 255.2189178466797,
+        "y1": 236.17445373535156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p11-b11",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "R063 - MUSS: Der Bieter muss auf Anfrage bei Datenschutz-Folgenabschaetzungen mitwirken.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 241.93368530273438,
+        "x1": 449.6344909667969,
+        "y1": 254.64808654785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p11-b12",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "R064 - MUSS: Der Bieter darf produktive Kundendaten nicht fuer das Training allgemein verfuegbarer KI-Modelle",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 260.3336486816406,
+        "x1": 521.2288208007812,
+        "y1": 273.0480651855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p11-b13",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "verwenden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 272.733642578125,
+        "x1": 114.57843017578125,
+        "y1": 285.37445068359375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p11-b14",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "R065 - MUSS: Subprozessoren mit Zugriff auf personenbezogene Daten muessen vor Einsatz offengelegt und",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 291.1336364746094,
+        "x1": 510.52008056640625,
+        "y1": 303.8480529785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p11-b15",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "freigegeben werden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 303.53363037109375,
+        "x1": 150.89083862304688,
+        "y1": 316.1744384765625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p11-b16",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "R066 - MUSS: Die Loesung muss Loesch- und Aufbewahrungsregeln pro Mandant unterstuetzen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 321.93365478515625,
+        "x1": 458.87127685546875,
+        "y1": 334.6480712890625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 16
+      }
+    },
+    {
+      "id": "p11-b17",
+      "page": 11,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 11",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 17
+      }
+    },
+    {
+      "id": "p12-b1",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "10. Technische Architektur",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 248.75360107421875,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p12-b2",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "R067 - MUSS: Das Backend muss ueber dokumentierte REST- oder gleichwertige APIs verfuegen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 82.33364868164062,
+        "x1": 463.94964599609375,
+        "y1": 95.04804992675781
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p12-b3",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "R068 - MUSS: Die Authentifizierung muss OIDC oder SAML 2.0 unterstuetzen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 100.73367309570312,
+        "x1": 382.14324951171875,
+        "y1": 113.44807434082031
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p12-b4",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "R069 - MUSS: Die Loesung muss in containerisierter Form betrieben werden koennen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 119.13369750976562,
+        "x1": 414.3525085449219,
+        "y1": 131.8480987548828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p12-b5",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "R070 - MUSS: Die Anwendung muss horizontal skalierbar sein.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 137.53366088867188,
+        "x1": 318.7277526855469,
+        "y1": 150.24806213378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p12-b6",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "R071 - MUSS: Datenbankmigrationen muessen automatisiert und rollback-faehig sein.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 155.93368530273438,
+        "x1": 412.3100891113281,
+        "y1": 168.64808654785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p12-b7",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "R072 - MUSS: Die Plattform muss getrennte Mandantenkonfigurationen unterstuetzen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 174.33364868164062,
+        "x1": 413.8648986816406,
+        "y1": 187.0480499267578
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p12-b8",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "R073 - MUSS: Die Loesung muss strukturierte Audit-Events bereitstellen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 192.73367309570312,
+        "x1": 359.1248779296875,
+        "y1": 205.4480743408203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p12-b9",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "R074 - MUSS: Die API-Dokumentation muss maschinenlesbar, z. B. als OpenAPI, bereitgestellt werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 211.13369750976562,
+        "x1": 485.4223937988281,
+        "y1": 223.8480987548828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p12-b10",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "R075 - MUSS: Alle produktiven Deployments muessen reproduzierbar ueber automatisierte Pipelines erfolgen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 229.53366088867188,
+        "x1": 510.9892272949219,
+        "y1": 242.24806213378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p12-b11",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "R076 - MUSS: Konfigurationsgeheimnisse duerfen nicht im Quellcode gespeichert werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 247.9336700439453,
+        "x1": 430.21331787109375,
+        "y1": 260.6480712890625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p12-b12",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "R077 - SOLL: Der Bieter soll Infrastructure-as-Code fuer die Betriebsumgebung einsetzen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 266.3336181640625,
+        "x1": 430.2041015625,
+        "y1": 279.04803466796875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p12-b13",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "R078 - MUSS: Die Plattform muss einen vollstaendigen Datenexport ohne proprietaere Abhaengigkeit ermoeglichen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 284.733642578125,
+        "x1": 535.5533447265625,
+        "y1": 297.44805908203125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p12-b14",
+      "page": 12,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 12",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p13-b1",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "11. KI- und Datenanforderungen",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 285.38360595703125,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p13-b2",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "R079 - MUSS: Die Plattform muss lokale oder kundenseitig freigegebene Sprachmodelle anbinden koennen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 82.33364868164062,
+        "x1": 502.8381652832031,
+        "y1": 95.04804992675781
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p13-b3",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "R080 - MUSS: Die Auswahl des verwendeten KI-Modells muss pro Anwendungsfall konfigurierbar sein.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 100.73367309570312,
+        "x1": 480.8132629394531,
+        "y1": 113.44807434082031
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p13-b4",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "R081 - MUSS: Prompts und Systemanweisungen muessen versionierbar sein.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 119.13369750976562,
+        "x1": 379.5765075683594,
+        "y1": 131.8480987548828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p13-b5",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "R082 - MUSS: KI-Ausgaben muessen mit verwendeten Quellen oder Evidenzen verknuepft werden koennen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 137.53366088867188,
+        "x1": 504.8897399902344,
+        "y1": 150.24806213378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p13-b6",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "R083 - MUSS: Das System muss fuer kritische Entscheidungen einen menschlichen Pruefschritt unterstuetzen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 155.93368530273438,
+        "x1": 513.546875,
+        "y1": 168.64808654785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p13-b7",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "R084 - MUSS: Die Plattform darf keine rechtlich bindenden Entscheidungen vollautomatisch treffen, sofern dies nicht",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 174.3336639404297,
+        "x1": 536.0684814453125,
+        "y1": 187.04806518554688
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p13-b8",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "explizit freigegeben ist.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 186.73367309570312,
+        "x1": 160.5968475341797,
+        "y1": 199.3744659423828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p13-b9",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "R085 - MUSS: Der Bieter muss Halluzinationsrisiken durch Retrieval, Validierung oder andere technische",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 205.13365173339844,
+        "x1": 488.9828796386719,
+        "y1": 217.84805297851562
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p13-b10",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "Massnahmen reduzieren.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 217.53366088867188,
+        "x1": 170.8180389404297,
+        "y1": 230.17445373535156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p13-b11",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "R086 - MUSS: Die Loesung muss strukturierte JSON-Ausgaben fuer definierte Extraktionsfaelle unterstuetzen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 235.93368530273438,
+        "x1": 510.9983825683594,
+        "y1": 248.64808654785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p13-b12",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "R087 - MUSS: Die Plattform muss Dokumente in PDF, DOCX, XLSX, TXT und gaengigen Bildformaten verarbeiten",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 254.3336639404297,
+        "x1": 529.3892211914062,
+        "y1": 267.0480651855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p13-b13",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "koennen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 266.733642578125,
+        "x1": 104.87242126464844,
+        "y1": 279.37445068359375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p13-b14",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "R088 - MUSS: Verarbeitungsfehler muessen nachvollziehbar protokolliert werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 285.1336669921875,
+        "x1": 394.4068908691406,
+        "y1": 297.84808349609375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p13-b15",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "R089 - MUSS: Fuer sensible Dokumente muss eine Verarbeitung ohne Weitergabe an oeffentliche Drittanbieter-APIs",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 303.5336608886719,
+        "x1": 537.0804443359375,
+        "y1": 316.2480773925781
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p13-b16",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "moeglich sein.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 315.93365478515625,
+        "x1": 125.8208236694336,
+        "y1": 328.574462890625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 16
+      }
+    },
+    {
+      "id": "p13-b17",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "R090 - SOLL: Der Bieter soll eine Modellbewertungsmethodik fuer Genauigkeit, Robustheit und Kosten bereitstellen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 334.3336486816406,
+        "x1": 535.55322265625,
+        "y1": 347.0480651855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 17
+      }
+    },
+    {
+      "id": "p13-b18",
+      "page": 13,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 13",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 18
+      }
+    },
+    {
+      "id": "p14-b1",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "12. Betrieb, Support und SLA",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 265.38861083984375,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p14-b2",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "Kennzahl\nMindestwert",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 86.32368469238281,
+        "x1": 361.3084716796875,
+        "y1": 100.09368133544922
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p14-b3",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "Verfuegbarkeit Produktion\n99,9 % pro Kalendermonat",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 106.273681640625,
+        "x1": 421.9184875488281,
+        "y1": 120.01367950439453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p14-b4",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "P1 Reaktionszeit\n15 Minuten",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 126.273681640625,
+        "x1": 352.4385070800781,
+        "y1": 140.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p14-b5",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "P1 Wiederherstellungsziel\n4 Stunden",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 146.273681640625,
+        "x1": 348.5585021972656,
+        "y1": 160.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p14-b6",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "P2 Reaktionszeit\n1 Stunde",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 166.273681640625,
+        "x1": 342.9985046386719,
+        "y1": 180.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p14-b7",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "Supportzeit\nMo-Fr 07:00-19:00 CET",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 186.273681640625,
+        "x1": 408.5584411621094,
+        "y1": 200.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p14-b8",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "24/7 Rufbereitschaft\nFuer P1 Stoerungen",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 206.273681640625,
+        "x1": 393.01849365234375,
+        "y1": 220.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p14-b9",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "RPO\nMaximal 15 Minuten",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 226.273681640625,
+        "x1": 392.4384765625,
+        "y1": 240.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p14-b10",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "RTO\nMaximal 4 Stunden",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 246.273681640625,
+        "x1": 388.5585021972656,
+        "y1": 260.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p14-b11",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "R091 - MUSS: Die monatliche Verfuegbarkeit der Produktionsumgebung muss mindestens 99,9 Prozent betragen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 274.3336181640625,
+        "x1": 526.3533325195312,
+        "y1": 287.04803466796875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p14-b12",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "R092 - MUSS: Fuer Prioritaet-1-Stoerungen muss eine 24/7-Rufbereitschaft bestehen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 292.733642578125,
+        "x1": 412.31927490234375,
+        "y1": 305.44805908203125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p14-b13",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "R093 - MUSS: Die Reaktionszeit fuer Prioritaet-1-Stoerungen darf 15 Minuten nicht ueberschreiten.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 311.1336669921875,
+        "x1": 464.98004150390625,
+        "y1": 323.84808349609375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p14-b14",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "R094 - MUSS: Das Wiederherstellungsziel fuer Prioritaet-1-Stoerungen darf vier Stunden nicht ueberschreiten.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 329.53363037109375,
+        "x1": 510.9892883300781,
+        "y1": 342.248046875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p14-b15",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "R095 - MUSS: Das Recovery Point Objective darf 15 Minuten nicht ueberschreiten.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 347.93365478515625,
+        "x1": 399.01611328125,
+        "y1": 360.6480712890625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p14-b16",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "R096 - MUSS: Das Recovery Time Objective darf vier Stunden nicht ueberschreiten.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 366.3336486816406,
+        "x1": 404.6280822753906,
+        "y1": 379.0480651855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 16
+      }
+    },
+    {
+      "id": "p14-b17",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "R097 - MUSS: Der Bieter muss taegliche automatisierte Backups und regelmaessige Restore-Tests durchfuehren.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 384.733642578125,
+        "x1": 525.810546875,
+        "y1": 397.44805908203125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 17
+      }
+    },
+    {
+      "id": "p14-b18",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "R098 - MUSS: Mindestens zweimal jaehrlich muss ein dokumentierter Disaster-Recovery-Test stattfinden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 403.1336364746094,
+        "x1": 492.02801513671875,
+        "y1": 415.8480529785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 18
+      }
+    },
+    {
+      "id": "p14-b19",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "R099 - MUSS: Der Auftraggeber muss auf SLA-Berichte und Stoerungshistorien zugreifen koennen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 421.53363037109375,
+        "x1": 467.5561218261719,
+        "y1": 434.248046875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 19
+      }
+    },
+    {
+      "id": "p14-b20",
+      "page": 14,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 14",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 20
+      }
+    },
+    {
+      "id": "p15-b1",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "13. Projektorganisation und Personal",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 322.1036071777344,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p15-b2",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "R100 - MUSS: Der Bieter muss einen hauptverantwortlichen Projektleiter benennen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 82.33364868164062,
+        "x1": 403.1100769042969,
+        "y1": 95.04804992675781
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p15-b3",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "R101 - MUSS: Der Projektleiter muss mindestens fuenf Jahre einschlaegige Projekterfahrung nachweisen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 100.73367309570312,
+        "x1": 494.11651611328125,
+        "y1": 113.44807434082031
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p15-b4",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "R102 - MUSS: Der Bieter muss einen stellvertretenden Projektleiter benennen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 119.13369750976562,
+        "x1": 381.1221008300781,
+        "y1": 131.8480987548828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p15-b5",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "R103 - MUSS: Das Kernteam muss mindestens Rollen fuer Architektur, Backend, Frontend, DevOps,",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 137.53367614746094,
+        "x1": 472.63446044921875,
+        "y1": 150.24807739257812
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p15-b6",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "Informationssicherheit und Qualitaetssicherung abdecken.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 149.93368530273438,
+        "x1": 303.7765197753906,
+        "y1": 162.57447814941406
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p15-b7",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "R104 - MUSS: Mindestens 70 Prozent der benannten Schluesselpersonen muessen zum Zeitpunkt der",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 168.3336639404297,
+        "x1": 479.82891845703125,
+        "y1": 181.04806518554688
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p15-b8",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "Angebotsabgabe fest beim Bieter oder einem verbindlich benannten Unterauftragnehmer beschaeftigt sein.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 180.73367309570312,
+        "x1": 503.2232971191406,
+        "y1": 193.3744659423828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p15-b9",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "R105 - MUSS: Ein Austausch von Schluesselpersonen nach Zuschlag ist nur mit gleichwertiger Qualifikation und",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 199.13365173339844,
+        "x1": 519.1771240234375,
+        "y1": 211.84805297851562
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p15-b10",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "Zustimmung des Auftraggebers zulaessig.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 211.53366088867188,
+        "x1": 238.8245086669922,
+        "y1": 224.17445373535156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p15-b11",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "R106 - MUSS: Der Bieter muss fuer Schluesselpersonen Kurzprofile mit Qualifikation, Rolle und Projekterfahrung",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 229.9336395263672,
+        "x1": 521.2011108398438,
+        "y1": 242.64804077148438
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p15-b12",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "einreichen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 242.33364868164062,
+        "x1": 112.02082061767578,
+        "y1": 254.9744415283203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p15-b13",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "R107 - MUSS: Die Projektsprache muss Deutsch sein. Einzelne technische Workshops duerfen nach Abstimmung",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 260.7336730957031,
+        "x1": 525.810546875,
+        "y1": 273.4480895996094
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p15-b14",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "auf Englisch stattfinden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 273.1336669921875,
+        "x1": 164.70005798339844,
+        "y1": 285.77447509765625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p15-b15",
+      "page": 15,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 15",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p16-b1",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "14. Implementierung und Migration",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 306.23358154296875,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p16-b2",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "R108 - MUSS: Die Feinkonzeption muss spaetestens sechs Wochen nach Vertragsbeginn abgeschlossen sein.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 82.33364868164062,
+        "x1": 514.0806274414062,
+        "y1": 95.04804992675781
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p16-b3",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "R109 - MUSS: Ein funktionsfaehiger MVP muss spaetestens vier Monate nach Vertragsbeginn fuer den Pilotbereich",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 100.73369598388672,
+        "x1": 532.4896850585938,
+        "y1": 113.4480972290039
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p16-b4",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "bereitstehen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 113.13369750976562,
+        "x1": 120.20882415771484,
+        "y1": 125.77449798583984
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p16-b5",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "R110 - MUSS: Der Pilotbetrieb muss mindestens acht Wochen dauern.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 131.53366088867188,
+        "x1": 349.9249267578125,
+        "y1": 144.24806213378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p16-b6",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "R111 - MUSS: Die produktive Gesamtinbetriebnahme muss spaetestens neun Monate nach Vertragsbeginn erfolgen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 149.93368530273438,
+        "x1": 538.1201171875,
+        "y1": 162.64808654785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p16-b7",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "R112 - MUSS: Der Bieter muss bestehende Dokumente und Metadaten aus mindestens zwei Altsystemen migrieren",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 168.3336639404297,
+        "x1": 533.9984741210938,
+        "y1": 181.04806518554688
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p16-b8",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "koennen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 180.73367309570312,
+        "x1": 104.87242126464844,
+        "y1": 193.3744659423828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p16-b9",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "R113 - MUSS: Migrationen muessen durch Protokolle mit Anzahl erfolgreicher, fehlerhafter und ausgelassener",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 199.13365173339844,
+        "x1": 510.4832458496094,
+        "y1": 211.84805297851562
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p16-b10",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "Datensaetze dokumentiert werden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 211.53366088867188,
+        "x1": 209.68804931640625,
+        "y1": 224.17445373535156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p16-b11",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "R114 - MUSS: Vor jeder produktiven Migration muss mindestens ein Testlauf in einer Nicht-Produktivumgebung",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 229.9336395263672,
+        "x1": 515.580078125,
+        "y1": 242.64804077148438
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p16-b12",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "erfolgen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 242.33364868164062,
+        "x1": 102.8208236694336,
+        "y1": 254.9744415283203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p16-b13",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "R115 - MUSS: Der Bieter muss einen Rueckfallplan fuer fehlgeschlagene Migrationen vorlegen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 260.733642578125,
+        "x1": 450.14971923828125,
+        "y1": 273.44805908203125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p16-b14",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "R116 - MUSS: Bei der Migration duerfen keine produktiven Daten dauerhaft verloren gehen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 279.1336669921875,
+        "x1": 435.34686279296875,
+        "y1": 291.84808349609375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p16-b15",
+      "page": 16,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 16",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p17-b1",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "15. Test, Abnahme und Qualitaet",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 289.58355712890625,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p17-b2",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "R117 - MUSS: Der Bieter muss ein Testkonzept einschliesslich Unit-, Integrations-, System-, Sicherheits- und",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 82.33367156982422,
+        "x1": 505.846435546875,
+        "y1": 95.0480728149414
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p17-b3",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "Abnahmetests vorlegen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 94.73367309570312,
+        "x1": 166.2272491455078,
+        "y1": 107.37447357177734
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p17-b4",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "R118 - MUSS: Kritische Funktionen muessen automatisierte Regressionstests besitzen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 113.13369750976562,
+        "x1": 418.43731689453125,
+        "y1": 125.84809875488281
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p17-b5",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "R119 - MUSS: Vor Produktivsetzung duerfen keine offenen Fehler der Prioritaet 1 vorhanden sein.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 131.53366088867188,
+        "x1": 460.91363525390625,
+        "y1": 144.24806213378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p17-b6",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "R120 - MUSS: Fehler der Prioritaet 2 duerfen nur mit schriftlich akzeptiertem Workaround offen bleiben.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 149.93368530273438,
+        "x1": 482.3497009277344,
+        "y1": 162.64808654785156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p17-b7",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "R121 - MUSS: Der Bieter muss die Ergebnisse aller Abnahmetests nachvollziehbar dokumentieren.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 168.33364868164062,
+        "x1": 465.4768981933594,
+        "y1": 181.0480499267578
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p17-b8",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "R122 - MUSS: Die Abnahme erfolgt ausschliesslich durch schriftliche Erklaerung des Auftraggebers.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 186.73367309570312,
+        "x1": 469.05572509765625,
+        "y1": 199.4480743408203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p17-b9",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "R123 - MUSS: Eine Nutzung zu Testzwecken gilt nicht als Abnahme.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 205.13369750976562,
+        "x1": 341.2401428222656,
+        "y1": 217.8480987548828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p17-b10",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "R124 - MUSS: Der Bieter muss Lasttests fuer mindestens 800 gleichzeitige Sitzungen nachweisen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 223.53366088867188,
+        "x1": 463.9588928222656,
+        "y1": 236.24806213378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p17-b11",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "R125 - SOLL: Die durchschnittliche Antwortzeit fuer Standardaktionen soll unter normaler Last unter zwei Sekunden",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 241.9336395263672,
+        "x1": 533.5016479492188,
+        "y1": 254.64804077148438
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p17-b12",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "liegen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 254.33363342285156,
+        "x1": 94.12682342529297,
+        "y1": 266.97442626953125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p17-b13",
+      "page": 17,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 17",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p18-b1",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "16. Preismodell und Preisblatt",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 271.26861572265625,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p18-b2",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "Das Preisblatt ist vollstaendig auszufuellen. Fehlende Preispositionen werden als nicht angeboten gewertet.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 82.3111801147461,
+        "x1": 510.0693664550781,
+        "y1": 95.36418151855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p18-b3",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "Position\nBeschreibung\nEinheit",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 105.32368469238281,
+        "x1": 463.86749267578125,
+        "y1": 119.09368133544922
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p18-b4",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "P1\nEinmalige Implementierung\nPauschale",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 125.273681640625,
+        "x1": 477.217529296875,
+        "y1": 139.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p18-b5",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "P2\nMigration\nPauschale",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 145.273681640625,
+        "x1": 477.217529296875,
+        "y1": 159.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p18-b6",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "P3\nMonatlicher Plattformbetrieb\nMonat",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 165.273681640625,
+        "x1": 458.3175048828125,
+        "y1": 179.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p18-b7",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "P4\nSupport und Wartung\nMonat",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 185.273681640625,
+        "x1": 458.3175048828125,
+        "y1": 199.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p18-b8",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "P5\nWeiterentwicklung Senior\nPersonentag",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 205.273681640625,
+        "x1": 487.2275085449219,
+        "y1": 219.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p18-b9",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "P6\nWeiterentwicklung Standard\nPersonentag",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 225.273681640625,
+        "x1": 487.2275085449219,
+        "y1": 239.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p18-b10",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "P7\nOptionales Zusatztraining\nTag",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 245.273681640625,
+        "x1": 447.75750732421875,
+        "y1": 259.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p18-b11",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "R126 - MUSS: Das Preisblatt muss fuer jede Pflichtposition einen Preis enthalten.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 273.3336181640625,
+        "x1": 393.3948974609375,
+        "y1": 286.04803466796875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p18-b12",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "R127 - MUSS: Pauschalpreise muessen alle zur Leistungserbringung erforderlichen Nebenkosten enthalten.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 291.733642578125,
+        "x1": 501.8077087402344,
+        "y1": 304.44805908203125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p18-b13",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "R128 - MUSS: Reisekosten innerhalb Deutschlands muessen in den angebotenen Tagessaetzen enthalten sein.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 310.1336669921875,
+        "x1": 518.2021484375,
+        "y1": 322.84808349609375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p18-b14",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "R129 - MUSS: Preisgleitklauseln duerfen fruehestens nach 24 Monaten Vertragslaufzeit greifen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 328.53363037109375,
+        "x1": 451.7044372558594,
+        "y1": 341.248046875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p18-b15",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "R130 - MUSS: Die maximale Preissteigerung je Anpassungszeitpunkt darf drei Prozent nicht ueberschreiten.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 346.93365478515625,
+        "x1": 502.8104248046875,
+        "y1": 359.6480712890625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p18-b16",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "R131 - MUSS: Der Bieter muss fuer optionale Leistungen verbindliche Tagessaetze angeben.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 365.3336486816406,
+        "x1": 441.98931884765625,
+        "y1": 378.0480651855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 16
+      }
+    },
+    {
+      "id": "p18-b17",
+      "page": 18,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 18",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 17
+      }
+    },
+    {
+      "id": "p19-b1",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "17. Einzureichende Formblaetter",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 288.7585754394531,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p19-b2",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "Formblatt\nBezeichnung\nPflicht",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 86.32368469238281,
+        "x1": 461.0874938964844,
+        "y1": 100.09368133544922
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p19-b3",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "F01\nAngebotsschreiben\nJa",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 106.273681640625,
+        "x1": 441.0875244140625,
+        "y1": 120.01367950439453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p19-b4",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "F02\nBieterangaben\nJa",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 126.273681640625,
+        "x1": 441.0875244140625,
+        "y1": 140.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p19-b5",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "F03\nEigenerklaerung Ausschlussgruende\nJa",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 146.273681640625,
+        "x1": 441.0875244140625,
+        "y1": 160.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p19-b6",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "F04\nUmsatzerklaerung letzte 3 Jahre\nJa",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 166.273681640625,
+        "x1": 441.0875244140625,
+        "y1": 180.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p19-b7",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "F05\nVersicherungsnachweis\nJa",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 186.273681640625,
+        "x1": 441.0875244140625,
+        "y1": 200.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p19-b8",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "F06\nReferenzliste\nJa",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 206.273681640625,
+        "x1": 441.0875244140625,
+        "y1": 220.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p19-b9",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "F07\nSchluesselpersonen\nJa",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 226.273681640625,
+        "x1": 441.0875244140625,
+        "y1": 240.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p19-b10",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "F08\nSubunternehmererklaerung\nFalls zutreffend",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 246.273681640625,
+        "x1": 498.8874816894531,
+        "y1": 260.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p19-b11",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "F09\nBietergemeinschaftserklaerung\nFalls zutreffend",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 266.273681640625,
+        "x1": 498.8874816894531,
+        "y1": 280.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p19-b12",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "F10\nPreisblatt\nJa",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 286.273681640625,
+        "x1": 441.0875244140625,
+        "y1": 300.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p19-b13",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "F11\nDatenschutz- und Sicherheitsfragebogen\nJa",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 306.273681640625,
+        "x1": 441.0875244140625,
+        "y1": 320.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p19-b14",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "F12\nErklaerung Nachhaltigkeit\nJa",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 326.273681640625,
+        "x1": 441.0875244140625,
+        "y1": 340.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p19-b15",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "R132 - MUSS: Die Formblaetter F01 bis F07, F10, F11 und F12 muessen vollstaendig eingereicht werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 354.3336486816406,
+        "x1": 494.12567138671875,
+        "y1": 367.0480651855469
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p19-b16",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "R133 - MUSS: Das Formblatt F01 muss rechtsverbindlich durch eine vertretungsberechtigte Person unterzeichnet",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 372.733642578125,
+        "x1": 523.7681274414062,
+        "y1": 385.44805908203125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 16
+      }
+    },
+    {
+      "id": "p19-b17",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "sein.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 385.1336364746094,
+        "x1": 86.45402526855469,
+        "y1": 397.7744445800781
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 17
+      }
+    },
+    {
+      "id": "p19-b18",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "R134 - MUSS: Das Preisblatt F10 darf in seiner Struktur nicht veraendert werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 403.53363037109375,
+        "x1": 392.364501953125,
+        "y1": 416.248046875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 18
+      }
+    },
+    {
+      "id": "p19-b19",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "R135 - MUSS: Bei Einsatz von Unterauftragnehmern muss fuer jeden wesentlichen Unterauftragnehmer F08",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 421.93365478515625,
+        "x1": 502.81964111328125,
+        "y1": 434.6480712890625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 19
+      }
+    },
+    {
+      "id": "p19-b20",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "eingereicht werden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 434.3336486816406,
+        "x1": 147.30284118652344,
+        "y1": 446.9744567871094
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 20
+      }
+    },
+    {
+      "id": "p19-b21",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "R136 - MUSS: Bei Bietergemeinschaften muss F09 von allen Mitgliedern unterzeichnet sein.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 452.733642578125,
+        "x1": 436.8556823730469,
+        "y1": 465.44805908203125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 21
+      }
+    },
+    {
+      "id": "p19-b22",
+      "page": 19,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 19",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 22
+      }
+    },
+    {
+      "id": "p20-b1",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "18. Fristen und Kommunikation",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 281.2286071777344,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p20-b2",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "Ereignis\nTermin",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 86.32368469238281,
+        "x1": 322.13531494140625,
+        "y1": 100.09368133544922
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p20-b3",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "Veroeffentlichung\n01.09.2026",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 106.273681640625,
+        "x1": 338.8352966308594,
+        "y1": 120.01367950439453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p20-b4",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "Frist fuer Bieterfragen\n25.09.2026, 12:00 CET",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 126.273681640625,
+        "x1": 392.1952819824219,
+        "y1": 140.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p20-b5",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "Letzte Beantwortung von Bieterfragen\n02.10.2026",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 146.273681640625,
+        "x1": 338.8352966308594,
+        "y1": 160.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p20-b6",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "Angebotsfrist\n15.10.2026, 12:00 CET",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 166.273681640625,
+        "x1": 392.1952819824219,
+        "y1": 180.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p20-b7",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "Geplanter Praesentationstermin\n03.-06.11.2026",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 186.273681640625,
+        "x1": 356.0653076171875,
+        "y1": 200.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p20-b8",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "Geplanter Zuschlag\n15.12.2026",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 206.273681640625,
+        "x1": 338.8352966308594,
+        "y1": 220.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p20-b9",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "Ende Bindefrist\n31.01.2027",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 226.273681640625,
+        "x1": 338.8352966308594,
+        "y1": 240.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p20-b10",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "Geplanter Vertragsbeginn\n01.03.2027",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 246.273681640625,
+        "x1": 338.8352966308594,
+        "y1": 260.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p20-b11",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "R137 - MUSS: Bieterfragen muessen spaetestens bis zum 25.09.2026 um 12:00 Uhr CET eingereicht werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 274.3336181640625,
+        "x1": 509.48046875,
+        "y1": 287.04803466796875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p20-b12",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "R138 - MUSS: Angebote muessen spaetestens am 15.10.2026 um 12:00 Uhr CET vollstaendig eingegangen sein.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 292.733642578125,
+        "x1": 525.8748779296875,
+        "y1": 305.44805908203125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p20-b13",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "R139 - MUSS: Nach Ablauf der Angebotsfrist eingehende Angebote werden nicht beruecksichtigt.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 311.1336669921875,
+        "x1": 458.3652648925781,
+        "y1": 323.84808349609375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p20-b14",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "R140 - MUSS: Der Bieter muss sein Angebot bis mindestens 31.01.2027 bindend aufrechterhalten.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 329.53363037109375,
+        "x1": 463.9864807128906,
+        "y1": 342.248046875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p20-b15",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "R141 - MUSS: Der Bieter muss fuer eine moegliche Praesentation im Zeitraum 03.11.2026 bis 06.11.2026 verfuegbar",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 347.93365478515625,
+        "x1": 538.251953125,
+        "y1": 360.6480712890625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p20-b16",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "sein.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 360.3336486816406,
+        "x1": 86.45402526855469,
+        "y1": 372.9744567871094
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 16
+      }
+    },
+    {
+      "id": "p20-b17",
+      "page": 20,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 20",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 17
+      }
+    },
+    {
+      "id": "p21-b1",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "19. Bewertungsmatrix",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 212.90362548828125,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p21-b2",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "Kriterium\nGewichtung",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 86.32368469238281,
+        "x1": 431.0645446777344,
+        "y1": 100.09368133544922
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p21-b3",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "Preis\n35 %",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 106.273681640625,
+        "x1": 396.6246337890625,
+        "y1": 120.01367950439453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p21-b4",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "Technisches Konzept\n25 %",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 126.273681640625,
+        "x1": 396.6246337890625,
+        "y1": 140.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p21-b5",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "Projektvorgehen\n10 %",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 146.273681640625,
+        "x1": 396.6246337890625,
+        "y1": 160.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p21-b6",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "Sicherheit und Datenschutz\n10 %",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 166.273681640625,
+        "x1": 396.6246337890625,
+        "y1": 180.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p21-b7",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "Referenzen\n10 %",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 186.273681640625,
+        "x1": 396.6246337890625,
+        "y1": 200.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p21-b8",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "Praesentation / Use Case\n10 %",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 206.273681640625,
+        "x1": 396.6246337890625,
+        "y1": 220.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p21-b9",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "Mindestanforderungen und Ausschlusskriterien werden vor der qualitativen Wertung geprueft. Ein Angebot, das\neine MUSS-Anforderung nicht erfuellt, kann von der weiteren Wertung ausgeschlossen werden.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 234.31118774414062,
+        "x1": 525.38330078125,
+        "y1": 260.36419677734375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p21-b10",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "R142 - MUSS: Das technische Konzept muss mindestens 60 von 100 erreichbaren Rohpunkten erzielen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 266.3336181640625,
+        "x1": 487.4925231933594,
+        "y1": 279.04803466796875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p21-b11",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "R143 - MUSS: Im Bewertungskriterium Sicherheit und Datenschutz muessen mindestens 50 Prozent der",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 284.7336730957031,
+        "x1": 486.4437255859375,
+        "y1": 297.4480895996094
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p21-b12",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "erreichbaren Punkte erzielt werden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 297.1336669921875,
+        "x1": 212.2364501953125,
+        "y1": 309.77447509765625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p21-b13",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "R144 - MUSS: Der Bieter muss an einer Praesentation teilnehmen, sofern er hierzu eingeladen wird.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 315.53363037109375,
+        "x1": 469.5800476074219,
+        "y1": 328.248046875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p21-b14",
+      "page": 21,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 21",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p22-b1",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "20. Vertragsbedingungen",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 237.068603515625,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p22-b2",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "R145 - MUSS: Der Bieter muss die beigefuegten Vertragsbedingungen ohne wesentliche Vorbehalte akzeptieren.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 82.33364868164062,
+        "x1": 522.79296875,
+        "y1": 95.04804992675781
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p22-b3",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "R146 - MUSS: Die maximale Haftungsbegrenzung fuer einfache Fahrlaessigkeit darf nicht unter dem Zweifachen des",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 100.73369598388672,
+        "x1": 537.5863647460938,
+        "y1": 113.4480972290039
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p22-b4",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "jaehrlichen Auftragswerts liegen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 113.13369750976562,
+        "x1": 199.96365356445312,
+        "y1": 125.77449798583984
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p22-b5",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "R147 - MUSS: Fuer Vorsatz, grobe Fahrlaessigkeit sowie Verletzung von Leben, Koerper oder Gesundheit darf keine",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 131.53367614746094,
+        "x1": 537.6048583984375,
+        "y1": 144.24807739257812
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p22-b6",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "unzulaessige Haftungsbeschraenkung vorgesehen werden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 143.93368530273438,
+        "x1": 308.9009094238281,
+        "y1": 156.57447814941406
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p22-b7",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "R148 - MUSS: Der Auftraggeber muss bei Vertragsende alle Kundendaten in einem dokumentierten,",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 162.3336639404297,
+        "x1": 470.11370849609375,
+        "y1": 175.04806518554688
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p22-b8",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "maschinenlesbaren Format erhalten.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 174.73367309570312,
+        "x1": 216.8364715576172,
+        "y1": 187.3744659423828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p22-b9",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "R149 - MUSS: Nach bestaetigter Rueckgabe muessen verbleibende produktive Kundendaten innerhalb von 30",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 193.13365173339844,
+        "x1": 511.550537109375,
+        "y1": 205.84805297851562
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p22-b10",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "Tagen geloescht werden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 205.53366088867188,
+        "x1": 170.3212432861328,
+        "y1": 218.17445373535156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p22-b11",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "R150 - MUSS: Der Bieter muss den Auftraggeber bei einem Anbieterwechsel fuer bis zu sechs Monate angemessen",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 223.9336395263672,
+        "x1": 534.5228881835938,
+        "y1": 236.64804077148438
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p22-b12",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "unterstuetzen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 236.33364868164062,
+        "x1": 125.32402801513672,
+        "y1": 248.9744415283203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p22-b13",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "R151 - MUSS: Die vereinbarten Vertraulichkeitspflichten gelten ueber das Vertragsende hinaus.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 254.73365783691406,
+        "x1": 450.67413330078125,
+        "y1": 267.44805908203125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p22-b14",
+      "page": 22,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 22",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p23-b1",
+      "page": 23,
+      "block_type": "paragraph",
+      "text": "21. Ausschlussgruende",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 225.41360473632812,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p23-b2",
+      "page": 23,
+      "block_type": "paragraph",
+      "text": "R152 - MUSS: Bieter werden ausgeschlossen, wenn zwingende gesetzliche Ausschlussgruende vorliegen und keine",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 82.33367156982422,
+        "x1": 535.0473022460938,
+        "y1": 95.0480728149414
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p23-b3",
+      "page": 23,
+      "block_type": "paragraph",
+      "text": "zulaessige Selbstreinigung nachgewiesen wird.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 94.73367309570312,
+        "x1": 259.7912902832031,
+        "y1": 107.37447357177734
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p23-b4",
+      "page": 23,
+      "block_type": "paragraph",
+      "text": "R153 - MUSS: Falsche oder irrefuehrende Angaben in Eigenerklaerungen koennen zum Ausschluss fuehren.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 113.13369750976562,
+        "x1": 504.8897705078125,
+        "y1": 125.84809875488281
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p23-b5",
+      "page": 23,
+      "block_type": "paragraph",
+      "text": "R154 - MUSS: Ein Angebot kann ausgeschlossen werden, wenn geforderte Mindestnachweise trotz Nachforderung",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 131.53367614746094,
+        "x1": 529.9412231445312,
+        "y1": 144.24807739257812
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p23-b6",
+      "page": 23,
+      "block_type": "paragraph",
+      "text": "nicht fristgerecht vorgelegt werden.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 143.93368530273438,
+        "x1": 210.19406127929688,
+        "y1": 156.57447814941406
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p23-b7",
+      "page": 23,
+      "block_type": "paragraph",
+      "text": "R155 - MUSS: Absprachen mit Wettbewerbern oder sonstige wettbewerbsbeschraenkende Vereinbarungen fuehren",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 162.3336639404297,
+        "x1": 533.0049438476562,
+        "y1": 175.04806518554688
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p23-b8",
+      "page": 23,
+      "block_type": "paragraph",
+      "text": "zum Ausschluss.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 174.73367309570312,
+        "x1": 136.04200744628906,
+        "y1": 187.3744659423828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p23-b9",
+      "page": 23,
+      "block_type": "paragraph",
+      "text": "R156 - MUSS: Ein Interessenkonflikt muss unverzueglich offengelegt werden.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 193.13369750976562,
+        "x1": 377.0373229980469,
+        "y1": 205.8480987548828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p23-b10",
+      "page": 23,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 23",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p24-b1",
+      "page": 24,
+      "block_type": "paragraph",
+      "text": "22. Subunternehmer und Bietergemeinschaften",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 394.5986328125,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p24-b2",
+      "page": 24,
+      "block_type": "paragraph",
+      "text": "R157 - MUSS: Der Bieter muss alle wesentlichen Unterauftragnehmer bereits mit Angebotsabgabe benennen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 82.33364868164062,
+        "x1": 508.9653015136719,
+        "y1": 95.04804992675781
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p24-b3",
+      "page": 24,
+      "block_type": "paragraph",
+      "text": "R158 - MUSS: Fuer Leistungen mit Zugriff auf produktive personenbezogene Daten ist die Zustimmung des",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 100.73369598388672,
+        "x1": 498.2288818359375,
+        "y1": 113.4480972290039
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p24-b4",
+      "page": 24,
+      "block_type": "paragraph",
+      "text": "Auftraggebers vor Einsatz eines Unterauftragnehmers erforderlich.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 113.13369750976562,
+        "x1": 338.01885986328125,
+        "y1": 125.77449798583984
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p24-b5",
+      "page": 24,
+      "block_type": "paragraph",
+      "text": "R159 - MUSS: Der Bieter bleibt fuer Leistungen von Unterauftragnehmern voll verantwortlich.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 131.53366088867188,
+        "x1": 439.9192810058594,
+        "y1": 144.24806213378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p24-b6",
+      "page": 24,
+      "block_type": "paragraph",
+      "text": "R160 - MUSS: Eignungsnachweise eines Unterauftragnehmers duerfen nur fuer den Leistungsanteil beruecksichtigt",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 149.9336395263672,
+        "x1": 531.983642578125,
+        "y1": 162.64804077148438
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p24-b7",
+      "page": 24,
+      "block_type": "paragraph",
+      "text": "werden, fuer den dieser verbindlich eingebunden ist.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 162.33364868164062,
+        "x1": 280.2613220214844,
+        "y1": 174.9744415283203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p24-b8",
+      "page": 24,
+      "block_type": "paragraph",
+      "text": "R161 - MUSS: Bietergemeinschaften muessen die Aufgabenverteilung zwischen den Mitgliedern offenlegen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 180.73367309570312,
+        "x1": 501.81683349609375,
+        "y1": 193.4480743408203
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p24-b9",
+      "page": 24,
+      "block_type": "paragraph",
+      "text": "R162 - MUSS: Mitglieder einer Bietergemeinschaft haften gesamtschuldnerisch, soweit rechtlich zulaessig.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 199.13369750976562,
+        "x1": 495.1284484863281,
+        "y1": 211.8480987548828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p24-b10",
+      "page": 24,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 24",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p25-b1",
+      "page": 25,
+      "block_type": "paragraph",
+      "text": "23. Nachhaltigkeit und Barrierefreiheit",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 327.9386291503906,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p25-b2",
+      "page": 25,
+      "block_type": "paragraph",
+      "text": "R163 - MUSS: Die Weboberflaeche muss die Anforderungen der WCAG 2.1 auf Konformitaetsstufe AA weitgehend",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 82.33367156982422,
+        "x1": 529.9320678710938,
+        "y1": 95.0480728149414
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p25-b3",
+      "page": 25,
+      "block_type": "paragraph",
+      "text": "erfuellen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 94.73367309570312,
+        "x1": 104.86322021484375,
+        "y1": 107.37447357177734
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p25-b4",
+      "page": 25,
+      "block_type": "paragraph",
+      "text": "R164 - MUSS: Der Bieter muss ein Konzept zur barrierefreien Nutzung vorlegen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 113.13369750976562,
+        "x1": 389.29168701171875,
+        "y1": 125.84809875488281
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p25-b5",
+      "page": 25,
+      "block_type": "paragraph",
+      "text": "R165 - MUSS: Der Bieter muss fuer den Betrieb Energieverbrauch und wesentliche Infrastrukturkennzahlen auf",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 131.53367614746094,
+        "x1": 514.0712890625,
+        "y1": 144.24807739257812
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p25-b6",
+      "page": 25,
+      "block_type": "paragraph",
+      "text": "Anfrage transparent machen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 143.93368530273438,
+        "x1": 186.17286682128906,
+        "y1": 156.57447814941406
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p25-b7",
+      "page": 25,
+      "block_type": "paragraph",
+      "text": "R166 - SOLL: Der Bieter soll nach Moeglichkeit Rechenzentren mit nachgewiesenem Anteil erneuerbarer Energien",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 162.3336639404297,
+        "x1": 528.8832397460938,
+        "y1": 175.04806518554688
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p25-b8",
+      "page": 25,
+      "block_type": "paragraph",
+      "text": "einsetzen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 174.73367309570312,
+        "x1": 108.95722198486328,
+        "y1": 187.3744659423828
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p25-b9",
+      "page": 25,
+      "block_type": "paragraph",
+      "text": "R167 - MUSS: Der Bieter muss elektronische Rechnungen in einem vom Auftraggeber vorgegebenen Standard",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 193.13365173339844,
+        "x1": 514.08056640625,
+        "y1": 205.84805297851562
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p25-b10",
+      "page": 25,
+      "block_type": "paragraph",
+      "text": "unterstuetzen.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 205.53366088867188,
+        "x1": 125.32402801513672,
+        "y1": 218.17445373535156
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p25-b11",
+      "page": 25,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 25",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p26-b1",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "24. Anlagenverzeichnis",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 222.92361450195312,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p26-b2",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "Anlage\nBezeichnung",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 86.32368469238281,
+        "x1": 209.29298400878906,
+        "y1": 100.09368133544922
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p26-b3",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "A01\nLeistungsbeschreibung",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 106.273681640625,
+        "x1": 249.89295959472656,
+        "y1": 120.01367950439453
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p26-b4",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "A02\nTechnische Mindestanforderungen",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 126.273681640625,
+        "x1": 301.02294921875,
+        "y1": 140.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p26-b5",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "A03\nSicherheitsfragebogen",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 146.273681640625,
+        "x1": 247.1129608154297,
+        "y1": 160.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p26-b6",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "A04\nDatenschutzvereinbarung",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 166.273681640625,
+        "x1": 261.0029602050781,
+        "y1": 180.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p26-b7",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "A05\nPreisblatt",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 186.273681640625,
+        "x1": 188.74298095703125,
+        "y1": 200.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p26-b8",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "A06\nVertragsentwurf",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 206.273681640625,
+        "x1": 217.64297485351562,
+        "y1": 220.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p26-b9",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "A07\nSLA-Anlage",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 226.273681640625,
+        "x1": 200.4229736328125,
+        "y1": 240.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p26-b10",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "A08\nFormblaetter F01-F12",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 246.273681640625,
+        "x1": 244.31297302246094,
+        "y1": 260.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p26-b11",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "A09\nMigrationsuebersicht",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 266.273681640625,
+        "x1": 239.31297302246094,
+        "y1": 280.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p26-b12",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "A10\nBeispielhafte API-Spezifikation",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 286.273681640625,
+        "x1": 283.23297119140625,
+        "y1": 300.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p26-b13",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "Bei Widerspruechen zwischen diesem Dokument und einer Anlage gilt folgende Rangfolge: 1. Bekanntmachung,\n2. Leistungsbeschreibung, 3. Vertragsentwurf, 4. Anlagen, sofern nicht ausdruecklich anders geregelt.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 314.3111877441406,
+        "x1": 530.1334228515625,
+        "y1": 340.36419677734375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p26-b14",
+      "page": 26,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 26",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p27-b1",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "25. Fiktive Formblaetter und Erklaerungen",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 357.1136169433594,
+        "y1": 76.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p27-b2",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Formblatt F04 - Umsatzerklaerung",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 82.18368530273438,
+        "x1": 251.0635986328125,
+        "y1": 98.70767974853516
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p27-b3",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Geschaeftsjahr\nGesamtumsatz EUR\nUmsatz IT/SaaS EUR",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 106.32368469238281,
+        "x1": 458.02142333984375,
+        "y1": 120.09368133544922
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p27-b4",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "2025",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 126.273681640625,
+        "x1": 84.26361846923828,
+        "y1": 140.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p27-b5",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "2024",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 146.273681640625,
+        "x1": 84.26361846923828,
+        "y1": 160.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p27-b6",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "2023",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 166.273681640625,
+        "x1": 84.26361846923828,
+        "y1": 180.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p27-b7",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Formblatt F06 - Referenzliste",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 194.18368530273438,
+        "x1": 221.72360229492188,
+        "y1": 210.7076873779297
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    },
+    {
+      "id": "p27-b8",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Feld\nAngabe",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 218.273681640625,
+        "x1": 280.74560546875,
+        "y1": 232.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 8
+      }
+    },
+    {
+      "id": "p27-b9",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Projektname",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 238.273681640625,
+        "x1": 118.15362548828125,
+        "y1": 252.01368713378906
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 9
+      }
+    },
+    {
+      "id": "p27-b10",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Kunde",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 258.273681640625,
+        "x1": 90.93362426757812,
+        "y1": 272.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 10
+      }
+    },
+    {
+      "id": "p27-b11",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Oeffentlicher Sektor (Ja/Nein)",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 278.273681640625,
+        "x1": 193.73362731933594,
+        "y1": 292.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 11
+      }
+    },
+    {
+      "id": "p27-b12",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Leistungszeitraum",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 298.273681640625,
+        "x1": 143.1636199951172,
+        "y1": 312.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 12
+      }
+    },
+    {
+      "id": "p27-b13",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Auftragswert netto EUR",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 318.273681640625,
+        "x1": 167.06361389160156,
+        "y1": 332.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 13
+      }
+    },
+    {
+      "id": "p27-b14",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Aktive Nutzer",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 338.273681640625,
+        "x1": 121.48362731933594,
+        "y1": 352.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 14
+      }
+    },
+    {
+      "id": "p27-b15",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Leistungsumfang",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 358.273681640625,
+        "x1": 138.17361450195312,
+        "y1": 372.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 15
+      }
+    },
+    {
+      "id": "p27-b16",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Ansprechpartner Kunde",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 378.273681640625,
+        "x1": 167.63360595703125,
+        "y1": 392.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 16
+      }
+    },
+    {
+      "id": "p27-b17",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Formblatt F07 - Schluesselpersonen",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 406.1836853027344,
+        "x1": 263.7475891113281,
+        "y1": 422.7076721191406
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 17
+      }
+    },
+    {
+      "id": "p27-b18",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Rolle\nName\nJahre Erfahrung\nWesentliche Zertifikate",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 430.32366943359375,
+        "x1": 525.2742309570312,
+        "y1": 444.09368896484375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 18
+      }
+    },
+    {
+      "id": "p27-b19",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Projektleitung",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 450.273681640625,
+        "x1": 122.60362243652344,
+        "y1": 464.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 19
+      }
+    },
+    {
+      "id": "p27-b20",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Architektur",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 470.273681640625,
+        "x1": 109.81362915039062,
+        "y1": 484.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 20
+      }
+    },
+    {
+      "id": "p27-b21",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Informationssicherheit",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 490.273681640625,
+        "x1": 159.8336181640625,
+        "y1": 504.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 21
+      }
+    },
+    {
+      "id": "p27-b22",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "DevOps",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 510.273681640625,
+        "x1": 98.14362335205078,
+        "y1": 524.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 22
+      }
+    },
+    {
+      "id": "p27-b23",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "QA/Test",
+      "section": null,
+      "bbox": {
+        "x0": 62.02362060546875,
+        "y0": 530.273681640625,
+        "x1": 98.70362091064453,
+        "y1": 544.013671875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 23
+      }
+    },
+    {
+      "id": "p27-b24",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "R168 - MUSS: Alle Angaben in den Formblaettern muessen wahrheitsgemaess, nachvollziehbar und bei",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 558.3336791992188,
+        "x1": 485.44091796875,
+        "y1": 571.048095703125
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 24
+      }
+    },
+    {
+      "id": "p27-b25",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "Aufforderung belegbar sein.",
+      "section": null,
+      "bbox": {
+        "x0": 67.02362060546875,
+        "y0": 570.733642578125,
+        "x1": 180.55165100097656,
+        "y1": 583.3744506835938
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 25
+      }
+    },
+    {
+      "id": "p27-b26",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "R169 - MUSS: Leere Pflichtfelder gelten als nicht beantwortet.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 589.1336059570312,
+        "x1": 313.6401062011719,
+        "y1": 601.8480224609375
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 26
+      }
+    },
+    {
+      "id": "p27-b27",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "R170 - MUSS: Der Bieter muss auf Anforderung Originalnachweise oder beglaubigte Kopien vorlegen koennen.",
+      "section": null,
+      "bbox": {
+        "x0": 60.02362060546875,
+        "y0": 607.5336303710938,
+        "x1": 515.1109619140625,
+        "y1": 620.248046875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 27
+      }
+    },
+    {
+      "id": "p27-b28",
+      "page": 27,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 27",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 28
+      }
+    },
+    {
+      "id": "p28-b1",
+      "page": 28,
+      "block_type": "paragraph",
+      "text": "Anhang A - Hintergrundinformationen ohne eigenen\nVerpflichtungscharakter",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 55.97367858886719,
+        "x1": 427.8836669921875,
+        "y1": 94.6286849975586
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 1
+      }
+    },
+    {
+      "id": "p28-b2",
+      "page": 28,
+      "block_type": "paragraph",
+      "text": "Die MVA betreibt derzeit mehrere voneinander getrennte Fachanwendungen. Ein Teil dieser Systeme wird\nvoraussichtlich innerhalb der naechsten Jahre modernisiert. Diese Angaben dienen nur dem Kontext und\nbegruenden keine eigenstaendigen Mindestanforderungen.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 100.3111801147461,
+        "x1": 504.2363586425781,
+        "y1": 139.3641815185547
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 2
+      }
+    },
+    {
+      "id": "p28-b3",
+      "page": 28,
+      "block_type": "paragraph",
+      "text": "Nach aktueller Schaetzung fallen im Zielsystem langfristig mehrere Millionen Dokumentseiten an. Die\ntatsaechlichen Mengen koennen abweichen. Diese Schaetzung ist keine garantierte Abnahmemenge.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 145.31118774414062,
+        "x1": 484.7423400878906,
+        "y1": 171.3641815185547
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 3
+      }
+    },
+    {
+      "id": "p28-b4",
+      "page": 28,
+      "block_type": "paragraph",
+      "text": "Die MVA bevorzugt moderne, wartbare Technologien. Eine konkrete Programmiersprache wird fuer die\nGesamtloesung nicht vorgeschrieben, sofern alle technischen Mindestanforderungen erfuellt werden.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 177.31118774414062,
+        "x1": 489.9578857421875,
+        "y1": 203.3641815185547
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 4
+      }
+    },
+    {
+      "id": "p28-b5",
+      "page": 28,
+      "block_type": "paragraph",
+      "text": "Es ist vorgesehen, spaeter weitere KI-Anwendungsfaelle zu pruefen. Daraus entsteht im vorliegenden\nVergabeverfahren keine Verpflichtung zur Bereitstellung bestimmter zukuenftiger Modelle.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 209.31118774414062,
+        "x1": 484.7233581542969,
+        "y1": 235.3641815185547
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 5
+      }
+    },
+    {
+      "id": "p28-b6",
+      "page": 28,
+      "block_type": "paragraph",
+      "text": "Ende des fiktiven Testdokuments.",
+      "section": null,
+      "bbox": {
+        "x0": 57.02362060546875,
+        "y0": 255.35867309570312,
+        "x1": 210.64810180664062,
+        "y1": 268.440185546875
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 6
+      }
+    },
+    {
+      "id": "p28-b7",
+      "page": 28,
+      "block_type": "paragraph",
+      "text": "FIKTIVE AUSSCHREIBUNG - nur fuer Testzwecke\nSeite 28",
+      "section": null,
+      "bbox": {
+        "x0": 56.692909240722656,
+        "y0": 800.3489990234375,
+        "x1": 538.5828247070312,
+        "y1": 809.967041015625
+      },
+      "metadata": {
+        "parser": "pymupdf",
+        "source_block": 7
+      }
+    }
+  ],
+  "metadata": {
+    "parser": "pymupdf",
+    "cache_hit": false,
+    "inspection": {
+      "path": "data\\sample_tender.pdf",
+      "page_count": 28,
+      "native_text_pages": 28,
+      "low_text_pages": 0,
+      "native_text_ratio": 1.0,
+      "average_chars_per_page": 989.0357142857143,
+      "total_native_chars": 27693,
+      "likely_scanned": false,
+      "fast_path_suitable": true,
+      "pages": [
+        {
+          "page": 1,
+          "native_char_count": 665,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 12
+        },
+        {
+          "page": 2,
+          "native_char_count": 873,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 28
+        },
+        {
+          "page": 3,
+          "native_char_count": 1275,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 15
+        },
+        {
+          "page": 4,
+          "native_char_count": 998,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 12
+        },
+        {
+          "page": 5,
+          "native_char_count": 1056,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 18
+        },
+        {
+          "page": 6,
+          "native_char_count": 1042,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 13
+        },
+        {
+          "page": 7,
+          "native_char_count": 1135,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 16
+        },
+        {
+          "page": 8,
+          "native_char_count": 1197,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 16
+        },
+        {
+          "page": 9,
+          "native_char_count": 1075,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 15
+        },
+        {
+          "page": 10,
+          "native_char_count": 1088,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 13
+        },
+        {
+          "page": 11,
+          "native_char_count": 1265,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 17
+        },
+        {
+          "page": 12,
+          "native_char_count": 1113,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 14
+        },
+        {
+          "page": 13,
+          "native_char_count": 1366,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 18
+        },
+        {
+          "page": 14,
+          "native_char_count": 1223,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 20
+        },
+        {
+          "page": 15,
+          "native_char_count": 1100,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 15
+        },
+        {
+          "page": 16,
+          "native_char_count": 1039,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 15
+        },
+        {
+          "page": 17,
+          "native_char_count": 974,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 13
+        },
+        {
+          "page": 18,
+          "native_char_count": 1042,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 17
+        },
+        {
+          "page": 19,
+          "native_char_count": 1017,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 22
+        },
+        {
+          "page": 20,
+          "native_char_count": 907,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 17
+        },
+        {
+          "page": 21,
+          "native_char_count": 756,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 14
+        },
+        {
+          "page": 22,
+          "native_char_count": 966,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 14
+        },
+        {
+          "page": 23,
+          "native_char_count": 668,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 10
+        },
+        {
+          "page": 24,
+          "native_char_count": 829,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 10
+        },
+        {
+          "page": 25,
+          "native_char_count": 658,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 11
+        },
+        {
+          "page": 26,
+          "native_char_count": 553,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 14
+        },
+        {
+          "page": 27,
+          "native_char_count": 821,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 28
+        },
+        {
+          "page": 28,
+          "native_char_count": 992,
+          "has_native_text": true,
+          "image_count": 0,
+          "block_count": 7
+        }
+      ]
+    },
+    "selected_parser": "pymupdf"
+  }
+}

@@ -1,22 +1,98 @@
-from pathlib import Path
+# app/core/config.py
 
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_name: str = "Tender Intelligence Engine"
 
-    data_dir: Path = Path("data")
+    # =========================================================
+    # LLM
+    # =========================================================
 
-    ollama_host: str = "http://localhost:11434"
-    ollama_fast_model: str = "qwen2.5:3b-instruct"
+    llm_default_provider: str = "ollama"
+
+    # Local Ollama
+    ollama_base_url: str = "http://localhost:11434"
+
+    ollama_fast_model: str = "qwen2.5:3b"
     ollama_strong_model: str = "qwen2.5:7b"
 
-    retrieval_top_k: int = 5
+    # Shared generation defaults
+    llm_temperature: float = 0.0
+    llm_context_size: int = 8192
+    llm_max_output_tokens: int = 8192
+
+    # Number of retries AFTER the initial attempt.
+    llm_max_retries: int = 1
+
+    llm_cache_enabled: bool = True
+    llm_cache_dir: str = "data/cache/llm"
+    # =========================================================
+    # External LLM API
+    # =========================================================
+
+    # Keep external use disabled by default.
+    external_llm_enabled: bool = False
+
+    external_llm_provider: str | None = None
+    external_llm_api_key: str | None = None
+
+    external_fast_model: str | None = None
+    external_strong_model: str | None = None
+
+    # =========================================================
+    # Environment
+    # =========================================================
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # =========================================================
+    # GROQ API
+    # =========================================================
+
+    groq_enabled: bool = False
+
+    groq_api_key: str | None = None
+
+    groq_base_url: str = (
+        "https://api.groq.com/openai/v1"
+    )
+
+    groq_fast_model: str = (
+        "openai/gpt-oss-20b"
+    )
+
+    groq_strong_model: str = (
+        "openai/gpt-oss-120b"
+    )
+
+    # =========================================================
+    # DOCUMENT PROCESSING
+    # =========================================================
+
+    document_cache_enabled: bool = True
+
+    document_cache_dir: str = "data/cache/documents"
+
+    # Increment this whenever parsing behavior changes
+    # significantly so stale parsed documents are not reused.
+    document_parser_version: str = "1"
+
+    # Native PDF inspection
+    document_min_native_chars_per_page: int = 80
+
+    # Fraction of pages that must contain usable native text
+    # before we use the fast PyMuPDF path.
+    document_native_text_ratio_threshold: float = 0.80
+
+    # Structural chunking
+    document_chunk_max_chars: int = 2000
+
+    document_chunk_overlap_chars: int = 150
+
 
 settings = Settings()
-
-settings.data_dir.mkdir(
-    parents=True,
-    exist_ok=True,
-)
