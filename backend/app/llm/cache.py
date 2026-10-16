@@ -39,17 +39,28 @@ class LLMCache:
         model_name: str,
         system: str,
         prompt: str,
-        schema_name: str,
+        schema: type[BaseModel],
         strict_schema: bool,
     ) -> str:
+        """
+        Cache key over everything that determines the
+        output. The full JSON schema is included (not just
+        the class name) so a changed schema never returns
+        a stale cached answer that happens to validate.
+        """
 
         payload = {
             "provider": provider_name,
             "model": model_name,
             "system": system,
             "prompt": prompt,
-            "schema": schema_name,
+            "schema_name": schema.__name__,
+            "schema": schema.model_json_schema(),
             "strict_schema": strict_schema,
+            "temperature": settings.llm_temperature,
+            "max_output_tokens": (
+                settings.llm_max_output_tokens
+            ),
         }
 
         serialized = json.dumps(

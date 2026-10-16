@@ -85,6 +85,25 @@ class ParsedDocument(BaseModel):
         )
 
 
+class ChunkBlockSpan(BaseModel):
+    """
+    Location of one source block inside DocumentChunk.text.
+
+    start/end are character offsets into the chunk text
+    (end exclusive). They let downstream code resolve an
+    exact quote back to the page and block it came from,
+    instead of attributing it to the whole chunk.
+    """
+
+    block_id: str
+
+    page: int
+
+    start: int
+
+    end: int
+
+
 class DocumentChunk(BaseModel):
     """
     Structured unit passed to product extraction logic.
@@ -101,6 +120,12 @@ class DocumentChunk(BaseModel):
     )
 
     block_ids: list[str] = Field(
+        default_factory=list
+    )
+
+    # Optional, but populated by StructuralChunker.
+    # Empty for chunkers without block provenance.
+    block_spans: list[ChunkBlockSpan] = Field(
         default_factory=list
     )
 

@@ -1,6 +1,6 @@
 services:
-  backend:
-    build: ./backend
+  workspace-api:
+    build: ./tender-workspace
     environment:
       DATABASE_URL: sqlite:////data/tender_workspace.db
       UPLOAD_DIR: /data/uploads
@@ -11,11 +11,15 @@ services:
       - "8000:8000"
 
   frontend:
-    build: ./frontend
-    environment:
-      VITE_API_URL: http://localhost:8000/api
+    build:
+      context: ./frontend
+      args:
+        # Vite inlines VITE_* variables at build time, so the API URL is a
+        # build argument (a runtime environment variable has no effect on the
+        # static bundle served by nginx).
+        VITE_API_URL: http://localhost:8000/api
     depends_on:
-      - backend
+      - workspace-api
     ports:
       - "5173:80"
 

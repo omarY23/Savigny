@@ -1,8 +1,21 @@
+# Python
 __pycache__/
 *.py[cod]
 .venv/
-backend/tender_workspace.db
-backend/uploads/
+.pytest_cache/
+
+# Workspace API runtime data (SQLite database and uploaded bid documents)
+tender-workspace/*.db
+tender-workspace/uploads/
+
+# Parsed documents and LLM outputs: confidential tender content.
+backend/data/cache/
+
+# Frontend
 frontend/node_modules/
 frontend/dist/
+
+# Local environment and editor settings
 .env
+.idea/
+.vscode/

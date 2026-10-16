@@ -2,6 +2,9 @@ export type CheckStatus = "PASS" | "MISSING" | "REVIEW" | "FAIL";
 export type WorkStatus = "NOT_STARTED" | "IN_PROGRESS" | "REVIEW" | "DONE";
 export type IssueStatus = "OPEN" | "ANSWERED" | "CLOSED";
 
+export const CHECK_STATUSES: CheckStatus[] = ["FAIL", "MISSING", "REVIEW", "PASS"];
+export const WORK_STATUSES: WorkStatus[] = ["NOT_STARTED", "IN_PROGRESS", "REVIEW", "DONE"];
+
 export interface Tender {
   id: number;
   title: string;
@@ -11,12 +14,46 @@ export interface Tender {
   created_at: string;
 }
 
+export interface TenderInput {
+  title: string;
+  authority: string;
+  reference_number: string;
+  description: string;
+}
+
 export interface RequirementCondition {
   id: number;
   label: string;
   operator: string;
   expected_value: string;
   status: CheckStatus;
+}
+
+export interface RequirementSource {
+  id: number;
+  document: string;
+  section: string;
+  page: number | null;
+  quote: string;
+}
+
+export interface CheckEvidence {
+  id: number;
+  document_name: string;
+  quote: string;
+  page: number | null;
+  score: number | null;
+}
+
+export interface RequirementCheck {
+  id: number;
+  check_type: string;
+  label: string;
+  status: CheckStatus;
+  reason: string;
+  expected_value: string;
+  actual_value: string;
+  evidence: CheckEvidence[];
 }
 
 export interface Requirement {
@@ -37,6 +74,15 @@ export interface Requirement {
   evidence_document: string;
   evidence_page: number | null;
   conditions: RequirementCondition[];
+  sources: RequirementSource[];
+  checks: RequirementCheck[];
+}
+
+export interface RequirementUpdate {
+  owner?: string;
+  work_status?: WorkStatus;
+  due_date?: string | null;
+  comment?: string;
 }
 
 export interface RequiredDocument {
@@ -46,6 +92,18 @@ export interface RequiredDocument {
   mandatory: boolean;
   uploaded_filename: string;
   status: CheckStatus;
+  note: string;
+}
+
+export interface TenderForm {
+  id: number;
+  name: string;
+  form_id: string;
+  source_section: string;
+  fields_required: string[];
+  signature_required: boolean;
+  status: CheckStatus;
+  uploaded_filename: string;
   note: string;
 }
 
@@ -76,6 +134,19 @@ export interface Issue {
   created_at: string;
 }
 
+export interface IssueInput {
+  requirement_id?: number;
+  title: string;
+  question: string;
+  owner: string;
+}
+
+export interface IssueUpdate {
+  answer?: string;
+  owner?: string;
+  status?: IssueStatus;
+}
+
 export interface Finding {
   id: string;
   message: string;
@@ -93,12 +164,15 @@ export interface Workspace {
     open_issues: number;
     readiness: number;
     checks: Record<CheckStatus, number>;
+    forms: number;
+    unresolved: number;
   };
   requirements: Requirement[];
   required_documents: RequiredDocument[];
   deadlines: TenderDeadline[];
   bid_documents: BidDocument[];
   issues: Issue[];
+  forms: TenderForm[];
   submission: {
     readiness: number;
     blockers: Finding[];
@@ -106,4 +180,10 @@ export interface Workspace {
   };
 }
 
-export type View = "overview" | "requirements" | "documents" | "deadlines" | "issues" | "submission";
+export interface SubmissionCheckResult {
+  submission: Workspace["submission"];
+}
+
+export const VIEWS = ["overview", "requirements", "documents", "deadlines", "issues", "submission"] as const;
+
+export type View = (typeof VIEWS)[number];

@@ -4,6 +4,10 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.product.models.sources import (
+    SourceReference,
+)
+
 
 ArtifactType = Literal[
     "form",
@@ -106,9 +110,17 @@ class RequiredArtifact(BaseModel):
         default_factory=list
     )
 
+    # Page of the first source.
     page: int | None = None
 
     block_ids: list[str] = Field(
+        default_factory=list
+    )
+
+    # Every statement requiring this artifact, with exact
+    # page/block provenance. Duplicates merged by
+    # deduplication keep all of their sources.
+    sources: list[SourceReference] = Field(
         default_factory=list
     )
 

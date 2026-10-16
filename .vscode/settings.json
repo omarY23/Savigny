@@ -1,6 +1,0 @@
-{
-    "python.analysis.extraPaths": [
-        "./Services/Database",
-        "./Services/Database/tasks"
-    ]
-}

@@ -27,6 +27,11 @@ class Settings(BaseSettings):
 
     llm_cache_enabled: bool = True
     llm_cache_dir: str = "data/cache/llm"
+
+    # Never log prompts, model output or provider error
+    # bodies unless explicitly enabled for local debugging:
+    # they contain confidential tender/bidder content.
+    llm_log_content: bool = False
     # =========================================================
     # External LLM API
     # =========================================================
@@ -80,7 +85,8 @@ class Settings(BaseSettings):
 
     # Increment this whenever parsing behavior changes
     # significantly so stale parsed documents are not reused.
-    document_parser_version: str = "1"
+    # v2: Docling blocks carry real page provenance.
+    document_parser_version: str = "2"
 
     # Native PDF inspection
     document_min_native_chars_per_page: int = 80

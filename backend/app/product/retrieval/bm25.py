@@ -1,11 +1,17 @@
 # app/product/retrieval/bm25.py
 
+import re
 from dataclasses import dataclass
 
 from rank_bm25 import BM25Okapi
 
 from app.documents.models import (
     DocumentChunk,
+)
+
+
+_TOKEN = re.compile(
+    r"\w+"
 )
 
 
@@ -47,9 +53,11 @@ class BM25Retriever:
         text: str,
     ) -> list[str]:
 
-        return (
+        # Unicode word tokens: punctuation is not glued to
+        # words ("vorlegen." == "vorlegen"); works for any
+        # script with word characters.
+        return _TOKEN.findall(
             text.casefold()
-            .split()
         )
 
     def search(
@@ -80,8 +88,16 @@ class BM25Retriever:
 
         results = []
 
+        # A chunk sharing no informative term with the
+        # query scores <= 0; it is not potential evidence.
+        relevant = [
+            (index, score)
+            for index, score in ranked
+            if score > 0
+        ]
+
         for index, score in (
-            ranked[:top_k]
+            relevant[:top_k]
         ):
 
             results.append(

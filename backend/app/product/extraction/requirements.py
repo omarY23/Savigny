@@ -5,6 +5,12 @@ from app.documents.models import (
 )
 from app.llm.base import LLMProvider
 
+from app.product.grounding import (
+    GroundedQuote,
+    expand_to_context,
+    ground,
+    identifier_in_text,
+)
 from app.product.models.requirements import (
     RawRequirement,
     Requirement,
@@ -26,6 +32,9 @@ class RequirementExtractor:
         self,
         chunk: DocumentChunk,
     ) -> list[Requirement]:
+
+        if not chunk.text.strip():
+            return []
 
         prompt = f"""
 Extract procurement requirements explicitly present
@@ -103,20 +112,21 @@ Return output exactly matching the supplied schema.
 
         for raw in result.requirements:
 
-            anchor = (
-                raw.evidence_anchor
-                or ""
-            ).strip()
+            grounded = ground(
+                raw.evidence_anchor,
+                chunk,
+            )
 
-            if not anchor:
+            if grounded is None:
                 continue
 
-            if (
-                anchor.casefold()
-                not in
-                chunk.text.casefold()
-            ):
-                continue
+            requirement_id = (
+                self._verified_identifier(
+                    raw.requirement_id,
+                    grounded,
+                    chunk,
+                )
+            )
 
             condition = None
 
@@ -124,16 +134,17 @@ Return output exactly matching the supplied schema.
 
                 condition = (
                     RequirementCondition(
-                        description=(
+                        label=(
                             raw.condition.strip()
-                        )
+                        ),
+                        operator="present",
                     )
                 )
 
             requirements.append(
                 Requirement(
                     requirement_id=(
-                        raw.requirement_id
+                        requirement_id
                     ),
                     title=raw.title.strip(),
                     description=(
@@ -151,14 +162,61 @@ Return output exactly matching the supplied schema.
                     condition=condition,
                     sources=[
                         RequirementSource(
-                            page=chunk.page,
-                            block_ids=(
-                                chunk.block_ids
-                            ),
-                            quote=anchor,
+                            **grounded.source.model_dump()
                         )
                     ],
                 )
             )
 
         return requirements
+
+    @staticmethod
+    def _verified_identifier(
+        requirement_id: str | None,
+        grounded: GroundedQuote,
+        chunk: DocumentChunk,
+    ) -> str | None:
+        """
+        Keep a model-supplied requirement id only when the
+        statement it was taken from actually contains it:
+        the anchor's sentence/line or the source block(s)
+        the anchor lies in. An id that exists only
+        elsewhere in the chunk belongs to another
+        requirement.
+        """
+
+        if not requirement_id or not requirement_id.strip():
+            return None
+
+        requirement_id = requirement_id.strip()
+
+        context = expand_to_context(
+            chunk.text,
+            grounded.span,
+        )
+
+        regions = [
+            chunk.text[
+                context.start:context.end
+            ]
+        ]
+
+        regions.extend(
+            chunk.text[
+                block.start:block.end
+            ]
+            for block in chunk.block_spans
+            if block.block_id
+            in grounded.source.block_ids
+        )
+
+        if any(
+            identifier_in_text(
+                requirement_id,
+                region,
+            )
+            for region in regions
+        ):
+            return requirement_id
+
+        return None

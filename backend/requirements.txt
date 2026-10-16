@@ -17,3 +17,6 @@ python-dateutil
 sqlmodel
 httpx
 pymupdf
+
+# Tests
+pytest

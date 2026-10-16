@@ -6,90 +6,102 @@ from app.documents.parser import (
     DocumentParser,
 )
 
-
-path = "data/sample_tender.pdf"
-
-parser = DocumentParser(
-    use_cache=True
-)
+# Live document script: run with
+#     python -m tests.documents.test_parser
+# It defines no pytest tests, so collecting it never
+# parses sample documents.
 
 
-start = time.perf_counter()
-
-document = parser.parse(
-    path
-)
-
-elapsed = (
-    time.perf_counter()
-    - start
-)
+def main() -> None:
 
 
-print(
-    "\nFilename:",
-    document.filename,
-)
+    path = "data/sample_tender.pdf"
 
-print(
-    "Parser:",
-    document.metadata.get(
-        "selected_parser"
-    ),
-)
-
-print(
-    "Cache hit:",
-    document.metadata.get(
-        "cache_hit"
-    ),
-)
-
-print(
-    "Pages:",
-    document.page_count,
-)
-
-print(
-    "Blocks:",
-    len(
-        document.blocks
-    ),
-)
-
-print(
-    "Characters:",
-    len(
-        document.text
-    ),
-)
-
-print(
-    "Time:",
-    round(
-        elapsed,
-        3,
-    ),
-    "seconds",
-)
+    parser = DocumentParser(
+        use_cache=True
+    )
 
 
-print(
-    "\n--- TEXT PREVIEW ---\n"
-)
+    start = time.perf_counter()
 
-print(
-    document.text[:2000]
-)
+    document = parser.parse(
+        path
+    )
 
-
-assert document.page_count > 0
-
-assert len(document.blocks) > 0
-
-assert document.text.strip()
+    elapsed = (
+        time.perf_counter()
+        - start
+    )
 
 
-print(
-    "\nDOCUMENT PARSER OK"
-)
+    print(
+        "\nFilename:",
+        document.filename,
+    )
+
+    print(
+        "Parser:",
+        document.metadata.get(
+            "selected_parser"
+        ),
+    )
+
+    print(
+        "Cache hit:",
+        document.metadata.get(
+            "cache_hit"
+        ),
+    )
+
+    print(
+        "Pages:",
+        document.page_count,
+    )
+
+    print(
+        "Blocks:",
+        len(
+            document.blocks
+        ),
+    )
+
+    print(
+        "Characters:",
+        len(
+            document.text
+        ),
+    )
+
+    print(
+        "Time:",
+        round(
+            elapsed,
+            3,
+        ),
+        "seconds",
+    )
+
+
+    print(
+        "\n--- TEXT PREVIEW ---\n"
+    )
+
+    print(
+        document.text[:2000]
+    )
+
+
+    assert document.page_count > 0
+
+    assert len(document.blocks) > 0
+
+    assert document.text.strip()
+
+
+    print(
+        "\nDOCUMENT PARSER OK"
+    )
+
+
+if __name__ == "__main__":
+    main()

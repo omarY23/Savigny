@@ -1,5 +1,18 @@
 # tests/product/test_artifacts.py
 
+"""
+Live artifact extraction against data/sample_tender.pdf.
+
+Requires a running Ollama with the configured models.
+Run from the backend directory:
+
+    python -m tests.product.test_artifacts
+
+Deterministic unit tests live in test_artifact_pipeline.py.
+This module defines no pytest tests so collecting it never
+calls an LLM.
+"""
+
 from app.documents import (
     DocumentParser,
     StructuralChunker,
@@ -8,6 +21,10 @@ from app.documents import (
 from app.llm import (
     DataSensitivity,
     LLMRouter,
+)
+
+from app.product.grounding import (
+    contains,
 )
 
 from app.product.extraction.artifacts import (
@@ -19,200 +36,142 @@ from app.product.deduplication.artifacts import (
 )
 
 
-# =========================================================
-# Setup
-# =========================================================
-
-parser = DocumentParser(
-    use_cache=True
-)
-
-document = parser.parse(
-    "data/sample_tender.pdf"
-)
-
-chunker = StructuralChunker()
-
-chunks = chunker.chunk(
-    document
-)
-
-router = LLMRouter()
-
-fast_llm = router.fast(
-    sensitivity=(
-        DataSensitivity.CONFIDENTIAL
-    )
-)
-
-strong_llm = router.strong(
-    sensitivity=(
-        DataSensitivity.CONFIDENTIAL
-    )
-)
-
-extractor = ArtifactExtractor(
-    extractor_llm=fast_llm,
-    reviewer_llm=strong_llm,
-)
-
-deduplicator = (
-    ArtifactDeduplicator()
-)
-
-
-# =========================================================
-# Extraction
-# =========================================================
-
-artifacts = []
-
-for index, chunk in enumerate(
-    chunks,
-    start=1,
-):
-
-    extracted = extractor.extract(
-        chunk
-    )
-
-    if extracted:
-
-        print(
-            f"\nChunk {index}: "
-            f"{len(extracted)} artifacts"
-        )
-
-        for artifact in extracted:
-
-            print(
-                f"  "
-                f"{artifact.requirement_type}"
-                f" | "
-                f"{artifact.delivery_stage}"
-                f" | "
-                f"{artifact.artifact_type}"
-                f" | "
-                f"{artifact.artifact_id}"
-                f" | "
-                f"{artifact.name}"
-            )
-
-            if (
-                artifact
-                .source_requirement_id
-            ):
-
-                print(
-                    "    requirement:",
-                    artifact
-                    .source_requirement_id,
-                )
-
-            if artifact.condition:
-
-                print(
-                    "    condition:",
-                    artifact.condition,
-                )
-
-            print(
-                "    page:",
-                artifact.page,
-            )
-
-            for quote in (
-                artifact.source_quotes
-            ):
-
-                print(
-                    "    evidence:",
-                    quote,
-                )
-
-    artifacts.extend(
-        extracted
-    )
-
-
-print(
-    "\nRAW ARTIFACTS:",
-    len(artifacts),
-)
-
-
-# =========================================================
-# Deduplication
-# =========================================================
-
-artifacts = (
-    deduplicator.deduplicate(
-        artifacts
-    )
-)
-
-
-print(
-    "UNIQUE ARTIFACTS:",
-    len(artifacts),
-)
-
-
-# =========================================================
-# Final output
-# =========================================================
-
-for artifact in artifacts:
+def _describe(artifact) -> None:
 
     print(
-        f"\n"
-        f"{artifact.requirement_type}"
-        f" | "
-        f"{artifact.delivery_stage}"
-        f" | "
-        f"{artifact.artifact_type}"
-        f" | "
-        f"{artifact.artifact_id}"
-        f" | "
-        f"{artifact.name}"
+        f"  {artifact.requirement_type}"
+        f" | {artifact.delivery_stage}"
+        f" | {artifact.artifact_type}"
+        f" | {artifact.artifact_id}"
+        f" | {artifact.name}"
     )
 
     if artifact.source_requirement_id:
-
         print(
-            "  requirement:",
-            artifact
-            .source_requirement_id,
+            "    requirement:",
+            artifact.source_requirement_id,
         )
 
     if artifact.condition:
-
         print(
-            "  condition:",
+            "    condition:",
             artifact.condition,
         )
 
-    for quote in (
-        artifact.source_quotes
-    ):
-
+    for source in artifact.sources:
         print(
-            "  evidence:",
-            quote,
+            f"    evidence (p. {source.page}):",
+            source.quote,
         )
 
 
-assert all(
-    artifact.name.strip()
-    for artifact in artifacts
-)
+def main() -> None:
 
-assert all(
-    artifact.source_quotes
-    for artifact in artifacts
-)
+    document = DocumentParser(
+        use_cache=True
+    ).parse(
+        "data/sample_tender.pdf"
+    )
+
+    chunks = StructuralChunker().chunk(
+        document
+    )
+
+    router = LLMRouter()
+
+    extractor = ArtifactExtractor(
+        extractor_llm=router.fast(
+            sensitivity=(
+                DataSensitivity.CONFIDENTIAL
+            )
+        ),
+        reviewer_llm=router.strong(
+            sensitivity=(
+                DataSensitivity.CONFIDENTIAL
+            )
+        ),
+    )
+
+    artifacts = []
+
+    for index, chunk in enumerate(
+        chunks,
+        start=1,
+    ):
+
+        extracted = extractor.extract(
+            chunk
+        )
+
+        if extracted:
+
+            print(
+                f"\nChunk {index}: "
+                f"{len(extracted)} artifacts"
+            )
+
+            for artifact in extracted:
+                _describe(artifact)
+
+        for artifact in extracted:
+
+            assert artifact.sources
+
+            assert all(
+                contains(
+                    quote,
+                    chunk.text,
+                )
+                for quote in artifact.source_quotes
+            )
+
+            assert all(
+                source.page in chunk.pages
+                for source in artifact.sources
+            )
+
+        artifacts.extend(
+            extracted
+        )
+
+    print(
+        "\nRAW ARTIFACTS:",
+        len(artifacts),
+    )
+
+    artifacts = (
+        ArtifactDeduplicator()
+        .deduplicate(
+            artifacts
+        )
+    )
+
+    print(
+        "UNIQUE ARTIFACTS:",
+        len(artifacts),
+    )
+
+    print(
+        "\n--- UNIQUE ---"
+    )
+
+    for artifact in artifacts:
+        _describe(artifact)
+
+    assert all(
+        artifact.name.strip()
+        for artifact in artifacts
+    )
+
+    assert all(
+        artifact.source_quotes
+        for artifact in artifacts
+    )
+
+    print(
+        "\nARTIFACT EXTRACTION OK"
+    )
 
 
-print(
-    "\nARTIFACT EXTRACTION OK"
-)
+if __name__ == "__main__":
+    main()

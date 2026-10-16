@@ -2,7 +2,11 @@
 
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from app.product.models.sources import (
+    SourceReference,
+)
 
 
 class RequirementType(
@@ -30,18 +34,65 @@ class RequirementCategory(
     OTHER = "other"
 
 
-class RequirementSource(BaseModel):
-    page: int | None = None
+class RequirementSource(SourceReference):
+    """
+    Requirement provenance.
 
-    block_ids: list[str] = Field(
-        default_factory=list
-    )
-
-    quote: str
+    Same shape as the shared SourceReference
+    (document_id, page, block_ids, quote).
+    """
 
 
 class RequirementCondition(BaseModel):
-    description: str
+    label: str
+
+    operator: str = "present"
+
+    expected_value: str = ""
+
+    # presence | numeric | certificate | reference |
+    # consistency  (shared with the tender workspace)
+    check_type: str = "presence"
+
+    field_name: str | None = None
+
+    @field_validator(
+        "check_type",
+        mode="before",
+    )
+    @classmethod
+    def _normalize_check_type(
+        cls,
+        value,
+    ):
+
+        if value is None:
+            return "presence"
+
+        value = str(value).strip().lower()
+
+        # Legacy spelling used by earlier extraction code.
+        if value in {"", "present"}:
+            return "presence"
+
+        return value
+
+    @field_validator(
+        "field_name",
+        mode="before",
+    )
+    @classmethod
+    def _blank_field_name_is_none(
+        cls,
+        value,
+    ):
+
+        if value is None:
+            return None
+
+        value = str(value).strip()
+
+        return value or None
 
 
 class RawRequirement(BaseModel):
@@ -84,6 +135,12 @@ class Requirement(BaseModel):
     required_document: str | None = None
 
     condition: RequirementCondition | None = None
+
+    conditions: list[
+        RequirementCondition
+    ] = Field(
+        default_factory=list
+    )
 
     sources: list[
         RequirementSource

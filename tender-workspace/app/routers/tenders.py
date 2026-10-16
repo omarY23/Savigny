@@ -142,26 +142,26 @@ def run_submission_check(tender_id: int, db: Session = Depends(get_db)) -> dict:
     return {"run": serialize(run), "submission": workspace["submission"]}
 
 
-@router.get("/{tender_id}/export.csv")
-def export_compliance_matrix(tender_id: int, db: Session = Depends(get_db)) -> StreamingResponse:
+MATRIX_HEADERS = [
+    "Requirement ID",
+    "Tender section",
+    "Requirement",
+    "Mandatory",
+    "Responsible person",
+    "Evidence document",
+    "Evidence page",
+    "Status",
+    "Comment",
+]
+
+
+def _matrix_rows(db: Session, tender_id: int) -> list[list]:
+    """Compliance-matrix rows shared by the CSV and Excel exports."""
     workspace = load_workspace(db, tender_id)
     if workspace is None:
         raise HTTPException(status_code=404, detail="Tender not found")
-    buffer = io.StringIO()
-    writer = csv.writer(buffer)
-    writer.writerow([
-        "Requirement ID",
-        "Tender section",
-        "Requirement",
-        "Mandatory",
-        "Responsible person",
-        "Evidence document",
-        "Evidence page",
-        "Status",
-        "Comment",
-    ])
-    for item in workspace["requirements"]:
-        writer.writerow([
+    return [
+        [
             item["external_id"],
             item["source_section"],
             item["text"],
@@ -171,48 +171,42 @@ def export_compliance_matrix(tender_id: int, db: Session = Depends(get_db)) -> S
             item["evidence_page"] or "",
             item["check_status"],
             item["comment"],
-        ])
-    filename = f"tender-{tender_id}-compliance-matrix.csv"
-    headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
-    return StreamingResponse(iter([buffer.getvalue()]), media_type="text/csv", headers=headers)
+        ]
+        for item in workspace["requirements"]
+    ]
+
+
+def _attachment(filename: str) -> dict[str, str]:
+    return {"Content-Disposition": f'attachment; filename="{filename}"'}
+
+
+@router.get("/{tender_id}/export.csv")
+def export_compliance_matrix(tender_id: int, db: Session = Depends(get_db)) -> StreamingResponse:
+    rows = _matrix_rows(db, tender_id)
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(MATRIX_HEADERS)
+    writer.writerows(rows)
+    return StreamingResponse(
+        iter([buffer.getvalue()]),
+        media_type="text/csv",
+        headers=_attachment(f"tender-{tender_id}-compliance-matrix.csv"),
+    )
 
 
 @router.get("/{tender_id}/export.xlsx")
 def export_compliance_workbook(tender_id: int, db: Session = Depends(get_db)) -> StreamingResponse:
-    workspace = load_workspace(db, tender_id)
-    if workspace is None:
-        raise HTTPException(status_code=404, detail="Tender not found")
+    rows = _matrix_rows(db, tender_id)
 
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Compliance Matrix"
-    headers = [
-        "Requirement ID",
-        "Tender section",
-        "Requirement",
-        "Mandatory",
-        "Responsible person",
-        "Evidence document",
-        "Evidence page",
-        "Status",
-        "Comment",
-    ]
-    sheet.append(headers)
+    sheet.append(MATRIX_HEADERS)
     for cell in sheet[1]:
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="1E5947")
-    for item in workspace["requirements"]:
-        sheet.append([
-            item["external_id"],
-            item["source_section"],
-            item["text"],
-            "Yes" if item["mandatory"] else "No",
-            item["owner"],
-            item["evidence_document"],
-            item["evidence_page"] or "",
-            item["check_status"],
-            item["comment"],
-        ])
+    for row in rows:
+        sheet.append(row)
     widths = [18, 18, 70, 13, 22, 28, 14, 14, 40]
     for index, width in enumerate(widths, start=1):
         sheet.column_dimensions[chr(64 + index)].width = width
@@ -220,7 +214,8 @@ def export_compliance_workbook(tender_id: int, db: Session = Depends(get_db)) ->
     output = io.BytesIO()
     workbook.save(output)
     output.seek(0)
-    filename = f"tender-{tender_id}-compliance-matrix.xlsx"
-    response_headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
-    media_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    return StreamingResponse(output, media_type=media_type, headers=response_headers)
+    return StreamingResponse(
+        output,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers=_attachment(f"tender-{tender_id}-compliance-matrix.xlsx"),
+    )

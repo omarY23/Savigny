@@ -5,10 +5,14 @@ from uuid import uuid4
 from app.core.config import settings
 
 from app.documents.models import (
+    ChunkBlockSpan,
     DocumentBlock,
     DocumentChunk,
     ParsedDocument,
 )
+
+
+BLOCK_SEPARATOR = "\n\n"
 
 
 class StructuralChunker:
@@ -147,6 +151,14 @@ class StructuralChunker:
                         block_ids=[
                             block.id
                         ],
+                        block_spans=[
+                            ChunkBlockSpan(
+                                block_id=block.id,
+                                page=block.page,
+                                start=0,
+                                end=len(piece),
+                            )
+                        ],
                         section=(
                             block.section
                         ),
@@ -185,10 +197,49 @@ class StructuralChunker:
         blocks: list[DocumentBlock],
     ) -> DocumentChunk:
 
-        text = "\n\n".join(
-            block.text.strip()
-            for block in blocks
-            if block.text.strip()
+        # Build the chunk text and record where each
+        # block lands so quotes can be traced back to an
+        # exact page/block later.
+        parts: list[str] = []
+        spans: list[ChunkBlockSpan] = []
+        offset = 0
+
+        for block in blocks:
+
+            block_text = (
+                block.text.strip()
+            )
+
+            if not block_text:
+                continue
+
+            if parts:
+                offset += len(
+                    BLOCK_SEPARATOR
+                )
+
+            spans.append(
+                ChunkBlockSpan(
+                    block_id=block.id,
+                    page=block.page,
+                    start=offset,
+                    end=(
+                        offset
+                        + len(block_text)
+                    ),
+                )
+            )
+
+            parts.append(
+                block_text
+            )
+
+            offset += len(
+                block_text
+            )
+
+        text = BLOCK_SEPARATOR.join(
+            parts
         )
 
         pages = sorted(
@@ -231,6 +282,7 @@ class StructuralChunker:
             text=text,
             pages=pages,
             block_ids=block_ids,
+            block_spans=spans,
             section=section,
             metadata={
                 "chunker": (

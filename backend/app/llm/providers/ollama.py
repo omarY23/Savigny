@@ -1,5 +1,6 @@
 # app/llm/providers/ollama.py
 
+import logging
 from typing import Type, TypeVar
 
 from ollama import Client
@@ -11,6 +12,11 @@ from pydantic import (
 
 from app.core.config import settings
 from app.llm.base import LLMProvider
+
+
+logger = logging.getLogger(
+    __name__
+)
 
 
 T = TypeVar(
@@ -157,43 +163,33 @@ class OllamaProvider(
 
                 last_error = exc
 
-                print(
-                    "\n"
-                    "[OllamaProvider] "
-                    "Invalid structured output "
-                    f"on attempt "
-                    f"{attempt + 1}/"
-                    f"{total_attempts}"
-                )
-
-                print(
-                    "Model:",
+                # Validation messages quote input values,
+                # so only the type is logged by default.
+                logger.warning(
+                    "Local LLM output rejected: "
+                    "model=%s attempt=%d/%d error=%s",
                     self._model,
+                    attempt + 1,
+                    total_attempts,
+                    type(exc).__name__,
                 )
 
-                print(
-                    "Validation error:"
-                )
+                if settings.llm_log_content:
 
-                print(
-                    exc
-                )
-
-                if content:
-
-                    print(
-                        "\nModel output preview:"
+                    logger.debug(
+                        "Error detail: %s",
+                        exc,
                     )
 
-                    print(
-                        content[:1500]
-                    )
-
-                    print(
-                        "\n--- END PREVIEW ---"
-                    )
+                    if content:
+                        logger.debug(
+                            "Model output preview: %s",
+                            content[:1500],
+                        )
 
         raise RuntimeError(
             "LLM failed to produce valid "
-            "structured JSON."
+            "structured JSON after "
+            f"{total_attempts} attempt(s) "
+            f"({type(last_error).__name__})."
         ) from last_error

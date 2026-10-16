@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+# Required by FastAPI for multipart file uploads.
+python-multipart
+pydantic
+sqlalchemy
+# Excel export of the compliance matrix.
+openpyxl
+
+# Tests
+pytest
+httpx

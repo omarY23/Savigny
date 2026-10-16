@@ -4,13 +4,21 @@ from sqlalchemy import select
 
 from .database import Base, SessionLocal, engine
 from .models import (
+    BidDocument,
+    CheckEvidence,
     CheckStatus,
+    ExtractedField,
     Issue,
     Requirement,
+    RequirementCheck,
     RequirementCondition,
+    RequirementSource,
     RequiredDocument,
+    Task,
     Tender,
     TenderDeadline,
+    TenderDocument,
+    TenderForm,
     WorkStatus,
 )
 
@@ -119,6 +127,101 @@ def seed() -> None:
             title="Certification requirement",
             question="Please clarify which certifications are considered relevant under section 8.3.",
             owner="Fahad",
+        ))
+        db.add(TenderDocument(
+            tender_id=tender.id,
+            filename="tender-specification.pdf",
+            stored_path="uploads/1/tender-specification.pdf",
+            document_type="tender",
+        ))
+        db.add_all([
+            TenderForm(
+                tender_id=tender.id,
+                name="Formblatt 124",
+                form_id="Formblatt 124",
+                source_section="Annex 7",
+                fields_required=["Company name", "Geschäftsführer", "Register number", "Tax number", "Signature"],
+                signature_required=True,
+                status=CheckStatus.MISSING,
+                note="Signed form not yet uploaded",
+            ),
+            TenderForm(
+                tender_id=tender.id,
+                name="Preisblatt",
+                form_id="Preisblatt",
+                source_section="Annex 4",
+                fields_required=["Service item", "Unit price", "Quantity"],
+                signature_required=False,
+                status=CheckStatus.REVIEW,
+                uploaded_filename="pricing.xlsx",
+                note="Pricing received but needs verification",
+            ),
+        ])
+        value_check = RequirementCheck(
+            requirement_id=requirements[1].id,
+            check_type="numeric",
+            label="Minimum project value per reference",
+            status=CheckStatus.FAIL,
+            reason="Reference 3 project value of EUR 350,000 is below the EUR 500,000 minimum.",
+            expected_value="500000",
+            actual_value="350000",
+        )
+        db.add(value_check)
+        db.flush()
+        db.add(CheckEvidence(
+            requirement_check_id=value_check.id,
+            document_name="references.docx",
+            quote="City of Cologne, EUR 350,000, 2023",
+            page=3,
+        ))
+        db.add(RequirementSource(
+            requirement_id=requirements[1].id,
+            document="tender-specification.pdf",
+            section="Section 5.1",
+            page=24,
+            quote="Submit three comparable public-sector projects completed within five years.",
+        ))
+        profile_doc = BidDocument(
+            tender_id=tender.id,
+            filename="company_profile.pdf",
+            stored_path="uploads/1/company_profile.pdf",
+            document_type="Company Documents",
+        )
+        form_doc = BidDocument(
+            tender_id=tender.id,
+            filename="Formblatt_124.pdf",
+            stored_path="uploads/1/Formblatt_124.pdf",
+            document_type="Tender Forms",
+        )
+        db.add_all([profile_doc, form_doc])
+        db.flush()
+        db.add_all([
+            ExtractedField(
+                bid_document_id=profile_doc.id,
+                field_name="employees",
+                field_value="118",
+                value_type="number",
+                page=2,
+                confidence=0.95,
+                source_quote="Our team currently comprises 118 employees.",
+            ),
+            ExtractedField(
+                bid_document_id=form_doc.id,
+                field_name="employees",
+                field_value="125",
+                value_type="number",
+                page=1,
+                confidence=0.92,
+                source_quote="Number of employees: 125",
+            ),
+        ])
+        db.add(Task(
+            tender_id=tender.id,
+            title="Complete and sign Formblatt 124",
+            description="Fill company details, register and tax numbers, and sign Annex 7.",
+            category="Tender Forms",
+            owner="Omar",
+            status=WorkStatus.NOT_STARTED,
         ))
         db.commit()
         print(f"Created demo tender with ID {tender.id}")

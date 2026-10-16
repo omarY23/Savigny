@@ -1,37 +1,33 @@
-# Tender Workspace - Person 2 Implementation
+# BidReady
 
-This repository implements the user-facing Tender Workspace owned by Person 2.
-It includes tender creation, overview metrics, requirements, required documents,
-deadlines, bid documents, assignments, issues, compliance results, submission
-readiness, source references, and Excel export.
+Workspace for preparing bids in public tenders: requirements, documents,
+deadlines, clarification questions and submission readiness in one place.
 
-Person 1 connects through two integration endpoints:
+The repository contains three parts:
 
-- `POST /api/integrations/person1/extraction`
-- `POST /api/integrations/person1/compliance`
-
-## Architecture
+| Folder              | What it is                                                                 |
+| ------------------- | -------------------------------------------------------------------------- |
+| `frontend/`         | React + Vite UI (German by default, English switch)                         |
+| `tender-workspace/` | FastAPI + SQLite API that the UI talks to                                   |
+| `backend/`          | Tender analysis engine: document parsing, LLM extraction, compliance checks |
 
 ```text
-React UI -> FastAPI REST API -> SQLite
+React UI -> tender-workspace API -> SQLite
                     ^
-                    |
-           Person 1 integration API
+                    | POST /api/integrations/person1/{extraction,compliance,fields}
+             backend (analysis engine)
 ```
-
-SQLite keeps the prototype easy to run. Change `DATABASE_URL` to PostgreSQL for
-deployment without changing the API or frontend.
 
 ## Quick start
 
-### Backend
+### Workspace API
 
 ```bash
-cd backend
+cd tender-workspace
 python -m venv .venv
-source .venv/bin/activate
+.venv/Scripts/activate          # Windows; use `source .venv/bin/activate` elsewhere
 pip install -r requirements.txt
-python -m app.seed
+python -m app.seed              # demo tender with ID 1
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -39,29 +35,38 @@ uvicorn app.main:app --reload --port 8000
 
 ```bash
 cd frontend
-npm install
-npm run dev
+npm ci
+npm run dev                     # http://localhost:5173
 ```
 
-Open `http://localhost:5173`. The seeded demo tender has ID `1`.
+Set `VITE_API_URL` if the API is not on `http://localhost:8000/api`.
 
-## Docker
+### Docker
 
 ```bash
-docker compose up --build
+docker compose up --build       # UI on http://localhost:5173, API on :8000
 ```
 
-Open `http://localhost:5173`.
+## Tests
 
-## Development order
+```bash
+cd tender-workspace && pytest               # workspace API
+cd backend && .venv/Scripts/python -m pytest # analysis engine (no LLM needed)
+cd frontend && npm run build                 # type check + production build
+```
 
-1. Shared models and workspace summary endpoint
-2. Requirements and assignment updates
-3. Required-document and bid-document workspaces
-4. Deadline and issue tracking
-5. Compliance dashboard and submission readiness
-6. Source viewer and Excel export
-7. Person 1 extraction/compliance ingestion
+The live LLM scripts in `backend/tests` run with `python -m tests.product.test_deadlines`
+etc. and need a local Ollama.
 
-See `docs/person-2-implementation.md` for module-level responsibilities and API
-examples.
+## Frontend notes
+
+- **Language:** German is the default; the DE/EN switch in the top bar is
+  remembered per browser. All UI copy lives in `frontend/src/i18n.tsx`.
+- **Dates:** deadlines are shown as wall-clock times exactly as printed in the
+  tender (`24.09.2026 · 12:00 Uhr`), never shifted by the browser's time zone.
+- **Fonts** are self-hosted (Geist via Fontsource); no third-party font CDN.
+- **Motion** uses transform/opacity only and is disabled for users who prefer
+  reduced motion.
+
+See `docs/person-2-implementation.md` for the integration contract and
+`docs/design/` for the original layout mockups.

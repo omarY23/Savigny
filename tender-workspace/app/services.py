@@ -5,7 +5,20 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from .models import CheckStatus, ComplianceRun, Issue, IssueStatus, Requirement, RequiredDocument, Tender
+from .models import (
+    BidDocument,
+    CheckStatus,
+    ComplianceRun,
+    Issue,
+    IssueStatus,
+    Requirement,
+    RequirementCheck,
+    RequiredDocument,
+    Tender,
+    TenderDocument,
+    TenderForm,
+    Task,
+)
 
 
 def get_tender_or_none(db: Session, tender_id: int) -> Tender | None:
@@ -18,10 +31,15 @@ def load_workspace(db: Session, tender_id: int) -> dict | None:
         .where(Tender.id == tender_id)
         .options(
             selectinload(Tender.requirements).selectinload(Requirement.conditions),
+            selectinload(Tender.requirements).selectinload(Requirement.sources),
+            selectinload(Tender.requirements).selectinload(Requirement.checks).selectinload(RequirementCheck.evidence),
             selectinload(Tender.required_documents),
             selectinload(Tender.deadlines),
-            selectinload(Tender.bid_documents),
+            selectinload(Tender.bid_documents).selectinload(BidDocument.extracted_fields),
             selectinload(Tender.issues),
+            selectinload(Tender.tender_documents),
+            selectinload(Tender.forms),
+            selectinload(Tender.tasks),
         )
     )
     if tender is None:
@@ -32,6 +50,9 @@ def load_workspace(db: Session, tender_id: int) -> dict | None:
     deadlines = sorted(tender.deadlines, key=lambda item: item.due_at)
     issues = sorted(tender.issues, key=lambda item: item.created_at, reverse=True)
     bid_documents = sorted(tender.bid_documents, key=lambda item: item.uploaded_at, reverse=True)
+    tender_documents = sorted(tender.tender_documents, key=lambda item: item.uploaded_at, reverse=True)
+    forms = sorted(tender.forms, key=lambda item: item.name)
+    tasks = sorted(tender.tasks, key=lambda item: item.id)
 
     counts = {status.value: 0 for status in CheckStatus}
     for requirement in requirements:
@@ -41,6 +62,8 @@ def load_workspace(db: Session, tender_id: int) -> dict | None:
     mandatory_passed = sum(item.check_status == CheckStatus.PASS for item in mandatory)
     docs_present = sum(item.status == CheckStatus.PASS for item in required_documents)
     open_issues = sum(item.status == IssueStatus.OPEN for item in issues)
+    forms_total = len(forms)
+    unresolved = open_issues + sum(1 for item in requirements if item.check_status == CheckStatus.REVIEW)
     readiness = calculate_readiness(requirements, required_documents, open_issues)
 
     return {
@@ -54,12 +77,17 @@ def load_workspace(db: Session, tender_id: int) -> dict | None:
             "open_issues": open_issues,
             "readiness": readiness,
             "checks": counts,
+            "forms": forms_total,
+            "unresolved": unresolved,
         },
         "requirements": [serialize_requirement(item) for item in requirements],
         "required_documents": [serialize(item) for item in required_documents],
         "deadlines": [serialize(item) for item in deadlines],
-        "bid_documents": [serialize(item) for item in bid_documents],
+        "bid_documents": [serialize_bid_document(item) for item in bid_documents],
         "issues": [serialize(item) for item in issues],
+        "tender_documents": [serialize(item) for item in tender_documents],
+        "forms": [serialize(item) for item in forms],
+        "tasks": [serialize(item) for item in tasks],
         "submission": build_submission(requirements, required_documents, issues, readiness),
     }
 
@@ -139,4 +167,18 @@ def serialize(model: object) -> dict:
 def serialize_requirement(requirement: Requirement) -> dict:
     result = serialize(requirement)
     result["conditions"] = [serialize(condition) for condition in requirement.conditions]
+    result["sources"] = [serialize(source) for source in requirement.sources]
+    result["checks"] = [serialize_check(check) for check in sorted(requirement.checks, key=lambda item: item.id)]
+    return result
+
+
+def serialize_check(check: RequirementCheck) -> dict:
+    result = serialize(check)
+    result["evidence"] = [serialize(item) for item in check.evidence]
+    return result
+
+
+def serialize_bid_document(document: BidDocument) -> dict:
+    result = serialize(document)
+    result["extracted_fields"] = [serialize(item) for item in document.extracted_fields]
     return result

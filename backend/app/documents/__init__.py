@@ -2,6 +2,7 @@
 
 from app.documents.models import (
     BoundingBox,
+    ChunkBlockSpan,
     DocumentBlock,
     DocumentChunk,
     ParsedDocument,
@@ -25,6 +26,7 @@ from app.documents.chunking import (
 
 __all__ = [
     "BoundingBox",
+    "ChunkBlockSpan",
     "DocumentBlock",
     "DocumentChunk",
     "ParsedDocument",

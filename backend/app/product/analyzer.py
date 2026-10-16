@@ -19,11 +19,13 @@ from app.llm.policy import (
 from app.product.deduplication import (
     ArtifactDeduplicator,
     DeadlineDeduplicator,
+    RequirementDeduplicator,
 )
 
 from app.product.extraction import (
     ArtifactExtractor,
     DeadlineExtractor,
+    RequirementDecomposer,
     RequirementExtractor,
 )
 
@@ -31,8 +33,25 @@ from app.product.models.compliance import (
     TenderAnalysis,
 )
 
+from app.product.normalization.temporal import (
+    TemporalParser,
+)
+
 
 class TenderAnalyzer:
+    """
+    Tender-side analysis pipeline:
+
+        chunks
+          -> requirements, deadlines, artifacts (per chunk)
+          -> deduplication (per kind)
+          -> requirement decomposition (deduplicated set)
+
+    Security: models are chosen by the LLM router. External
+    providers are only used when the caller passes
+    allow_external=True AND the router policy allows
+    external processing for the document's sensitivity.
+    """
 
     def __init__(
         self,
@@ -41,8 +60,14 @@ class TenderAnalyzer:
         sensitivity: DataSensitivity = (
             DataSensitivity.CONFIDENTIAL
         ),
+        allow_external: bool = False,
         chunker: (
             StructuralChunker
+            | None
+        ) = None,
+        decompose: bool = True,
+        temporal_parser: (
+            TemporalParser
             | None
         ) = None,
     ):
@@ -60,15 +85,21 @@ class TenderAnalyzer:
             or StructuralChunker()
         )
 
+        self.decompose = (
+            decompose
+        )
+
         fast_llm = (
             self.llm_router.fast(
-                sensitivity=sensitivity
+                sensitivity=sensitivity,
+                allow_external=allow_external,
             )
         )
 
         strong_llm = (
             self.llm_router.strong(
-                sensitivity=sensitivity
+                sensitivity=sensitivity,
+                allow_external=allow_external,
             )
         )
 
@@ -80,7 +111,10 @@ class TenderAnalyzer:
 
         self.deadlines = (
             DeadlineExtractor(
-                llm=fast_llm
+                llm=fast_llm,
+                temporal_parser=(
+                    temporal_parser
+                ),
             )
         )
 
@@ -95,12 +129,22 @@ class TenderAnalyzer:
             )
         )
 
+        self.requirement_deduplicator = (
+            RequirementDeduplicator()
+        )
+
         self.artifact_deduplicator = (
             ArtifactDeduplicator()
         )
 
         self.deadline_deduplicator = (
             DeadlineDeduplicator()
+        )
+
+        self.decomposer = (
+            RequirementDecomposer(
+                llm=strong_llm
+            )
         )
 
     def analyze(
@@ -139,6 +183,35 @@ class TenderAnalyzer:
                     chunk
                 )
             )
+
+        requirements = (
+            self.requirement_deduplicator
+            .deduplicate(
+                requirements
+            )
+        )
+
+        # Decompose after deduplication: each requirement
+        # is decomposed once, in batches.
+        if (
+            self.decompose
+            and requirements
+        ):
+
+            decomposed = (
+                self.decomposer.decompose(
+                    requirements
+                )
+            )
+
+            for requirement, conditions in zip(
+                requirements,
+                decomposed,
+            ):
+
+                requirement.conditions = (
+                    conditions
+                )
 
         deadlines = (
             self.deadline_deduplicator

@@ -1,54 +1,74 @@
-import type { IssueStatus, Tender, Workspace, WorkStatus } from "./types";
+import type {
+  BidDocument,
+  Issue,
+  IssueInput,
+  IssueUpdate,
+  Requirement,
+  RequirementUpdate,
+  SubmissionCheckResult,
+  Tender,
+  TenderInput,
+  Workspace,
+} from "./types";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api";
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const isForm = options.body instanceof FormData;
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
-      ...(options?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-      ...options?.headers,
+      ...(isForm ? {} : { "Content-Type": "application/json" }),
+      ...options.headers,
     },
   });
+
   if (!response.ok) {
-    const body = await response.json().catch(() => ({ detail: response.statusText }));
-    throw new Error(body.detail ?? "Request failed");
+    const body = await response.json().catch(() => null);
+    const detail = typeof body?.detail === "string" ? body.detail : response.statusText;
+    throw new ApiError(detail || `Request failed (${response.status})`, response.status);
   }
+
   return response.json() as Promise<T>;
 }
+
+const json = (method: string, payload: unknown): RequestInit => ({
+  method,
+  body: JSON.stringify(payload),
+});
 
 export const api = {
   listTenders: () => request<Tender[]>("/tenders"),
 
-  createTender: (payload: { title: string; authority: string; reference_number: string; description: string }) =>
-    request<Tender>("/tenders", { method: "POST", body: JSON.stringify(payload) }),
+  createTender: (payload: TenderInput) => request<Tender>("/tenders", json("POST", payload)),
 
   workspace: (tenderId: number) => request<Workspace>(`/tenders/${tenderId}/workspace`),
 
-  updateRequirement: (
-    tenderId: number,
-    requirementId: number,
-    payload: { owner?: string; work_status?: WorkStatus; due_date?: string | null; comment?: string },
-  ) => request(`/tenders/${tenderId}/requirements/${requirementId}`, {
-    method: "PATCH",
-    body: JSON.stringify(payload),
-  }),
+  updateRequirement: (tenderId: number, requirementId: number, payload: RequirementUpdate) =>
+    request<Requirement>(`/tenders/${tenderId}/requirements/${requirementId}`, json("PATCH", payload)),
 
   uploadBidDocument: (tenderId: number, file: File, documentType: string) => {
     const body = new FormData();
     body.append("file", file);
     body.append("document_type", documentType);
-    return request(`/tenders/${tenderId}/bid-documents`, { method: "POST", body });
+    return request<BidDocument>(`/tenders/${tenderId}/bid-documents`, { method: "POST", body });
   },
 
-  createIssue: (tenderId: number, payload: { requirement_id?: number; title: string; question: string; owner: string }) =>
-    request(`/tenders/${tenderId}/issues`, { method: "POST", body: JSON.stringify(payload) }),
+  createIssue: (tenderId: number, payload: IssueInput) =>
+    request<Issue>(`/tenders/${tenderId}/issues`, json("POST", payload)),
 
-  updateIssue: (tenderId: number, issueId: number, payload: { answer?: string; owner?: string; status?: IssueStatus }) =>
-    request(`/tenders/${tenderId}/issues/${issueId}`, { method: "PATCH", body: JSON.stringify(payload) }),
+  updateIssue: (tenderId: number, issueId: number, payload: IssueUpdate) =>
+    request<Issue>(`/tenders/${tenderId}/issues/${issueId}`, json("PATCH", payload)),
 
   runSubmissionCheck: (tenderId: number) =>
-    request(`/tenders/${tenderId}/submission-check`, { method: "POST" }),
+    request<SubmissionCheckResult>(`/tenders/${tenderId}/submission-check`, { method: "POST" }),
 
   exportUrl: (tenderId: number) => `${API_URL}/tenders/${tenderId}/export.xlsx`,
 };

@@ -14,114 +14,126 @@ from app.product.extraction.requirements import (
     RequirementExtractor,
 )
 
-
-# =========================================================
-# Setup
-# =========================================================
-
-parser = DocumentParser(
-    use_cache=True
-)
-
-document = parser.parse(
-    "data/sample_tender.pdf"
-)
-
-chunker = StructuralChunker()
-
-chunks = chunker.chunk(
-    document
-)
-
-router = LLMRouter()
-
-llm = router.fast(
-    sensitivity=(
-        DataSensitivity.CONFIDENTIAL
-    )
-)
-
-extractor = RequirementExtractor(
-    llm=llm
-)
+# Live LLM script: run with
+#     python -m tests.product.test_requirements
+# It defines no pytest tests, so collecting it never
+# calls an LLM.
 
 
-# =========================================================
-# Extraction
-# =========================================================
+def main() -> None:
 
-requirements = []
 
-for index, chunk in enumerate(
-    chunks,
-    start=1,
-):
+    # =========================================================
+    # Setup
+    # =========================================================
 
-    extracted = extractor.extract(
-        chunk
+    parser = DocumentParser(
+        use_cache=True
     )
 
-    if extracted:
+    document = parser.parse(
+        "data/sample_tender.pdf"
+    )
 
-        print(
-            f"\nChunk {index}: "
-            f"{len(extracted)} requirements"
+    chunker = StructuralChunker()
+
+    chunks = chunker.chunk(
+        document
+    )
+
+    router = LLMRouter()
+
+    llm = router.fast(
+        sensitivity=(
+            DataSensitivity.CONFIDENTIAL
+        )
+    )
+
+    extractor = RequirementExtractor(
+        llm=llm
+    )
+
+
+    # =========================================================
+    # Extraction
+    # =========================================================
+
+    requirements = []
+
+    for index, chunk in enumerate(
+        chunks,
+        start=1,
+    ):
+
+        extracted = extractor.extract(
+            chunk
         )
 
-        for requirement in extracted:
+        if extracted:
 
             print(
-                f"  "
-                f"{requirement.requirement_type.value}"
-                f" | "
-                f"{requirement.category.value}"
-                f" | "
-                f"{requirement.requirement_id}"
-                f" | "
-                f"{requirement.title}"
+                f"\nChunk {index}: "
+                f"{len(extracted)} requirements"
             )
 
-            for source in requirement.sources:
+            for requirement in extracted:
 
                 print(
-                    "    page:",
-                    source.page,
+                    f"  "
+                    f"{requirement.requirement_type.value}"
+                    f" | "
+                    f"{requirement.category.value}"
+                    f" | "
+                    f"{requirement.requirement_id}"
+                    f" | "
+                    f"{requirement.title}"
                 )
 
-                print(
-                    "    evidence:",
-                    source.quote,
-                )
+                for source in requirement.sources:
 
-    requirements.extend(
-        extracted
+                    print(
+                        "    page:",
+                        source.page,
+                    )
+
+                    print(
+                        "    evidence:",
+                        source.quote,
+                    )
+
+        requirements.extend(
+            extracted
+        )
+
+
+    # =========================================================
+    # Results
+    # =========================================================
+
+    print(
+        "\nTOTAL REQUIREMENTS:",
+        len(requirements),
+    )
+
+    assert (
+        len(requirements)
+        > 0
+    )
+
+    assert all(
+        requirement.title.strip()
+        for requirement in requirements
+    )
+
+    assert all(
+        requirement.sources
+        for requirement in requirements
+    )
+
+    print(
+        "\nREQUIREMENT EXTRACTION OK"
     )
 
 
-# =========================================================
-# Results
-# =========================================================
-
-print(
-    "\nTOTAL REQUIREMENTS:",
-    len(requirements),
-)
-
-assert (
-    len(requirements)
-    > 0
-)
-
-assert all(
-    requirement.title.strip()
-    for requirement in requirements
-)
-
-assert all(
-    requirement.sources
-    for requirement in requirements
-)
-
-print(
-    "\nREQUIREMENT EXTRACTION OK"
-)
+if __name__ == "__main__":
+    main()

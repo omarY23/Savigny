@@ -1,5 +1,6 @@
 # app/llm/providers/api.py
 
+import logging
 from copy import deepcopy
 from typing import Type, TypeVar
 
@@ -13,6 +14,11 @@ from pydantic import (
 from app.core.config import settings
 from app.llm.base import LLMProvider
 from app.llm.cache import LLMCache
+
+
+logger = logging.getLogger(
+    __name__
+)
 
 
 T = TypeVar(
@@ -138,6 +144,8 @@ def _prepare_strict_schema(
     )
 
     return schema
+
+
 class APIProvider(
     LLMProvider,
 ):
@@ -244,9 +252,7 @@ class APIProvider(
                 ),
                 system=system,
                 prompt=prompt,
-                schema_name=(
-                    schema.__name__
-                ),
+                schema=schema,
                 strict_schema=(
                     strict_schema
                 ),
@@ -267,10 +273,11 @@ class APIProvider(
 
             if cached is not None:
 
-                print(
-                    "[LLM CACHE HIT] "
-                    f"{self.provider_name} "
-                    f"{self.model_name}"
+                logger.debug(
+                    "LLM cache hit: %s %s %s",
+                    self.provider_name,
+                    self.model_name,
+                    schema.__name__,
                 )
 
                 return cached
@@ -292,39 +299,26 @@ class APIProvider(
                 )
             )
 
-            response_format = {
-                "type": "json_schema",
-                "json_schema": {
-                    "name": (
-                        schema
-                        .__name__
-                        .lower()
-                    ),
-                    "strict": True,
-                    "schema": (
-                        api_schema
-                    ),
-                },
-            }
-
         else:
 
             # Still use structured output, but allow the
             # provider's best-effort schema mode.
-            response_format = {
-                "type": "json_schema",
-                "json_schema": {
-                    "name": (
-                        schema
-                        .__name__
-                        .lower()
-                    ),
-                    "strict": False,
-                    "schema": (
-                        raw_schema
-                    ),
-                },
-            }
+            api_schema = raw_schema
+
+        response_format = {
+            "type": "json_schema",
+            "json_schema": {
+                "name": (
+                    schema
+                    .__name__
+                    .lower()
+                ),
+                "strict": strict_schema,
+                "schema": (
+                    api_schema
+                ),
+            },
+        }
 
         # =================================================
         # Request
@@ -390,36 +384,22 @@ class APIProvider(
 
             content = ""
 
+            # Metadata only: no prompt or output content.
+            logger.info(
+                "External LLM request: provider=%s "
+                "model=%s schema=%s strict=%s "
+                "prompt_chars=%d attempt=%d/%d",
+                self.provider_name,
+                self.model_name,
+                schema.__name__,
+                strict_schema,
+                len(prompt),
+                attempt + 1,
+                total_attempts,
+            )
+
             try:
-                print(
-                    "\n[API REQUEST]"
-                )
 
-                print(
-                    "Model:",
-                    self._model,
-                )
-
-                print(
-                    "Strict:",
-                    strict_schema,
-                )
-
-                print(
-                    "Max completion tokens:",
-                    settings.llm_max_output_tokens,
-                )
-
-                print(
-                    "Schema:",
-                    schema.__name__,
-                )
-
-                print(
-                    "Prompt chars:",
-                    len(prompt),
-                )
-                
                 response = (
                     httpx.post(
                         url,
@@ -431,43 +411,26 @@ class APIProvider(
                     )
                 )
 
-                # -----------------------------------------
-                # Better API error reporting
-                # -----------------------------------------
-
                 if (
                     response.status_code
                     >= 400
                 ):
 
-                    print(
-                        "\n"
-                        "[APIProvider] "
-                        "HTTP error"
-                    )
-
-                    print(
-                        "Status:",
+                    logger.warning(
+                        "External LLM HTTP error: "
+                        "provider=%s model=%s status=%d",
+                        self.provider_name,
+                        self.model_name,
                         response.status_code,
                     )
 
-                    print(
-                        "Provider:",
-                        self.provider_name,
-                    )
-
-                    print(
-                        "Model:",
-                        self.model_name,
-                    )
-
-                    print(
-                        "\nResponse body:"
-                    )
-
-                    print(
-                        response.text[:4000]
-                    )
+                    # Provider error bodies can echo the
+                    # generated (confidential) content.
+                    if settings.llm_log_content:
+                        logger.debug(
+                            "Provider error body: %s",
+                            response.text[:4000],
+                        )
 
                     response.raise_for_status()
 
@@ -518,48 +481,37 @@ class APIProvider(
 
                 last_error = exc
 
-                print(
-                    "\n"
-                    "[APIProvider] "
-                    "Request/output error "
-                    f"on attempt "
-                    f"{attempt + 1}/"
-                    f"{total_attempts}"
-                )
-
-                print(
-                    "Provider:",
+                # Exception messages (notably pydantic
+                # validation errors) quote input values,
+                # so only the type is logged by default.
+                logger.warning(
+                    "External LLM output rejected: "
+                    "provider=%s model=%s attempt=%d/%d "
+                    "error=%s",
                     self.provider_name,
-                )
-
-                print(
-                    "Model:",
                     self.model_name,
+                    attempt + 1,
+                    total_attempts,
+                    type(exc).__name__,
                 )
 
-                print(
-                    "Error:",
-                    exc,
-                )
+                if settings.llm_log_content:
 
-                if content:
-
-                    print(
-                        "\n"
-                        "Model output preview:"
+                    logger.debug(
+                        "Error detail: %s",
+                        exc,
                     )
 
-                    print(
-                        content[:1500]
-                    )
-
-                    print(
-                        "\n"
-                        "--- END PREVIEW ---"
-                    )
+                    if content:
+                        logger.debug(
+                            "Model output preview: %s",
+                            content[:1500],
+                        )
 
         raise RuntimeError(
             "External LLM failed to "
             "produce valid structured "
-            "output."
+            f"output after {total_attempts} "
+            f"attempt(s) "
+            f"({type(last_error).__name__})."
         ) from last_error

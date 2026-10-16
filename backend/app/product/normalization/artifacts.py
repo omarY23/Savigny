@@ -1,136 +1,85 @@
 # app/product/normalization/artifacts.py
 
+"""
+Deterministic normalization of reviewed artifact
+candidates.
+
+Every artifact must be grounded: its evidence anchor has
+to occur in the source chunk. The evidence quote is the
+enclosing sentence (or table row) of the anchor, taken
+from the source, with exact page/block provenance.
+
+Identifiers are only kept when the evidence states them.
+"""
+
 from app.documents.models import (
     DocumentChunk,
 )
 
+from app.product.grounding import (
+    ground,
+    ground_with_context,
+    identifier_in_text,
+    normalize_identifier,
+)
 from app.product.models.artifacts import (
     RawArtifact,
     RequiredArtifact,
 )
 
 
-def _normalize_whitespace(
-    value: str,
-) -> str:
+def _clean(
+    value: str | None,
+) -> str | None:
 
-    return " ".join(
-        value.strip().split()
-    )
-
-
-def _find_casefold(
-    value: str,
-    source: str,
-) -> tuple[int, int] | None:
-
-    value_folded = (
-        value.casefold()
-    )
-
-    source_folded = (
-        source.casefold()
-    )
-
-    start = (
-        source_folded.find(
-            value_folded
-        )
-    )
-
-    if start < 0:
+    if value is None:
         return None
 
-    return (
-        start,
-        start + len(value),
+    value = " ".join(
+        value.split()
     )
 
+    return value or None
 
-def _local_context(
-    source: str,
-    start: int,
-    end: int,
-) -> str:
 
-    left_newline = (
-        source.rfind(
-            "\n",
-            0,
-            start,
-        )
+def source_name(
+    name: str | None,
+    chunk: DocumentChunk,
+) -> str | None:
+    """
+    The artifact name as written in the source when the
+    model's name occurs there; otherwise the cleaned model
+    name. Prevents silent re-casing/re-spelling of names
+    that are present verbatim.
+    """
+
+    name = _clean(name)
+
+    if not name:
+        return None
+
+    grounded = ground(
+        name,
+        chunk,
     )
 
-    left_period = (
-        source.rfind(
-            ".",
-            0,
-            start,
-        )
-    )
+    if grounded is None:
+        return name
 
-    left = max(
-        left_newline,
-        left_period,
-    )
+    text = chunk.text
+    start = grounded.span.start
+    end = grounded.span.end
 
-    if left < 0:
-        left = 0
-    else:
-        left += 1
+    # Only adopt the source spelling for a whole-word
+    # match ("Plan" must not resolve inside "Projektplan").
+    if (
+        (start > 0 and text[start - 1].isalnum())
+        or (end < len(text) and text[end].isalnum())
+    ):
+        return name
 
-    right_candidates = []
-
-    newline = source.find(
-        "\n",
-        end,
-    )
-
-    period = source.find(
-        ".",
-        end,
-    )
-
-    if newline >= 0:
-        right_candidates.append(
-            newline
-        )
-
-    if period >= 0:
-        right_candidates.append(
-            period + 1
-        )
-
-    if right_candidates:
-
-        right = min(
-            right_candidates
-        )
-
-    else:
-
-        right = len(
-            source
-        )
-
-    return (
-        _normalize_whitespace(
-            source[left:right]
-        )
-    )
-
-
-def _grounded(
-    value: str | None,
-    evidence: str,
-) -> bool:
-
-    if not value:
-        return True
-
-    return (
-        value.casefold()
-        in evidence.casefold()
+    return " ".join(
+        grounded.text.split()
     )
 
 
@@ -140,76 +89,57 @@ def normalize_artifact(
     chunk: DocumentChunk,
 ) -> RequiredArtifact | None:
 
-    anchor = (
-        raw.evidence_anchor
-        or ""
-    ).strip()
-
-    if not anchor:
-        return None
-
-    span = _find_casefold(
-        anchor,
-        chunk.text,
+    evidence = ground_with_context(
+        raw.evidence_anchor,
+        chunk,
     )
 
-    if span is None:
+    if evidence is None:
         return None
 
-    quote = _local_context(
-        chunk.text,
-        span[0],
-        span[1],
+    name = source_name(
+        raw.name,
+        chunk,
     )
-
-    if not quote:
-        return None
-
-    name = (
-        raw.name
-        or ""
-    ).strip()
 
     if not name:
         return None
 
-    artifact_id = (
-        raw.artifact_id.strip()
-        if raw.artifact_id
-        else None
+    artifact_id = _clean(
+        raw.artifact_id
     )
 
-    source_requirement_id = (
-        raw
-        .source_requirement_id
-        .strip()
-        if raw.source_requirement_id
-        else None
+    source_requirement_id = _clean(
+        raw.source_requirement_id
     )
 
-    if not _grounded(
+    if not identifier_in_text(
         artifact_id,
-        quote,
+        evidence.text,
     ):
         artifact_id = None
 
-    if not _grounded(
+    if not identifier_in_text(
         source_requirement_id,
-        quote,
+        evidence.text,
     ):
         source_requirement_id = None
 
+    # A requirement / clause number is not an artifact id.
+    if (
+        artifact_id
+        and normalize_identifier(artifact_id)
+        == normalize_identifier(
+            source_requirement_id
+        )
+    ):
+        artifact_id = None
+
     condition = (
-        raw.condition.strip()
-        if raw.condition
+        _clean(raw.condition)
+        if raw.requirement_type == "conditional"
         else None
     )
-
-    if (
-        raw.requirement_type
-        != "conditional"
-    ):
-        condition = None
 
     return RequiredArtifact(
         artifact_id=artifact_id,
@@ -217,22 +147,21 @@ def normalize_artifact(
             source_requirement_id
         ),
         name=name,
-        artifact_type=(
-            raw.artifact_type
-        ),
-        delivery_stage=(
-            raw.delivery_stage
-        ),
+        artifact_type=raw.artifact_type,
+        delivery_stage=raw.delivery_stage,
         requirement_type=(
             raw.requirement_type
         ),
         condition=condition,
         source_quotes=[
-            quote
+            evidence.text
         ],
-        page=chunk.page,
-        block_ids=(
-            chunk.block_ids
+        page=evidence.source.page,
+        block_ids=list(
+            evidence.source.block_ids
         ),
+        sources=[
+            evidence.source
+        ],
         parsed_ok=True,
     )
