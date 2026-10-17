@@ -13,7 +13,7 @@ type StatusFilter = "ALL" | CheckStatus;
 type RowState = { id: number; state: "saving" | "saved" } | null;
 
 export function Requirements({ workspace, refresh, openRequirement }: PageProps) {
-  const { t } = useI18n();
+  const { t, tx } = useI18n();
   const toast = useToast();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("ALL");
@@ -102,7 +102,7 @@ export function Requirements({ workspace, refresh, openRequirement }: PageProps)
           <option value="ALL">{t("requirements.allCategories")}</option>
           {categories.map((value) => (
             <option key={value} value={value}>
-              {value}
+              {tx(`category.${value}`, value)}
             </option>
           ))}
         </select>
@@ -175,7 +175,7 @@ function RequirementRow({
       <div className="req-main" role="cell">
         <div className="req-id">
           <span className="mono">{item.external_id}</span>
-          <span className="chip">{item.category}</span>
+          <span className="chip">{tx(`category.${item.category}`, item.category)}</span>
           {item.mandatory && <span className="chip chip-danger">{t("common.mandatory")}</span>}
         </div>
         <p>{item.text}</p>

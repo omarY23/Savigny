@@ -1,14 +1,19 @@
 import { CalendarClock, Flag } from "lucide-react";
 import { Fragment } from "react";
 
-import { EmptyState, PageHeader, stagger } from "../components/ui";
+import { EmptyState, Panel, PageHeader, stagger } from "../components/ui";
 import { useI18n } from "../i18n";
 import { dateParts, daysUntil, formatDate, formatTime, humanize, normalizeKind, relativeDays, urgency } from "../lib/format";
 import type { PageProps } from "./types";
 
 export function Deadlines({ workspace }: PageProps) {
   const { t, tx, locale } = useI18n();
-  const deadlines = [...workspace.deadlines].sort((a, b) => a.due_at.localeCompare(b.due_at));
+  type Dated = (typeof workspace.deadlines)[number] & { due_at: string };
+  const deadlines = workspace.deadlines
+    .filter((item): item is Dated => item.due_at !== null)
+    .sort((a, b) => a.due_at.localeCompare(b.due_at));
+  // Relative ("20 working days after award") or unparsed: no date to plot.
+  const undated = workspace.deadlines.filter((item) => item.due_at === null);
   // The "today" divider sits before the first deadline that has not passed.
   const todayIndex = deadlines.findIndex((item) => daysUntil(item.due_at) >= 0);
 
@@ -74,6 +79,31 @@ export function Deadlines({ workspace }: PageProps) {
           </ol>
         )}
       </section>
+
+      {undated.length > 0 && (
+        <Panel title={t("deadlines.relative")} index={deadlines.length + 3}>
+          <p className="muted panel-hint">{t("deadlines.relativeLead")}</p>
+          <ul className="file-list">
+            {undated.map((item) => {
+              const kind = normalizeKind(item.kind);
+              return (
+                <li key={item.id} className="relative-deadline">
+                  <span className="file-icon" aria-hidden="true">
+                    <CalendarClock size={18} />
+                  </span>
+                  <span className="file-text">
+                    <span className="eyebrow">{tx(`deadlines.kind.${kind}`, humanize(kind))}</span>
+                    <strong>{item.label}</strong>
+                    <small>
+                      „{item.raw_expression}“{item.page != null && ` · ${t("common.page", { n: item.page })}`}
+                    </small>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
     </>
   );
 }

@@ -1,6 +1,7 @@
 # app/llm/providers/api.py
 
 import logging
+import time
 from copy import deepcopy
 from typing import Type, TypeVar
 
@@ -214,6 +215,97 @@ class APIProvider(
         return True
 
     # =====================================================
+    # Schema repair
+    # =====================================================
+
+    @staticmethod
+    def _schema_feedback(
+        response: httpx.Response,
+    ) -> list[dict] | None:
+        """
+        For a provider-side schema rejection, the follow-up
+        messages that show the model its invalid output and
+        the validation error.
+        """
+
+        if response.status_code != 400:
+            return None
+
+        try:
+            error = response.json().get("error", {})
+        except ValueError:
+            return None
+
+        if error.get("code") != "json_validate_failed":
+            return None
+
+        return [
+            {
+                "role": "assistant",
+                "content": error.get("failed_generation", ""),
+            },
+            {
+                "role": "user",
+                "content": (
+                    "That output does not match the schema: "
+                    f"{error.get('message', '')} "
+                    "Return the complete corrected JSON, using "
+                    "only allowed values."
+                ),
+            },
+        ]
+
+    # =====================================================
+    # Rate limits
+    # =====================================================
+
+    def _post_with_rate_limit(
+        self,
+        url: str,
+        headers: dict,
+        payload: dict,
+    ) -> httpx.Response:
+        """
+        POST, waiting out HTTP 429 responses. Rate limiting is
+        not an output failure, so it does not use up retries.
+        """
+
+        waited = 0.0
+
+        while True:
+
+            response = httpx.post(
+                url,
+                headers=headers,
+                json=payload,
+                timeout=self._timeout,
+            )
+
+            if response.status_code != 429:
+                return response
+
+            try:
+                delay = float(
+                    response.headers.get("retry-after", "")
+                )
+            except ValueError:
+                delay = 10.0
+
+            delay = min(max(delay, 1.0), 60.0)
+
+            if waited + delay > settings.external_rate_limit_wait_seconds:
+                return response
+
+            logger.info(
+                "Rate limited by %s; waiting %.0fs",
+                self.provider_name,
+                delay,
+            )
+
+            time.sleep(delay)
+            waited += delay
+
+    # =====================================================
     # Structured generation
     # =====================================================
 
@@ -348,12 +440,17 @@ class APIProvider(
             ),
             "max_completion_tokens": (
                 settings
-                .llm_max_output_tokens
+                .external_max_output_tokens
             ),
             "response_format": (
                 response_format
             ),
         }
+
+        if "gpt-oss" in self._model and settings.external_reasoning_effort:
+            payload["reasoning_effort"] = (
+                settings.external_reasoning_effort
+            )
 
         headers = {
             "Authorization": (
@@ -400,16 +497,20 @@ class APIProvider(
 
             try:
 
-                response = (
-                    httpx.post(
-                        url,
-                        headers=headers,
-                        json=payload,
-                        timeout=(
-                            self._timeout
-                        ),
-                    )
+                response = self._post_with_rate_limit(
+                    url,
+                    headers,
+                    payload,
                 )
+
+                feedback = self._schema_feedback(
+                    response
+                )
+
+                if feedback is not None:
+                    # Let the model correct its own invalid output
+                    # instead of repeating it at temperature 0.
+                    payload["messages"] = payload["messages"][:2] + feedback
 
                 if (
                     response.status_code

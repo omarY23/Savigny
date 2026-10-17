@@ -1,8 +1,9 @@
 import { AlertTriangle, RotateCw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { api, ApiError } from "./api";
+import { api } from "./api";
 import { CreateTenderDialog } from "./components/CreateTenderDialog";
+import { isAnalysing } from "./components/TenderDocuments";
 import { Layout } from "./components/Layout";
 import { RequirementDrawer } from "./components/RequirementDrawer";
 import { ToastProvider, useToast } from "./components/Toast";
@@ -18,14 +19,14 @@ import { Submission } from "./pages/Submission";
 import { VIEWS, type Tender, type TenderInput, type View, type Workspace } from "./types";
 
 const TENDER_KEY = "bidready.tender";
-const DEFAULT_TENDER_ID = Number(import.meta.env.VITE_TENDER_ID ?? 1);
+const POLL_MS = 3000;
 
-function readTenderId(): number {
+function readStoredTenderId(): number | null {
   try {
     const stored = Number(window.localStorage.getItem(TENDER_KEY));
-    return Number.isInteger(stored) && stored > 0 ? stored : DEFAULT_TENDER_ID;
+    return Number.isInteger(stored) && stored > 0 ? stored : null;
   } catch {
-    return DEFAULT_TENDER_ID;
+    return null;
   }
 }
 
@@ -75,43 +76,55 @@ function Workbench() {
   const { t } = useI18n();
   const toast = useToast();
   const [view, navigate] = useHashView();
-  const [tenderId, setTenderId] = useState(readTenderId);
-  const [tenders, setTenders] = useState<Tender[]>([]);
+  const [tenders, setTenders] = useState<Tender[] | null>(null);
+  const [tenderId, setTenderId] = useState<number | null>(null);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [error, setError] = useState("");
   const [openRequirementId, setOpenRequirementId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
 
+  const loadTenders = useCallback(async () => {
+    try {
+      const list = await api.listTenders();
+      setTenders(list);
+      setError("");
+      // Keep the remembered tender if it still exists, else the newest one.
+      setTenderId((current) => {
+        const wanted = current ?? readStoredTenderId();
+        return list.some((item) => item.id === wanted) ? wanted : (list[0]?.id ?? null);
+      });
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : String(caught));
+    }
+  }, []);
+
   const refresh = useCallback(async () => {
+    if (tenderId == null) return;
     try {
       setWorkspace(await api.workspace(tenderId));
       setError("");
     } catch (caught) {
-      // A remembered tender may have been deleted: fall back to the default.
-      if (caught instanceof ApiError && caught.status === 404 && tenderId !== DEFAULT_TENDER_ID) {
-        setTenderId(DEFAULT_TENDER_ID);
-        storeTenderId(DEFAULT_TENDER_ID);
-        return;
-      }
       setError(caught instanceof Error ? caught.message : String(caught));
     }
   }, [tenderId]);
 
-  const loadTenders = useCallback(async () => {
-    try {
-      setTenders(await api.listTenders());
-    } catch {
-      // The switcher is optional; the workspace itself reports errors.
-    }
-  }, []);
+  useEffect(() => {
+    void loadTenders();
+  }, [loadTenders]);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
+  // While a tender document is being analysed, refresh until it finishes.
+  const analysing =
+    (workspace?.tender_documents.some(isAnalysing) ?? false) ||
+    ["pending", "running"].includes(workspace?.bid_analysis?.status ?? "");
   useEffect(() => {
-    void loadTenders();
-  }, [loadTenders]);
+    if (!analysing) return;
+    const timer = window.setInterval(() => void refresh(), POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [analysing, refresh]);
 
   const selectTender = useCallback(
     (id: number) => {
@@ -125,11 +138,12 @@ function Workbench() {
   );
 
   const createTender = useCallback(
-    async (payload: TenderInput) => {
+    async (payload: TenderInput, file: File | null) => {
       try {
         const tender = await api.createTender(payload);
+        if (file) await api.uploadTenderDocument(tender.id, file);
         setCreating(false);
-        toast.success(t("create.done"));
+        toast.success(file ? t("analysis.started", { name: file.name }) : t("create.done"));
         await loadTenders();
         selectTender(tender.id);
       } catch (caught) {
@@ -152,7 +166,8 @@ function Workbench() {
   }, [workspace]);
 
   const submissionDeadline = useMemo(
-    () => workspace?.deadlines.find((item) => normalizeKind(item.kind) === "submission") ?? null,
+    () =>
+      workspace?.deadlines.find((item) => item.due_at && normalizeKind(item.kind) === "submission") ?? null,
     [workspace],
   );
 
@@ -162,10 +177,23 @@ function Workbench() {
         <AlertTriangle size={28} aria-hidden="true" />
         <h1>{t("state.unavailable")}</h1>
         <p>{error}</p>
-        <button type="button" className="button primary" onClick={() => void refresh()}>
+        <button type="button" className="button primary" onClick={() => void loadTenders()}>
           <RotateCw size={16} aria-hidden="true" />
           {t("state.retry")}
         </button>
+      </div>
+    );
+  }
+
+  if (tenders !== null && tenders.length === 0) {
+    return (
+      <div className="state-screen onboarding">
+        <h1>{t("onboarding.title")}</h1>
+        <p>{t("onboarding.lead")}</p>
+        <button type="button" className="button primary" onClick={() => setCreating(true)}>
+          {t("shell.newTender")}
+        </button>
+        <CreateTenderDialog open={creating} onClose={() => setCreating(false)} onCreate={createTender} />
       </div>
     );
   }
@@ -185,7 +213,7 @@ function Workbench() {
   return (
     <Layout
       tender={workspace.tender}
-      tenders={tenders}
+      tenders={tenders ?? []}
       view={view}
       counts={counts}
       submissionDeadline={submissionDeadline}

@@ -7,7 +7,7 @@ import { Overlay } from "./Overlay";
 interface Props {
   open: boolean;
   onClose: () => void;
-  onCreate: (payload: TenderInput) => Promise<void>;
+  onCreate: (payload: TenderInput, file: File | null) => Promise<void>;
 }
 
 const EMPTY: TenderInput = { title: "", authority: "", reference_number: "", description: "" };
@@ -15,6 +15,7 @@ const EMPTY: TenderInput = { title: "", authority: "", reference_number: "", des
 export function CreateTenderDialog({ open, onClose, onCreate }: Props) {
   const { t } = useI18n();
   const [form, setForm] = useState<TenderInput>(EMPTY);
+  const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
   const field = (name: keyof TenderInput) => ({
@@ -27,8 +28,9 @@ export function CreateTenderDialog({ open, onClose, onCreate }: Props) {
     event.preventDefault();
     setSaving(true);
     try {
-      await onCreate({ ...form, title: form.title.trim() });
+      await onCreate({ ...form, title: form.title.trim() }, file);
       setForm(EMPTY);
+      setFile(null);
     } finally {
       setSaving(false);
     }
@@ -61,6 +63,11 @@ export function CreateTenderDialog({ open, onClose, onCreate }: Props) {
         <label>
           {t("create.description")}
           <textarea rows={3} {...field("description")} />
+        </label>
+        <label>
+          {t("create.file")}
+          <input type="file" accept=".pdf,application/pdf" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+          <small className="muted">{t("create.fileHint")}</small>
         </label>
         <div className="form-actions">
           <button type="button" className="button ghost" onClick={onClose}>

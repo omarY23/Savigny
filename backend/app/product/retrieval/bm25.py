@@ -14,6 +14,11 @@ _TOKEN = re.compile(
     r"\w+"
 )
 
+# Words shorter than this are mostly function words in any
+# language; they do not make a passage relevant on their own.
+MIN_CONTENT_TOKEN = 4
+MIN_SHARED_TERMS = 2
+
 
 @dataclass
 class RetrievalResult:
@@ -38,6 +43,11 @@ class BM25Retriever:
                 chunk.text
             )
             for chunk in chunks
+        ]
+
+        self.vocabularies = [
+            set(tokens)
+            for tokens in self.tokenized
         ]
 
         self.index = (
@@ -88,12 +98,26 @@ class BM25Retriever:
 
         results = []
 
-        # A chunk sharing no informative term with the
-        # query scores <= 0; it is not potential evidence.
+        # Candidates must share content words with the query. BM25 only
+        # ranks them: its IDF is degenerate for tiny corpora (a one-page
+        # bid document), where even a perfect match can score <= 0.
+        query_terms = {
+            token
+            for token in self._tokenize(query)
+            if len(token) >= MIN_CONTENT_TOKEN
+        }
+        # Short queries: one shared content word; sentences: two.
+        needed = (
+            min(1, len(query_terms))
+            if len(query_terms) <= 3
+            else MIN_SHARED_TERMS
+        )
+
         relevant = [
             (index, score)
             for index, score in ranked
-            if score > 0
+            if needed
+            and len(query_terms & self.vocabularies[index]) >= needed
         ]
 
         for index, score in (

@@ -2,6 +2,8 @@
 
 from functools import lru_cache
 
+from app.core.config import settings
+
 from app.documents import (
     DocumentParser,
     StructuralChunker,
@@ -11,6 +13,10 @@ from app.llm import (
     DataSensitivity,
     LLMPolicy,
     LLMRouter,
+)
+
+from app.product.compliance.assessor import (
+    BidAssessor,
 )
 
 from app.product import (
@@ -28,18 +34,20 @@ def get_llm_policy() -> LLMPolicy:
     """
     Default security policy.
 
-    External inference is allowed only for public
-    documents.
-
-    Internal, confidential and restricted information
-    remains local/private.
+    By default external inference is allowed only for
+    public data. LLM_EXTERNAL_MAX_SENSITIVITY raises the
+    ceiling explicitly (see core/config.py).
     """
 
+    levels = ["public", "internal", "confidential", "restricted"]
+    ceiling = settings.llm_external_max_sensitivity.lower()
+    allowed = levels[: levels.index(ceiling) + 1] if ceiling in levels else ["public"]
+
     return LLMPolicy(
-        allow_external_public=True,
-        allow_external_internal=False,
-        allow_external_confidential=False,
-        allow_external_restricted=False,
+        allow_external_public="public" in allowed,
+        allow_external_internal="internal" in allowed,
+        allow_external_confidential="confidential" in allowed,
+        allow_external_restricted="restricted" in allowed,
     )
 
 
@@ -100,6 +108,10 @@ def get_tender_analyzer() -> TenderAnalyzer:
 
     Therefore future external providers cannot be used
     unless the routing policy explicitly permits them.
+
+    Requirement decomposition produces compliance
+    sub-checks; it belongs to the compliance stage and is
+    skipped for tender-side extraction.
     """
 
     return TenderAnalyzer(
@@ -109,7 +121,28 @@ def get_tender_analyzer() -> TenderAnalyzer:
         sensitivity=(
             DataSensitivity.CONFIDENTIAL
         ),
+        allow_external=settings.llm_allow_external,
         chunker=(
             get_structural_chunker()
         ),
+        decompose=False,
+    )
+
+# =========================================================
+# Bid compliance
+# =========================================================
+
+
+@lru_cache
+def get_bid_assessor() -> BidAssessor:
+    """
+    Bid documents are confidential bidder data: local
+    unless external processing is explicitly enabled.
+    """
+
+    return BidAssessor(
+        llm=get_llm_router().fast(
+            sensitivity=DataSensitivity.CONFIDENTIAL,
+            allow_external=settings.llm_allow_external,
+        )
     )

@@ -2,6 +2,7 @@ import { FileText, PenLine, UploadCloud, X } from "lucide-react";
 import { useRef, useState, type DragEvent, type FormEvent } from "react";
 
 import { api } from "../api";
+import { BidAnalysisStatus, TenderDocumentsPanel } from "../components/TenderDocuments";
 import { useToast } from "../components/Toast";
 import { EmptyState, Panel, PageHeader, StatusBadge, stagger } from "../components/ui";
 import { useI18n } from "../i18n";
@@ -11,7 +12,7 @@ import type { PageProps } from "./types";
 /** Stored values stay stable (English); labels are translated. */
 const DOCUMENT_TYPES = ["Supporting evidence", "Certificate", "Reference projects", "Declaration form", "Pricing"];
 
-const ACCEPT = ".pdf,.docx,.xlsx,application/pdf";
+const ACCEPT = ".pdf,application/pdf";
 
 export function Documents({ workspace, refresh }: PageProps) {
   const { t, tx, locale } = useI18n();
@@ -52,6 +53,8 @@ export function Documents({ workspace, refresh }: PageProps) {
   return (
     <>
       <PageHeader eyebrow={t("documents.eyebrow")} title={t("documents.title")} lead={t("documents.lead")} />
+
+      <TenderDocumentsPanel workspace={workspace} refresh={refresh} />
 
       <form className="upload reveal" style={stagger(1)} onSubmit={upload}>
         <div
@@ -117,6 +120,8 @@ export function Documents({ workspace, refresh }: PageProps) {
           </button>
         </div>
       </form>
+
+      <BidAnalysisStatus workspace={workspace} refresh={refresh} />
 
       <Panel title={t("documents.required")} index={2} className="table-panel">
         {workspace.required_documents.length === 0 ? (

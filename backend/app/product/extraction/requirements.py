@@ -70,17 +70,23 @@ Rules:
    source explicitly requires a distinct document or
    deliverable artifact.
 
-8. evidence_anchor must be a short exact quotation from
+8. requirement_type is one of: required, optional,
+   conditional. category is one of: administrative,
+   financial, legal, technical, security, experience,
+   staffing, commercial, delivery, other (use other when
+   nothing fits).
+
+9. evidence_anchor must be a short exact quotation from
    the source that contains the substantive requirement.
 
-9. An identifier alone is not sufficient as
+10. An identifier alone is not sufficient as
    evidence_anchor.
 
-10. Do not use headings alone as requirements.
+11. Do not use headings alone as requirements.
 
-11. Do not merge unrelated requirements.
+12. Do not merge unrelated requirements.
 
-12. Return each explicit requirement only once.
+13. Return each explicit requirement only once.
 
 If none exist return:
 

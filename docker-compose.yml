@@ -5,6 +5,8 @@ services:
       DATABASE_URL: sqlite:////data/tender_workspace.db
       UPLOAD_DIR: /data/uploads
       CORS_ORIGINS: http://localhost:5173
+      # The analysis engine (backend/) runs on the host next to Ollama.
+      ANALYSIS_URL: http://host.docker.internal:8001
     volumes:
       - tender-data:/data
     ports:

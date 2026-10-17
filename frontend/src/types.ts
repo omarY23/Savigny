@@ -111,8 +111,34 @@ export interface TenderDeadline {
   id: number;
   kind: string;
   label: string;
-  due_at: string;
+  /** null for relative or unparsed deadlines; see raw_expression. */
+  due_at: string | null;
+  temporal_kind: "absolute" | "range" | "relative";
+  raw_expression: string;
+  page: number | null;
   source_section: string;
+}
+
+export type AnalysisStatus = "pending" | "running" | "done" | "failed";
+
+export interface TenderDocument {
+  id: number;
+  filename: string;
+  uploaded_at: string;
+  analysis_status: AnalysisStatus;
+  analysis_done: number;
+  analysis_total: number;
+  analysis_error: string;
+  analyzed_at: string | null;
+}
+
+export interface BidAnalysisRun {
+  id: number;
+  status: AnalysisStatus;
+  progress_done: number;
+  progress_total: number;
+  error: string;
+  created_at: string;
 }
 
 export interface BidDocument {
@@ -173,6 +199,8 @@ export interface Workspace {
   bid_documents: BidDocument[];
   issues: Issue[];
   forms: TenderForm[];
+  tender_documents: TenderDocument[];
+  bid_analysis: BidAnalysisRun | null;
   submission: {
     readiness: number;
     blockers: Finding[];

@@ -20,32 +20,38 @@ React UI -> tender-workspace API -> SQLite
 
 ## Quick start
 
-### Workspace API
+The UI shows only data extracted from uploaded tender PDFs (no demo seed).
+Three services run side by side:
 
 ```bash
-cd tender-workspace
-python -m venv .venv
-.venv/Scripts/activate          # Windows; use `source .venv/bin/activate` elsewhere
+# 1. Local LLM (once): https://ollama.com, then
+ollama pull qwen2.5:3b
+
+# 2. Analysis engine (extracts requirements, deadlines, forms)
+cd backend
+python -m venv .venv && .venv/Scripts/activate
 pip install -r requirements.txt
-python -m app.seed              # demo tender with ID 1
-uvicorn app.main:app --reload --port 8000
-```
+uvicorn app.main:app --port 8001
 
-### Frontend
+# 3. Workspace API (stores tenders, runs analyses via the engine)
+cd tender-workspace
+python -m venv .venv && .venv/Scripts/activate
+pip install -r requirements.txt
+ANALYSIS_URL=http://localhost:8001 uvicorn app.main:app --port 8000
 
-```bash
+# 4. Frontend
 cd frontend
 npm ci
 npm run dev                     # http://localhost:5173
 ```
 
-Set `VITE_API_URL` if the API is not on `http://localhost:8000/api`.
+Create a tender in the UI and attach the tender PDF (e.g.
+`backend/data/sample_tender.pdf`). The analysis runs locally and the
+requirements, deadlines and forms appear when it finishes; progress is shown
+under **Unterlagen**. On a CPU-only machine a full run takes several minutes;
+LLM results are cached, so re-analysing the same PDF is fast.
 
-### Docker
-
-```bash
-docker compose up --build       # UI on http://localhost:5173, API on :8000
-```
+Set `VITE_API_URL` if the workspace API is not on `http://localhost:8000/api`.
 
 ## Tests
 

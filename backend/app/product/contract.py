@@ -212,46 +212,51 @@ def _contract_datetime(
     return value.astimezone(timezone.utc).replace(tzinfo=None)
 
 
-def deadline_to_contract(
+def deadline_due_at(
     deadline: TenderDeadline,
-) -> dict | None:
-    """Map a deadline to Person 2's DeadlineIn shape.
-
-    DeadlineIn needs one concrete due_at, so only parsed absolute deadlines
-    (their moment) and parsed ranges (their end) can be mapped. Relative and
-    unparsed deadlines return None; see unmappable_deadlines().
-    """
+) -> datetime | None:
+    """The one concrete moment of a deadline: an absolute date, or the
+    end of a range. Relative and unparsed deadlines have none."""
 
     if not deadline.parsed_ok:
         return None
 
-    if (
-        deadline.temporal_kind == "absolute"
-        and deadline.date is not None
-    ):
-        due_at = deadline.date
-        label = deadline.title
+    if deadline.temporal_kind == "absolute":
+        return deadline.date
 
-        if deadline.timezone:
-            label = f"{deadline.title} ({deadline.timezone})"
+    if deadline.temporal_kind == "range":
+        return deadline.end_date
 
-    elif (
-        deadline.temporal_kind == "range"
-        and deadline.end_date is not None
-    ):
-        due_at = deadline.end_date
-        label = (
-            f"{deadline.title} "
-            f"({deadline.raw_temporal_expression})"
-        )
+    return None
 
-    else:
-        return None
+
+def deadline_to_contract(
+    deadline: TenderDeadline,
+) -> dict:
+    """Map a deadline to Person 2's DeadlineIn shape.
+
+    Every deadline is sent. Those without a concrete moment (relative,
+    unparsed) carry due_at=None and their verbatim expression, so they are
+    shown for review instead of disappearing.
+    """
+
+    due_at = deadline_due_at(deadline)
+
+    label = deadline.title
+
+    if deadline.temporal_kind == "range" and due_at is not None:
+        label = f"{deadline.title} ({deadline.raw_temporal_expression})"
+
+    elif deadline.timezone and due_at is not None:
+        label = f"{deadline.title} ({deadline.timezone})"
 
     return {
         "kind": deadline.deadline_type,
         "label": label,
-        "due_at": _contract_datetime(due_at).isoformat(),
+        "due_at": _contract_datetime(due_at).isoformat() if due_at else None,
+        "temporal_kind": deadline.temporal_kind,
+        "raw_expression": deadline.raw_temporal_expression,
+        "page": deadline.page,
         "source_section": _source_section(deadline.page),
     }
 
@@ -259,14 +264,12 @@ def deadline_to_contract(
 def unmappable_deadlines(
     analysis: TenderAnalysis,
 ) -> list[TenderDeadline]:
-    """Deadlines Person 2's DeadlineIn cannot represent (relative or
-    unparsed). They are not silently dropped: callers should surface them
-    for review."""
+    """Deadlines without a concrete date (relative or unparsed)."""
 
     return [
         deadline
         for deadline in analysis.deadlines
-        if deadline_to_contract(deadline) is None
+        if deadline_due_at(deadline) is None
     ]
 
 
@@ -322,7 +325,7 @@ def artifact_to_required_document_contract(
 
 def build_extraction_payload(
     analysis: TenderAnalysis,
-    tender_id: int,
+    tender_id: int | None = None,
     *,
     document_name: str = "",
 ) -> dict:
@@ -362,16 +365,11 @@ def build_extraction_payload(
         )
 
     deadlines = [
-        mapped
-        for mapped in (
-            deadline_to_contract(deadline)
-            for deadline in analysis.deadlines
-        )
-        if mapped is not None
+        deadline_to_contract(deadline)
+        for deadline in analysis.deadlines
     ]
 
-    return {
-        "tender_id": tender_id,
+    payload = {
         "requirements": build_requirements_contract(
             analysis,
             document_name,
@@ -380,6 +378,13 @@ def build_extraction_payload(
         "deadlines": deadlines,
         "forms": forms,
     }
+
+    # The analysis engine does not know workspace ids; the
+    # workspace adds its own tender_id when it ingests.
+    if tender_id is not None:
+        payload["tender_id"] = tender_id
+
+    return payload
 
 
 # =========================================================

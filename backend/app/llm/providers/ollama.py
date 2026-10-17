@@ -12,6 +12,7 @@ from pydantic import (
 
 from app.core.config import settings
 from app.llm.base import LLMProvider
+from app.llm.cache import LLMCache
 
 
 logger = logging.getLogger(
@@ -46,6 +47,8 @@ class OllamaProvider(
         self.client = Client(
             host=self._base_url
         )
+
+        self.cache = LLMCache()
 
     # =====================================================
     # Provider metadata
@@ -91,6 +94,25 @@ class OllamaProvider(
         total_attempts = (
             max_retries + 1
         )
+
+        cache_key = self.cache.make_key(
+            provider_name=self.provider_name,
+            model_name=self.model_name,
+            system=system,
+            prompt=prompt,
+            schema=schema,
+            strict_schema=strict_schema,
+        )
+
+        if settings.llm_cache_enabled:
+
+            cached = self.cache.get(
+                key=cache_key,
+                schema=schema,
+            )
+
+            if cached is not None:
+                return cached
 
         response_format = (
             schema.model_json_schema()
@@ -147,12 +169,20 @@ class OllamaProvider(
                     ]
                 )
 
-                return (
+                validated = (
                     schema
                     .model_validate_json(
                         content
                     )
                 )
+
+                if settings.llm_cache_enabled:
+                    self.cache.put(
+                        key=cache_key,
+                        value=validated,
+                    )
+
+                return validated
 
             except (
                 ValidationError,

@@ -80,7 +80,10 @@ class FormIn(BaseModel):
 class DeadlineIn(BaseModel):
     kind: str
     label: str
-    due_at: datetime
+    due_at: datetime | None = None
+    temporal_kind: str = "absolute"
+    raw_expression: str = ""
+    page: int | None = None
     source_section: str = ""
 
 

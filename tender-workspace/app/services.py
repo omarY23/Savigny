@@ -2,22 +2,25 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
+from .schemas import CompliancePayload, ExtractionPayload
 from .models import (
     BidDocument,
+    CheckEvidence,
     CheckStatus,
     ComplianceRun,
     Issue,
     IssueStatus,
     Requirement,
     RequirementCheck,
+    RequirementCondition,
+    RequirementSource,
     RequiredDocument,
     Tender,
-    TenderDocument,
+    TenderDeadline,
     TenderForm,
-    Task,
 )
 
 
@@ -47,7 +50,8 @@ def load_workspace(db: Session, tender_id: int) -> dict | None:
 
     requirements = sorted(tender.requirements, key=lambda item: item.external_id)
     required_documents = sorted(tender.required_documents, key=lambda item: item.name)
-    deadlines = sorted(tender.deadlines, key=lambda item: item.due_at)
+    # Dated deadlines chronologically; relative/unparsed ones last.
+    deadlines = sorted(tender.deadlines, key=lambda item: (item.due_at is None, item.due_at or datetime.max))
     issues = sorted(tender.issues, key=lambda item: item.created_at, reverse=True)
     bid_documents = sorted(tender.bid_documents, key=lambda item: item.uploaded_at, reverse=True)
     tender_documents = sorted(tender.tender_documents, key=lambda item: item.uploaded_at, reverse=True)
@@ -89,7 +93,109 @@ def load_workspace(db: Session, tender_id: int) -> dict | None:
         "forms": [serialize(item) for item in forms],
         "tasks": [serialize(item) for item in tasks],
         "submission": build_submission(requirements, required_documents, issues, readiness),
+        "bid_analysis": latest_bid_analysis(db, tender_id),
     }
+
+
+def apply_extraction(db: Session, payload: ExtractionPayload) -> dict:
+    """Store a Person 1 extraction result for a tender.
+
+    Requirements are upserted by external_id; deadlines and forms are
+    replaced, because an extraction represents the current tender state.
+    """
+    existing_requirements = db.scalars(
+        select(Requirement).where(Requirement.tender_id == payload.tender_id)
+    ).all()
+    existing_by_external_id = {item.external_id: item for item in existing_requirements}
+
+    for incoming in payload.requirements:
+        data = incoming.model_dump(exclude={"conditions", "sources"})
+        requirement = existing_by_external_id.get(incoming.external_id)
+        if requirement is None:
+            requirement = Requirement(tender_id=payload.tender_id, **data)
+            db.add(requirement)
+            db.flush()
+        else:
+            for key, value in data.items():
+                setattr(requirement, key, value)
+            db.execute(delete(RequirementCondition).where(RequirementCondition.requirement_id == requirement.id))
+            db.execute(delete(RequirementSource).where(RequirementSource.requirement_id == requirement.id))
+        for condition in incoming.conditions:
+            db.add(RequirementCondition(requirement_id=requirement.id, **condition.model_dump()))
+        for source in incoming.sources:
+            db.add(RequirementSource(requirement_id=requirement.id, **source.model_dump()))
+
+    known_documents = {
+        item.name: item
+        for item in db.scalars(
+            select(RequiredDocument).where(RequiredDocument.tender_id == payload.tender_id)
+        ).all()
+    }
+    for incoming in payload.required_documents:
+        document = known_documents.get(incoming.name)
+        if document is None:
+            db.add(RequiredDocument(tender_id=payload.tender_id, **incoming.model_dump()))
+        else:
+            document.source_section = incoming.source_section
+            document.mandatory = incoming.mandatory
+
+    db.execute(delete(TenderDeadline).where(TenderDeadline.tender_id == payload.tender_id))
+    for incoming in payload.deadlines:
+        db.add(TenderDeadline(tender_id=payload.tender_id, **incoming.model_dump()))
+
+    db.execute(delete(TenderForm).where(TenderForm.tender_id == payload.tender_id))
+    for incoming in payload.forms:
+        db.add(TenderForm(tender_id=payload.tender_id, **incoming.model_dump()))
+
+    db.commit()
+    return {
+        "tender_id": payload.tender_id,
+        "requirements_received": len(payload.requirements),
+        "required_documents_received": len(payload.required_documents),
+        "deadlines_received": len(payload.deadlines),
+        "forms_received": len(payload.forms),
+    }
+
+
+def apply_compliance(db: Session, payload: CompliancePayload) -> dict:
+    """Store compliance decisions (rollup status plus granular checks)."""
+    requirements = db.scalars(
+        select(Requirement).where(Requirement.tender_id == payload.tender_id)
+    ).all()
+    by_external_id = {item.external_id: item for item in requirements}
+    missing_ids: list[str] = []
+    updated = 0
+    for result in payload.results:
+        requirement = by_external_id.get(result.requirement_external_id)
+        if requirement is None:
+            missing_ids.append(result.requirement_external_id)
+            continue
+        requirement.check_status = result.status
+        requirement.check_reason = result.reason
+        requirement.evidence_document = result.evidence_document
+        requirement.evidence_page = result.evidence_page
+        db.execute(delete(RequirementCheck).where(RequirementCheck.requirement_id == requirement.id))
+        for check in result.checks:
+            evidence_items = check.evidence
+            check_data = check.model_dump(exclude={"evidence"})
+            new_check = RequirementCheck(requirement_id=requirement.id, **check_data)
+            db.add(new_check)
+            db.flush()
+            for evidence in evidence_items:
+                db.add(CheckEvidence(requirement_check_id=new_check.id, **evidence.model_dump()))
+        updated += 1
+    db.commit()
+    return {"tender_id": payload.tender_id, "updated": updated, "unknown_requirement_ids": missing_ids}
+
+
+def latest_bid_analysis(db: Session, tender_id: int) -> dict | None:
+    run = db.scalar(
+        select(ComplianceRun)
+        .where(ComplianceRun.tender_id == tender_id, ComplianceRun.kind == "bid_analysis")
+        .order_by(ComplianceRun.id.desc())
+        .limit(1)
+    )
+    return serialize(run) if run else None
 
 
 def calculate_readiness(

@@ -5,7 +5,7 @@ import io
 import shutil
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
@@ -14,7 +14,8 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..database import get_db
-from ..models import BidDocument, Issue, Requirement, RequiredDocument, Tender
+from ..analysis import is_analysable, run_bid_analysis, run_tender_analysis, start_bid_analysis
+from ..models import BidDocument, Issue, Requirement, RequiredDocument, Tender, TenderDocument
 from ..schemas import IssueCreate, IssueUpdate, RequiredDocumentUpdate, RequirementUpdate, TenderCreate
 from ..services import get_tender_or_none, load_workspace, record_compliance_run, serialize
 
@@ -81,18 +82,14 @@ def update_required_document(
 @router.post("/{tender_id}/bid-documents")
 def upload_bid_document(
     tender_id: int,
+    background: BackgroundTasks,
     document_type: str = Form("Unclassified"),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ) -> dict:
     if get_tender_or_none(db, tender_id) is None:
         raise HTTPException(status_code=404, detail="Tender not found")
-    safe_name = Path(file.filename or "document.bin").name
-    target_dir = Path(settings.upload_dir) / str(tender_id)
-    target_dir.mkdir(parents=True, exist_ok=True)
-    target_path = target_dir / safe_name
-    with target_path.open("wb") as output:
-        shutil.copyfileobj(file.file, output)
+    safe_name, target_path = _store_upload(tender_id, "bid", file)
     document = BidDocument(
         tender_id=tender_id,
         filename=safe_name,
@@ -102,6 +99,70 @@ def upload_bid_document(
     db.add(document)
     db.commit()
     db.refresh(document)
+    # PDF bids are checked against every tender requirement right away.
+    if is_analysable(safe_name):
+        background.add_task(run_bid_analysis, start_bid_analysis(tender_id))
+    return serialize(document)
+
+
+@router.post("/{tender_id}/bid-analysis", status_code=202)
+def rerun_bid_analysis(tender_id: int, background: BackgroundTasks, db: Session = Depends(get_db)) -> dict:
+    """Check all requirements against all bid PDFs again."""
+    if get_tender_or_none(db, tender_id) is None:
+        raise HTTPException(status_code=404, detail="Tender not found")
+    run_id = start_bid_analysis(tender_id)
+    background.add_task(run_bid_analysis, run_id)
+    return {"run_id": run_id}
+
+
+def _store_upload(tender_id: int, kind: str, file: UploadFile) -> tuple[str, Path]:
+    """Save an upload under uploads/<tender>/<kind>/ with a sanitised name."""
+    safe_name = Path(file.filename or "document.bin").name
+    target_dir = Path(settings.upload_dir) / str(tender_id) / kind
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target_path = target_dir / safe_name
+    with target_path.open("wb") as output:
+        shutil.copyfileobj(file.file, output)
+    return safe_name, target_path
+
+
+@router.post("/{tender_id}/tender-documents", status_code=202)
+def upload_tender_document(
+    tender_id: int,
+    background: BackgroundTasks,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Store a tender PDF and extract requirements, deadlines and forms from it."""
+    if get_tender_or_none(db, tender_id) is None:
+        raise HTTPException(status_code=404, detail="Tender not found")
+    if not (file.filename or "").lower().endswith(".pdf"):
+        raise HTTPException(status_code=415, detail="Tender documents must be PDF files")
+    safe_name, target_path = _store_upload(tender_id, "tender", file)
+    document = TenderDocument(tender_id=tender_id, filename=safe_name, stored_path=str(target_path))
+    db.add(document)
+    db.commit()
+    db.refresh(document)
+    background.add_task(run_tender_analysis, document.id)
+    return serialize(document)
+
+
+@router.post("/{tender_id}/tender-documents/{document_id}/analyze", status_code=202)
+def reanalyze_tender_document(
+    tender_id: int,
+    document_id: int,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+) -> dict:
+    """Run the analysis again, e.g. after the engine was unavailable."""
+    document = db.get(TenderDocument, document_id)
+    if document is None or document.tender_id != tender_id:
+        raise HTTPException(status_code=404, detail="Tender document not found")
+    if document.analysis_status == "running":
+        raise HTTPException(status_code=409, detail="Analysis is already running")
+    document.analysis_status = "pending"
+    db.commit()
+    background.add_task(run_tender_analysis, document.id)
     return serialize(document)
 
 

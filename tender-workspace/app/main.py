@@ -4,11 +4,29 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
-from .database import Base, engine
+from sqlalchemy import update
+
+from .database import Base, SessionLocal, engine
+from .models import ComplianceRun, TenderDocument
 from .routers import integrations, tenders
 
 Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
 Base.metadata.create_all(bind=engine)
+
+# Analyses run in-process; any still marked running did not survive the
+# restart and can be retried from the UI.
+with SessionLocal() as _db:
+    _db.execute(
+        update(TenderDocument)
+        .where(TenderDocument.analysis_status.in_(["pending", "running"]))
+        .values(analysis_status="failed", analysis_error="Interrupted by a server restart")
+    )
+    _db.execute(
+        update(ComplianceRun)
+        .where(ComplianceRun.status.in_(["pending", "running"]))
+        .values(status="failed", error="Interrupted by a server restart")
+    )
+    _db.commit()
 
 app = FastAPI(
     title="Tender Workspace API",

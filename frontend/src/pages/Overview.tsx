@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { AnalysisBanner } from "../components/TenderDocuments";
 import { Avatar, CountUp, EmptyState, Panel, PageHeader, ProgressBar, ReadinessRing, StatusBadge, stagger } from "../components/ui";
 import { useI18n } from "../i18n";
 import { dateParts, daysUntil, percent, relativeDays, urgency } from "../lib/format";
@@ -43,6 +44,8 @@ export function Overview({ workspace, navigate, openRequirement }: PageProps) {
           </>
         }
       />
+
+      <AnalysisBanner workspace={workspace} navigate={navigate} />
 
       <div className="overview-top">
         <section className="hero-card reveal" style={stagger(1)}>
@@ -229,7 +232,9 @@ function NextActions({ workspace, navigate, openRequirement }: Pick<PageProps, "
 
 function UpcomingDeadlines({ workspace, navigate }: Pick<PageProps, "workspace" | "navigate">) {
   const { t, locale } = useI18n();
-  const upcoming = workspace.deadlines.filter((item) => daysUntil(item.due_at) >= 0).slice(0, 4);
+  const upcoming = workspace.deadlines
+    .filter((item): item is typeof item & { due_at: string } => item.due_at !== null && daysUntil(item.due_at) >= 0)
+    .slice(0, 4);
 
   return (
     <Panel title={t("overview.deadlines")} index={7} action={<ViewAll to="deadlines" navigate={navigate} />}>
@@ -261,7 +266,7 @@ function UpcomingDeadlines({ workspace, navigate }: Pick<PageProps, "workspace" 
 }
 
 function Coverage({ workspace, navigate }: Pick<PageProps, "workspace" | "navigate">) {
-  const { t } = useI18n();
+  const { t, tx } = useI18n();
   const categories = Array.from(
     workspace.requirements.reduce((map, item) => {
       const entry = map.get(item.category) ?? { total: 0, passed: 0 };
@@ -280,7 +285,7 @@ function Coverage({ workspace, navigate }: Pick<PageProps, "workspace" | "naviga
         <ul className="coverage-list">
           {categories.map(([category, { total, passed }]) => (
             <li key={category}>
-              <span className="coverage-name">{category}</span>
+              <span className="coverage-name">{tx(`category.${category}`, category)}</span>
               <ProgressBar value={percent(passed, total)} tone={passed === total ? "ok" : "brand"} label={category} />
               <span className="coverage-count numeric">
                 {passed}/{total}

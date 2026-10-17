@@ -1,5 +1,7 @@
 # app/product/analyzer.py
 
+from collections.abc import Callable
+
 from app.documents.chunking import (
     StructuralChunker,
 )
@@ -150,7 +152,13 @@ class TenderAnalyzer:
     def analyze(
         self,
         document: ParsedDocument,
+        *,
+        on_progress: Callable[[int, int], None] | None = None,
     ) -> TenderAnalysis:
+        """
+        on_progress(done, total) is called after each chunk
+        so long local-model runs can report progress.
+        """
 
         chunks = (
             self.chunker.chunk(
@@ -164,7 +172,10 @@ class TenderAnalyzer:
 
         artifacts = []
 
-        for chunk in chunks:
+        for index, chunk in enumerate(chunks):
+
+            if on_progress is not None:
+                on_progress(index, len(chunks))
 
             requirements.extend(
                 self.requirements.extract(
@@ -183,6 +194,9 @@ class TenderAnalyzer:
                     chunk
                 )
             )
+
+        if on_progress is not None:
+            on_progress(len(chunks), len(chunks))
 
         requirements = (
             self.requirement_deduplicator

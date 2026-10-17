@@ -112,7 +112,12 @@ class TenderDeadline(Base):
     tender_id: Mapped[int] = mapped_column(ForeignKey("tenders.id"), index=True)
     kind: Mapped[str] = mapped_column(String(80))
     label: Mapped[str] = mapped_column(String(200))
-    due_at: Mapped[datetime] = mapped_column(DateTime)
+    # None for relative/unparsed deadlines ("within 20 working days after
+    # award"); raw_expression then carries the verbatim tender text.
+    due_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    temporal_kind: Mapped[str] = mapped_column(String(20), default="absolute")
+    raw_expression: Mapped[str] = mapped_column(Text, default="")
+    page: Mapped[int | None] = mapped_column(Integer, nullable=True)
     source_section: Mapped[str] = mapped_column(String(100), default="")
 
     tender: Mapped[Tender] = relationship(back_populates="deadlines")
@@ -158,6 +163,13 @@ class ComplianceRun(Base):
     blocker_count: Mapped[int] = mapped_column(Integer, default=0)
     warning_count: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    # "submission_check": readiness snapshot; "bid_analysis": automated
+    # compliance check of the uploaded bid documents by the Person 1 engine.
+    kind: Mapped[str] = mapped_column(String(30), default="submission_check")
+    status: Mapped[str] = mapped_column(String(20), default="done")
+    progress_done: Mapped[int] = mapped_column(Integer, default=0)
+    progress_total: Mapped[int] = mapped_column(Integer, default=0)
+    error: Mapped[str] = mapped_column(Text, default="")
 
     tender: Mapped[Tender] = relationship(back_populates="compliance_runs")
 
@@ -176,6 +188,12 @@ class TenderDocument(Base):
     stored_path: Mapped[str] = mapped_column(String(500), default="")
     document_type: Mapped[str] = mapped_column(String(80), default="tender")
     uploaded_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    # Analysis by the Person 1 engine: pending -> running -> done | failed.
+    analysis_status: Mapped[str] = mapped_column(String(20), default="pending")
+    analysis_done: Mapped[int] = mapped_column(Integer, default=0)
+    analysis_total: Mapped[int] = mapped_column(Integer, default=0)
+    analysis_error: Mapped[str] = mapped_column(Text, default="")
+    analyzed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     tender: Mapped[Tender] = relationship(back_populates="tender_documents")
 

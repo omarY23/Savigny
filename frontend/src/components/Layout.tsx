@@ -242,6 +242,7 @@ function TenderSwitcher({
 
 function SubmissionCountdown({ deadline, onClick }: { deadline: TenderDeadline; onClick: () => void }) {
   const { t } = useI18n();
+  if (!deadline.due_at) return null;
   const days = daysUntil(deadline.due_at);
   return (
     <button type="button" className={`countdown countdown-${urgency(days)}`} onClick={onClick}>

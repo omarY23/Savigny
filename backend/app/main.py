@@ -2,6 +2,8 @@
 
 from fastapi import FastAPI
 
+from app.api.routes.analysis import router as analysis_router
+
 
 app = FastAPI(
     title="Lincoln API",
@@ -11,6 +13,9 @@ app = FastAPI(
         "and compliance backend."
     ),
 )
+
+
+app.include_router(analysis_router)
 
 
 @app.get("/")

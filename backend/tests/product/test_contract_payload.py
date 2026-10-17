@@ -142,7 +142,7 @@ def test_payload_validates_against_person2_schema() -> None:
 
     assert validated.tender_id == 7
     assert len(validated.requirements) == 2
-    assert len(validated.deadlines) == 2
+    assert len(validated.deadlines) == 3
     assert len(validated.forms) == 1
     assert len(validated.required_documents) == 2
 
@@ -158,18 +158,23 @@ def test_payload_content() -> None:
     assert documents["ISO-27001-Zertifikat"]["mandatory"] is True
     assert documents["Bietergemeinschaftserklaerung"]["mandatory"] is False
 
-    submission, presentation = payload["deadlines"]
+    submission, presentation, relative = payload["deadlines"]
     assert submission["due_at"] == "2026-10-15T12:00:00"
     assert submission["label"] == "Angebotsfrist (CET)"
     assert presentation["due_at"] == "2026-11-06T00:00:00"
     assert "03.-06.11.2026" in presentation["label"]
+    assert relative["due_at"] is None
+    assert relative["temporal_kind"] == "relative"
+    assert relative["raw_expression"] == "innerhalb von 20 Werktagen nach Zuschlag"
 
 
-def test_relative_and_unparsed_deadlines_are_reported_not_dropped() -> None:
+def test_relative_and_unparsed_deadlines_are_sent_without_date() -> None:
     [relative] = unmappable_deadlines(ANALYSIS)
 
     assert relative.temporal_kind == "relative"
-    assert deadline_to_contract(_deadline(parsed_ok=False)) is None
+    unparsed = deadline_to_contract(_deadline(parsed_ok=False))
+    assert unparsed["due_at"] is None
+    assert unparsed["raw_expression"] == "15.10.2026, 12:00 Uhr CET"
 
 
 def test_aware_datetimes_are_sent_as_naive_utc() -> None:
