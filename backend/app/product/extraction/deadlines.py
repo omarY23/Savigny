@@ -97,6 +97,11 @@ Rules:
    example required years of experience or the age of a
    reference project) are not deadlines.
 6. Headings and table captions alone are not deadlines.
+7. Classify the event, not the verb: submitting a project deliverable after
+   award is delivery/milestone, not submission. Bid validity applies only to
+   the offer remaining binding, never retention/deletion of operational data.
+8. An age limit on evidence is a document-validity constraint (other), not
+   a bid submission deadline. Include the age constraint's reference event.
 
 If none exist return:
 

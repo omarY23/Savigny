@@ -1,6 +1,9 @@
 # app/product/analyzer.py
 
 from collections.abc import Callable
+import logging
+from app.documents.chunking.pages import PageContextChunker
+from app.product.reconciliation import DocumentReconciler, reconcile_deadlines
 
 from app.documents.chunking import (
     StructuralChunker,
@@ -39,6 +42,8 @@ from app.product.normalization.temporal import (
     TemporalParser,
 )
 
+logger = logging.getLogger(__name__)
+
 
 class TenderAnalyzer:
     """
@@ -68,6 +73,7 @@ class TenderAnalyzer:
             | None
         ) = None,
         decompose: bool = True,
+        reconcile: bool = True,
         temporal_parser: (
             TemporalParser
             | None
@@ -84,12 +90,13 @@ class TenderAnalyzer:
 
         self.chunker = (
             chunker
-            or StructuralChunker()
+            or PageContextChunker()
         )
 
         self.decompose = (
             decompose
         )
+        self.reconcile = reconcile
 
         fast_llm = (
             self.llm_router.fast(
@@ -148,6 +155,7 @@ class TenderAnalyzer:
                 llm=strong_llm
             )
         )
+        self.reconciler = DocumentReconciler(strong_llm, self.requirements, self.deadlines)
 
     def analyze(
         self,
@@ -171,11 +179,13 @@ class TenderAnalyzer:
         deadlines = []
 
         artifacts = []
+        total = len(chunks) + (2 if self.reconcile else 0)
 
         for index, chunk in enumerate(chunks):
+            logger.info("Extraction stage: chunk=%d/%d stage=requirements", index + 1, len(chunks))
 
             if on_progress is not None:
-                on_progress(index, len(chunks))
+                on_progress(index, total)
 
             requirements.extend(
                 self.requirements.extract(
@@ -183,20 +193,19 @@ class TenderAnalyzer:
                 )
             )
 
+            logger.info("Extraction stage: chunk=%d/%d stage=deadlines", index + 1, len(chunks))
             deadlines.extend(
                 self.deadlines.extract(
                     chunk
                 )
             )
 
+            logger.info("Extraction stage: chunk=%d/%d stage=artifacts", index + 1, len(chunks))
             artifacts.extend(
                 self.artifacts.extract(
                     chunk
                 )
             )
-
-        if on_progress is not None:
-            on_progress(len(chunks), len(chunks))
 
         requirements = (
             self.requirement_deduplicator
@@ -205,6 +214,20 @@ class TenderAnalyzer:
             )
         )
 
+        if self.reconcile:
+            logger.info("Reconciliation started: stage=requirements requirements=%d deadlines=%d artifacts=%d",
+                        len(requirements), len(deadlines), len(artifacts))
+            if on_progress:
+                on_progress(len(chunks), total)
+            requirements, recovered_deadlines = self.reconciler.review_requirements(document, requirements)
+            requirements = self.requirement_deduplicator.deduplicate(requirements)
+            deadlines = reconcile_deadlines(deadlines, recovered_deadlines, document)
+            artifacts = self.artifact_deduplicator.deduplicate(artifacts)
+            if on_progress:
+                on_progress(len(chunks) + 1, total)
+            logger.info("Reconciliation started: stage=artifacts artifacts=%d", len(artifacts))
+            artifacts = self.reconciler.review_artifacts(document, artifacts, requirements)
+
         # Decompose after deduplication: each requirement
         # is decomposed once, in batches.
         if (
@@ -212,6 +235,7 @@ class TenderAnalyzer:
             and requirements
         ):
 
+            logger.info("Analysis stage: stage=decomposition requirements=%d", len(requirements))
             decomposed = (
                 self.decomposer.decompose(
                     requirements
@@ -241,6 +265,13 @@ class TenderAnalyzer:
             )
         )
 
+        if self.reconcile and deadlines:
+            logger.info("Reconciliation started: stage=temporal_semantics deadlines=%d", len(deadlines))
+            deadlines = self.reconciler.review_deadlines(document, deadlines)
+            deadlines = self.deadline_deduplicator.deduplicate(deadlines)
+
+        if on_progress:
+            on_progress(total, total)
         return TenderAnalysis(
             requirements=(
                 requirements

@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from sqlalchemy import select
@@ -17,7 +17,8 @@ from ..database import get_db
 from ..analysis import is_analysable, run_bid_analysis, run_tender_analysis, start_bid_analysis
 from ..models import BidDocument, Issue, Requirement, RequiredDocument, Tender, TenderDocument
 from ..schemas import IssueCreate, IssueUpdate, RequiredDocumentUpdate, RequirementUpdate, TenderCreate
-from ..services import get_tender_or_none, load_workspace, record_compliance_run, serialize
+from ..services import get_tender_or_none, load_workspace, record_compliance_run, serialize, reset_extracted_data
+from ..reports import write_workspace_report
 
 router = APIRouter(prefix="/tenders", tags=["tenders"])
 
@@ -60,6 +61,26 @@ def update_requirement(
     db.commit()
     db.refresh(requirement)
     return serialize(requirement)
+
+
+@router.get("/{tender_id}/report.md")
+def download_analysis_report(tender_id: int, db: Session = Depends(get_db)) -> Response:
+    workspace = load_workspace(db, tender_id)
+    if workspace is None:
+        raise HTTPException(status_code=404, detail="Tender not found")
+    _, content = write_workspace_report(workspace, event="manual-export")
+    return Response(content, media_type="text/markdown; charset=utf-8",
+                    headers=_attachment(f"tender-{tender_id}-analysis.md"))
+
+
+@router.post("/{tender_id}/reset-analysis")
+def reset_analysis(tender_id: int, db: Session = Depends(get_db)) -> dict:
+    try:
+        return reset_extracted_data(db, tender_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
 @router.patch("/{tender_id}/required-documents/{document_id}")
@@ -158,7 +179,7 @@ def reanalyze_tender_document(
     document = db.get(TenderDocument, document_id)
     if document is None or document.tender_id != tender_id:
         raise HTTPException(status_code=404, detail="Tender document not found")
-    if document.analysis_status == "running":
+    if document.analysis_status in {"pending", "running"}:
         raise HTTPException(status_code=409, detail="Analysis is already running")
     document.analysis_status = "pending"
     db.commit()

@@ -8,6 +8,13 @@ import type { TenderDocument, View, Workspace } from "../types";
 import { useToast } from "./Toast";
 import { EmptyState, Panel, ProgressBar } from "./ui";
 
+function RateLimitStatus({ detail }: { detail?: TenderDocument["analysis_detail"] }) {
+  const { t } = useI18n();
+  if (detail?.phase !== "rate_limited" && detail?.phase !== "pacing" && detail?.phase !== "connection_retry") return null;
+  const seconds = Math.max(0, Math.ceil((Date.parse(detail.retry_at ?? "") - Date.now()) / 1000));
+  return <small role="status">{t(detail.phase === "connection_retry" ? "analysis.connectionRetry" : detail.phase === "pacing" ? "analysis.pacing" : "analysis.rateLimited", { provider: detail.provider ?? "LLM", seconds: Number.isFinite(seconds) ? seconds : 0 })}</small>;
+}
+
 export function isAnalysing(document: TenderDocument): boolean {
   return document.analysis_status === "pending" || document.analysis_status === "running";
 }
@@ -20,11 +27,13 @@ export function AnalysisBanner({ workspace, navigate }: { workspace: Workspace; 
   const running = documents.find(isAnalysing);
   const bidRunning = bid !== null && ["pending", "running"].includes(bid.status);
   const failed = documents.find((item) => item.analysis_status === "failed");
+  const ready = documents.find((item) => item.analysis_status === "ready");
 
   let tone = "info";
   let message = "";
   if (documents.length === 0) message = t("analysis.bannerEmpty");
   else if (running) message = t("analysis.bannerRunning");
+  else if (ready) message = t("analysis.bannerReady");
   else if (failed && !documents.some((item) => item.analysis_status === "done")) {
     tone = "danger";
     message = t("analysis.bannerFailed", { error: failed.analysis_error });
@@ -39,7 +48,7 @@ export function AnalysisBanner({ workspace, navigate }: { workspace: Workspace; 
   return (
     <div className={`banner banner-${tone} reveal`}>
       {running || (bidRunning && message === t("bid.running")) ? <LoaderCircle size={18} className="spin" /> : tone === "danger" ? <AlertTriangle size={18} /> : <ScanText size={18} />}
-      <span>{message}</span>
+      <span>{message}{running && <RateLimitStatus detail={running.analysis_detail} />}</span>
       <button type="button" className="link-button" onClick={() => navigate("documents")}>
         {t("analysis.open")}
       </button>
@@ -53,6 +62,7 @@ export function TenderDocumentsPanel({ workspace, refresh }: { workspace: Worksp
   const toast = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [retrying, setRetrying] = useState<number | null>(null);
 
   async function upload(file: File) {
     setUploading(true);
@@ -69,11 +79,14 @@ export function TenderDocumentsPanel({ workspace, refresh }: { workspace: Worksp
   }
 
   async function retry(document: TenderDocument) {
+    setRetrying(document.id);
     try {
       await api.reanalyzeTenderDocument(workspace.tender.id, document.id);
       await refresh();
     } catch (caught) {
       toast.error(caught);
+    } finally {
+      setRetrying(null);
     }
   }
 
@@ -112,6 +125,7 @@ export function TenderDocumentsPanel({ workspace, refresh }: { workspace: Worksp
               </span>
               <span className="file-text">
                 <strong>{document.filename}</strong>
+                {document.analysis_status === "running" && <RateLimitStatus detail={document.analysis_detail} />}
                 <small>
                   {formatInstant(document.uploaded_at, locale)}
                   {document.analysis_status === "running" && document.analysis_total > 0 &&
@@ -122,17 +136,18 @@ export function TenderDocumentsPanel({ workspace, refresh }: { workspace: Worksp
                   <ProgressBar value={percent(document.analysis_done, document.analysis_total)} label={document.filename} />
                 )}
               </span>
-              {document.analysis_status === "failed" ? (
-                <button type="button" className="button ghost small" onClick={() => void retry(document)}>
-                  <RotateCw size={14} aria-hidden="true" />
-                  {t("analysis.retry")}
-                </button>
-              ) : (
+              <div className="form-actions">
                 <span className={`badge badge-${document.analysis_status === "done" ? "ok" : "warn"}`}>
                   <span className="badge-dot" aria-hidden="true" />
                   {t(`analysis.status.${document.analysis_status}`)}
                 </span>
+              {!isAnalysing(document) && (
+                <button type="button" className="button ghost small" disabled={retrying !== null} onClick={() => void retry(document)}>
+                  <RotateCw size={14} aria-hidden="true" />
+                  {t("analysis.retry")}
+                </button>
               )}
+              </div>
             </li>
           ))}
         </ul>
@@ -165,6 +180,7 @@ export function BidAnalysisStatus({ workspace, refresh }: { workspace: Workspace
       <span>
         {t("bid.status", { status: t(`analysis.status.${run.status}`) })}
         {active && run.progress_total > 0 && ` · ${t("bid.progress", { done: run.progress_done, total: run.progress_total })}`}
+        {active && <RateLimitStatus detail={run.analysis_detail} />}
         {run.status === "failed" && ` · ${run.error}`}
       </span>
       {!active && (

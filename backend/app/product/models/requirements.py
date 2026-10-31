@@ -1,6 +1,7 @@
 # app/product/models/requirements.py
 
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -95,7 +96,13 @@ class RequirementCondition(BaseModel):
         return value or None
 
 
+RequirementScope = Literal[
+    "bid_submission", "eligibility", "solution", "contract_delivery", "unspecified"
+]
+
+
 class RawRequirement(BaseModel):
+    scope: RequirementScope = "unspecified"
     requirement_id: str | None = None
 
     title: str
@@ -122,6 +129,7 @@ class RequirementExtraction(BaseModel):
 
 
 class Requirement(BaseModel):
+    scope: RequirementScope = "unspecified"
     requirement_id: str | None = None
 
     title: str

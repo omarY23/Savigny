@@ -41,6 +41,7 @@ _STAGE_ORDER = {
     "conditional_bid_submission": 1,
     "on_request": 2,
     "post_award": 3,
+    "unspecified": 4,
 }
 
 
@@ -50,7 +51,8 @@ def _name_key(
 
     return (
         fold(artifact.name),
-        artifact.artifact_type,
+        ("template" if artifact.artifact_type in {"form", "questionnaire", "price_schedule"}
+         else artifact.artifact_type),
     )
 
 
@@ -61,6 +63,16 @@ class ArtifactDeduplicator:
         target: RequiredArtifact,
         incoming: RequiredArtifact,
     ) -> None:
+        target.fields_required = list(dict.fromkeys(target.fields_required + incoming.fields_required))
+        target.review_note = " ".join(dict.fromkeys(note for note in
+                                                    (target.review_note, incoming.review_note) if note))
+
+        target.signature_required = target.signature_required or incoming.signature_required
+        target.signature_sources = merge_sources(target.signature_sources, incoming.signature_sources)
+        target.decision_sources = merge_sources(target.decision_sources, incoming.decision_sources)
+        if target.alternative_group is None:
+            target.alternative_group = incoming.alternative_group
+            target.alternative_quote = incoming.alternative_quote
 
         target.sources = merge_sources(
             target.sources,

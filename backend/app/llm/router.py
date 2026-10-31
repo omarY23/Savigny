@@ -76,6 +76,7 @@ class LLMRouter:
                         .groq_fast_model
                     ),
                     provider_name="groq",
+                    fallback_model=settings.groq_strong_model,
                     api_key=(
                         settings.groq_api_key
                     ),

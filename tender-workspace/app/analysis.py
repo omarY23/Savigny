@@ -23,7 +23,7 @@ from .config import settings
 from .database import SessionLocal
 from .models import BidDocument, ComplianceRun, Requirement, TenderDocument
 from .schemas import CompliancePayload, ExtractionPayload
-from .services import apply_compliance, apply_extraction, load_workspace
+from .services import apply_compliance, apply_extraction, load_workspace, capture_workspace_report
 
 # A local model on CPU needs minutes to hours; stop waiting after six hours.
 MAX_WAIT_SECONDS = 6 * 3600
@@ -44,6 +44,7 @@ def _run_engine_job(
     files: list[Path],
     data: dict | None,
     on_progress: Callable[[int, int], None],
+    on_detail: Callable[[dict], None] | None = None,
 ) -> dict:
     """Upload files to an engine endpoint and wait for the job result."""
 
@@ -60,6 +61,8 @@ def _run_engine_job(
         while True:
             job = client.get(f"/jobs/{job_id}").raise_for_status().json()
             on_progress(job["done"], job["total"])
+            if on_detail is not None:
+                on_detail(job.get("detail", {}))
 
             if job["status"] == "done":
                 return job["result"]
@@ -86,7 +89,7 @@ def run_tender_analysis(document_id: int) -> None:
             return
         tender_id, path = document.tender_id, Path(document.stored_path)
 
-    _update(TenderDocument, document_id, analysis_status="running", analysis_error="", analysis_done=0, analysis_total=0)
+    _update(TenderDocument, document_id, analysis_status="running", analysis_detail={}, analysis_error="", analysis_done=0, analysis_total=0)
 
     try:
         result = _run_engine_job(
@@ -94,13 +97,18 @@ def run_tender_analysis(document_id: int) -> None:
             [path],
             None,
             lambda done, total: _update(TenderDocument, document_id, analysis_done=done, analysis_total=total),
+            lambda detail: _update(TenderDocument, document_id, analysis_detail=detail),
         )
         with SessionLocal() as db:
             apply_extraction(db, ExtractionPayload.model_validate({**result, "tender_id": tender_id}))
-        _update(TenderDocument, document_id, analysis_status="done", analyzed_at=datetime.utcnow())
+        _update(TenderDocument, document_id, analysis_status="done", analysis_detail={}, analyzed_at=datetime.utcnow())
+        with SessionLocal() as db:
+            capture_workspace_report(db, tender_id, event="tender-analysis-completed")
 
     except Exception as exc:
-        _update(TenderDocument, document_id, analysis_status="failed", analysis_error=_error_message(exc))
+        _update(TenderDocument, document_id, analysis_status="failed", analysis_detail={}, analysis_error=_error_message(exc))
+        with SessionLocal() as db:
+            capture_workspace_report(db, tender_id, event="tender-analysis-failed")
 
 
 def is_analysable(filename: str) -> bool:
@@ -135,7 +143,7 @@ def run_bid_analysis(run_id: int) -> None:
             if is_analysable(item.filename)
         ]
 
-    _update(ComplianceRun, run_id, status="running", error="", progress_done=0, progress_total=0)
+    _update(ComplianceRun, run_id, status="running", analysis_detail={}, error="", progress_done=0, progress_total=0)
 
     try:
         if not requirements:
@@ -148,6 +156,7 @@ def run_bid_analysis(run_id: int) -> None:
             [path for _, path in documents],
             {"requirements": json.dumps(requirements, ensure_ascii=False)},
             lambda done, total: _update(ComplianceRun, run_id, progress_done=done, progress_total=total),
+            lambda detail: _update(ComplianceRun, run_id, analysis_detail=detail),
         )
 
         with SessionLocal() as db:
@@ -161,10 +170,15 @@ def run_bid_analysis(run_id: int) -> None:
             ComplianceRun,
             run_id,
             status="done",
+            analysis_detail={},
             score=submission["readiness"],
             blocker_count=len(submission["blockers"]),
             warning_count=len(submission["warnings"]),
         )
+        with SessionLocal() as db:
+            capture_workspace_report(db, tender_id, event="bid-analysis-completed")
 
     except Exception as exc:
-        _update(ComplianceRun, run_id, status="failed", error=_error_message(exc))
+        _update(ComplianceRun, run_id, status="failed", analysis_detail={}, error=_error_message(exc))
+        with SessionLocal() as db:
+            capture_workspace_report(db, tender_id, event="bid-analysis-failed")

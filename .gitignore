@@ -7,6 +7,7 @@ __pycache__/
 # Workspace API runtime data (SQLite database and uploaded bid documents)
 tender-workspace/*.db
 tender-workspace/uploads/
+tender-workspace/reports/
 
 # Parsed documents and LLM outputs: confidential tender content.
 backend/data/cache/

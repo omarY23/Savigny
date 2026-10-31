@@ -246,7 +246,7 @@ def _extract(*raws):
 
 
 def test_anchor_across_line_break_is_grounded_on_exact_page() -> None:
-    [requirement] = _extract(_raw())
+    requirement = next(item for item in _extract(_raw()) if item.requirement_id == "R067")
 
     assert requirement.requirement_id == "R067"
     assert requirement.sources[0].page == 12
@@ -254,27 +254,31 @@ def test_anchor_across_line_break_is_grounded_on_exact_page() -> None:
     assert requirement.sources[0].document_id == "doc-1"
     # Exact source text, including the original line break.
     assert requirement.sources[0].quote == (
-        "Der Bieter muss Backups\ntaeglich erstellen"
+        "R067 - MUSS: Der Bieter muss Backups\ntaeglich erstellen."
     )
 
 
-def test_requirement_id_of_another_statement_is_rejected() -> None:
-    [requirement] = _extract(_raw(requirement_id="R066"))
-
-    assert requirement.requirement_id is None
+def test_requirement_id_of_another_statement_is_corrected_from_source() -> None:
+    requirements = {item.requirement_id: item for item in _extract(_raw(requirement_id="R066"))}
+    assert "Backups" in requirements["R067"].description
+    assert "ISMS" in requirements["R066"].description
+    assert "Backups" not in requirements["R066"].description
 
 
 def test_ungrounded_requirement_is_dropped() -> None:
-    assert _extract(_raw(evidence_anchor="invented text")) == []
+    chunk = make_chunk([(1, "The bidder must submit a plan.")])
+    llm = FakeLLM(RequirementExtraction(requirements=[_raw(evidence_anchor="invented text")]))
+    assert RequirementExtractor(llm).extract(chunk) == []
 
 
 def test_condition_uses_presence_vocabulary() -> None:
-    [requirement] = _extract(
+    requirements = _extract(
         _raw(
             requirement_type="conditional",
             condition="Bei Einsatz von Unterauftragnehmern",
         )
     )
+    requirement = next(item for item in requirements if item.requirement_id == "R067")
 
     assert requirement.condition.operator == "present"
     assert requirement.condition.check_type == "presence"

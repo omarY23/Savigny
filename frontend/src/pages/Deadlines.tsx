@@ -61,7 +61,8 @@ export function Deadlines({ workspace }: PageProps) {
                       <h2>{item.label}</h2>
                       <p className="timeline-meta">
                         <span className="mono">
-                          {formatDate(item.due_at, locale)} · {formatTime(item.due_at, locale)}
+                          {formatDate(item.due_at, locale)}
+                          {(item.has_time ?? /\d{1,2}:\d{2}/.test(item.raw_expression)) && ` · ${formatTime(item.due_at, locale)}`}
                         </span>
                         {item.source_section && <span>{item.source_section}</span>}
                       </p>

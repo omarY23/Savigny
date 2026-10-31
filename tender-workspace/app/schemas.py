@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -52,6 +53,7 @@ class RequirementSourceIn(BaseModel):
 
 
 class RequirementIn(BaseModel):
+    scope: Literal["bid_submission", "eligibility", "solution", "contract_delivery", "unspecified"] = "unspecified"
     external_id: str
     category: str
     text: str
@@ -64,20 +66,36 @@ class RequirementIn(BaseModel):
 
 
 class RequiredDocumentIn(BaseModel):
+    delivery_stage: str = "bid_submission"
+    condition: str = ""
+    alternatives: list[str] = Field(default_factory=list)
+    sources: list[RequirementSourceIn] = Field(default_factory=list)
+    status: CheckStatus = CheckStatus.MISSING
     name: str
     source_section: str = ""
     mandatory: bool = True
+    note: str = ""
 
 
 class FormIn(BaseModel):
+    delivery_stage: str = "bid_submission"
+    condition: str = ""
+    signature_sources: list[RequirementSourceIn] = Field(default_factory=list)
+    status: CheckStatus = CheckStatus.MISSING
     name: str
     form_id: str = ""
     source_section: str = ""
     fields_required: list[str] = Field(default_factory=list)
-    signature_required: bool = True
+    signature_required: bool = False
+    note: str = ""
 
 
 class DeadlineIn(BaseModel):
+    relative_to: str | None = None
+    offset_value: int | None = None
+    offset_unit: str | None = None
+    offset_direction: str | None = None
+    has_time: bool = False
     kind: str
     label: str
     due_at: datetime | None = None
@@ -88,6 +106,7 @@ class DeadlineIn(BaseModel):
 
 
 class ExtractionPayload(BaseModel):
+    source_document: str = ""
     tender_id: int
     requirements: list[RequirementIn] = Field(default_factory=list)
     required_documents: list[RequiredDocumentIn] = Field(default_factory=list)

@@ -18,11 +18,9 @@ Design rules:
   The default is the month table that ships with dateutil
   (English); other languages can be added by passing
   `month_names` without changing this module.
-- Time zones: abbreviations are recorded as a label.
-  Only an explicit UTC/GMT/Z marker or a numeric offset
-  produces a timezone-aware value, because abbreviations
-  such as CET are commonly used for local wall-clock time
-  even during daylight saving time.
+- Time zones: explicit unambiguous standard/daylight labels use configured
+  offsets. Ambiguous labels remain unresolved. No zone is inferred from
+  the document language or location.
 """
 
 import re
@@ -203,6 +201,7 @@ class TemporalParser:
         *,
         dayfirst: bool = True,
         month_names: dict[str, int] | None = None,
+        timezone_offsets: dict[str, timedelta] | None = None,
     ):
         """
         dayfirst:
@@ -218,6 +217,13 @@ class TemporalParser:
         """
 
         self.dayfirst = dayfirst
+        # Interpret explicit unambiguous European standard/daylight labels
+        # literally. Never infer a zone from a document's language or location.
+        self.timezone_offsets = {label: timedelta(0) for label in _UTC_LABELS}
+        self.timezone_offsets.update(CET=timedelta(hours=1), MEZ=timedelta(hours=1),
+                                     CEST=timedelta(hours=2), MESZ=timedelta(hours=2))
+        if timezone_offsets is not None:
+            self.timezone_offsets.update(timezone_offsets)
 
         names = _default_month_names()
 
@@ -818,11 +824,7 @@ class TemporalParser:
 
         return TimezoneMatch(
             label=label,
-            offset=(
-                timedelta(0)
-                if label in _UTC_LABELS
-                else None
-            ),
+            offset=self.timezone_offsets.get(label),
         )
 
     # -----------------------------------------------------

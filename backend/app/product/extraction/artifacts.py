@@ -75,6 +75,11 @@ artifact_id
     gives one (e.g. a form number). Never a requirement,
     clause, section, page or paragraph number. Else null.
 
+identity_anchor
+    Exact quotation that associates the artifact identifier with its name.
+    This can be a heading or table row different from the delivery sentence.
+    Null if no identifier is established.
+
 source_requirement_id
     The identifier of the requirement/clause that demands
     the artifact, when explicitly present. Else null.
@@ -95,6 +100,7 @@ delivery_stage
     post_award                  after award / during the
                                 contract
     on_request                  only when requested
+    unspecified                 timing is not established by the source
 
 requirement_type
     required, optional or conditional.
@@ -108,6 +114,10 @@ evidence_anchor
     artifact must or may be provided (or the table row
     listing it). Copy it character for character.
 
+signature_anchor
+    Exact source quote explicitly requiring this artifact to be signed.
+    Otherwise null. Do not assume every form needs a signature.
+
 Rules:
 
 1. Extract only candidates supported by the source text.
@@ -115,6 +125,12 @@ Rules:
 3. When one statement covers several identified
    artifacts, return one candidate per artifact.
 4. Return each artifact once per statement.
+5. name is a concise noun phrase naming the deliverable, never the whole
+   obligation sentence. A duty to name a person or subcontractor is not a
+   document unless the source explicitly requests a separate list/form.
+6. An appendix inventory lists documents supplied by the authority. Do not
+   treat specifications, sample APIs or contract terms as bidder submissions
+   unless the source explicitly requires bidders to return/complete them.
 
 If no possible artifact exists return:
 
@@ -170,6 +186,13 @@ Reject candidates that are merely:
 - headings, captions or labels
 - contractual obligations
 - facts or values
+- authority-provided appendices without an explicit bidder return duty
+
+An artifact identifier alone does not make something a form. Only classify
+as form/questionnaire when the bidder must complete or return that template.
+Correct sentence-length names to the actual deliverable's noun phrase.
+Keep operational reports, acceptance records and plans after award at
+post_award; do not assume they must accompany the bid.
 
 Concepts such as documentation, proof, reporting,
 recording, support, demonstration or availability do not

@@ -31,6 +31,7 @@ DeliveryStage = Literal[
     "conditional_bid_submission",
     "post_award",
     "on_request",
+    "unspecified",
 ]
 
 
@@ -42,6 +43,8 @@ ArtifactRequirementType = Literal[
 
 
 class RawArtifact(BaseModel):
+    identity_anchor: str | None = None
+    signature_anchor: str | None = None
     artifact_id: str | None = None
 
     source_requirement_id: str | None = None
@@ -92,6 +95,13 @@ class ArtifactDecisionBatch(BaseModel):
 
 
 class RequiredArtifact(BaseModel):
+    fields_required: list[str] = Field(default_factory=list)
+    review_note: str = ""
+    alternative_group: str | None = None
+    alternative_quote: str | None = None
+    signature_sources: list[SourceReference] = Field(default_factory=list)
+    decision_sources: list[SourceReference] = Field(default_factory=list)
+    signature_required: bool = False
     artifact_id: str | None = None
 
     source_requirement_id: str | None = None

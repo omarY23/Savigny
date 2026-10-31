@@ -56,7 +56,11 @@ export interface RequirementCheck {
   evidence: CheckEvidence[];
 }
 
+export const REQUIREMENT_SCOPES = ["bid_submission", "eligibility", "solution", "contract_delivery", "unspecified"] as const;
+export type RequirementScope = (typeof REQUIREMENT_SCOPES)[number];
+
 export interface Requirement {
+  scope: RequirementScope;
   id: number;
   external_id: string;
   category: string;
@@ -86,6 +90,10 @@ export interface RequirementUpdate {
 }
 
 export interface RequiredDocument {
+  delivery_stage: string;
+  condition: string;
+  alternatives: string[];
+  sources: RequirementSource[];
   id: number;
   name: string;
   source_section: string;
@@ -96,6 +104,9 @@ export interface RequiredDocument {
 }
 
 export interface TenderForm {
+  delivery_stage: string;
+  condition: string;
+  signature_sources: RequirementSource[];
   id: number;
   name: string;
   form_id: string;
@@ -108,6 +119,11 @@ export interface TenderForm {
 }
 
 export interface TenderDeadline {
+  relative_to?: string | null;
+  offset_value?: number | null;
+  offset_unit?: string | null;
+  offset_direction?: string | null;
+  has_time?: boolean;
   id: number;
   kind: string;
   label: string;
@@ -119,7 +135,7 @@ export interface TenderDeadline {
   source_section: string;
 }
 
-export type AnalysisStatus = "pending" | "running" | "done" | "failed";
+export type AnalysisStatus = "ready" | "pending" | "running" | "done" | "failed";
 
 export interface TenderDocument {
   id: number;
@@ -128,6 +144,7 @@ export interface TenderDocument {
   analysis_status: AnalysisStatus;
   analysis_done: number;
   analysis_total: number;
+  analysis_detail?: { phase?: string; provider?: string; retry_at?: string };
   analysis_error: string;
   analyzed_at: string | null;
 }
@@ -137,6 +154,7 @@ export interface BidAnalysisRun {
   status: AnalysisStatus;
   progress_done: number;
   progress_total: number;
+  analysis_detail?: { phase?: string; provider?: string; retry_at?: string };
   error: string;
   created_at: string;
 }

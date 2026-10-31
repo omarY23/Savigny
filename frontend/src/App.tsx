@@ -18,7 +18,7 @@ import { Requirements } from "./pages/Requirements";
 import { Submission } from "./pages/Submission";
 import { VIEWS, type Tender, type TenderInput, type View, type Workspace } from "./types";
 
-const TENDER_KEY = "bidready.tender";
+const TENDER_KEY = "lincoln.tender";
 const POLL_MS = 3000;
 
 function readStoredTenderId(): number | null {

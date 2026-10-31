@@ -5,7 +5,7 @@ import { api } from "../api";
 import { useToast } from "../components/Toast";
 import { EmptyState, PageHeader, StatusBadge, stagger } from "../components/ui";
 import { useI18n } from "../i18n";
-import { CHECK_STATUSES, WORK_STATUSES, type CheckStatus, type Requirement, type RequirementUpdate, type WorkStatus } from "../types";
+import { CHECK_STATUSES, WORK_STATUSES, REQUIREMENT_SCOPES, type CheckStatus, type Requirement, type RequirementUpdate, type WorkStatus } from "../types";
 import type { PageProps } from "./types";
 
 type StatusFilter = "ALL" | CheckStatus;
@@ -18,6 +18,7 @@ export function Requirements({ workspace, refresh, openRequirement }: PageProps)
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("ALL");
   const [category, setCategory] = useState("ALL");
+  const [scope, setScope] = useState("ALL");
   const [rowState, setRowState] = useState<RowState>(null);
 
   const requirements = workspace.requirements;
@@ -40,11 +41,12 @@ export function Requirements({ workspace, refresh, openRequirement }: PageProps)
     return requirements.filter((item) => {
       if (status !== "ALL" && item.check_status !== status) return false;
       if (category !== "ALL" && item.category !== category) return false;
+      if (scope !== "ALL" && (item.scope || "unspecified") !== scope) return false;
       if (!needle) return true;
       return [item.external_id, item.text, item.owner, item.category]
         .some((value) => value.toLocaleLowerCase().includes(needle));
     });
-  }, [requirements, query, status, category]);
+  }, [requirements, query, status, category, scope]);
 
   async function save(item: Requirement, payload: RequirementUpdate) {
     setRowState({ id: item.id, state: "saving" });
@@ -103,6 +105,16 @@ export function Requirements({ workspace, refresh, openRequirement }: PageProps)
           {categories.map((value) => (
             <option key={value} value={value}>
               {tx(`category.${value}`, value)}
+            </option>
+          ))}
+        </select>
+
+        <select className="select-compact" value={scope}
+          onChange={(event) => setScope(event.target.value)} aria-label={t("requirements.allScopes")}>
+          <option value="ALL">{t("requirements.allScopes")}</option>
+          {REQUIREMENT_SCOPES.map((value) => (
+            <option key={value} value={value}>
+              {tx(`scope.${value}`, value)} ({requirements.filter((item) => (item.scope || "unspecified") === value).length})
             </option>
           ))}
         </select>
@@ -176,6 +188,7 @@ function RequirementRow({
         <div className="req-id">
           <span className="mono">{item.external_id}</span>
           <span className="chip">{tx(`category.${item.category}`, item.category)}</span>
+          <span className="chip">{tx(`scope.${item.scope || "unspecified"}`, item.scope || "unspecified")}</span>
           {item.mandatory && <span className="chip chip-danger">{t("common.mandatory")}</span>}
         </div>
         <p>{item.text}</p>

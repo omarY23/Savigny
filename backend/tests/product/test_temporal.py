@@ -108,10 +108,9 @@ def test_date_time_and_zone_label(parser) -> None:
         "15.10.2026, 12:00 Uhr CET",
     ) == [time(12, 0)]
 
-    # Abbreviation is recorded, but not turned into a
-    # fixed offset (CET is often used for local time).
+    # An explicitly supplied standard-time label is interpreted literally.
     assert scan.timezone.label == "CET"
-    assert scan.timezone.offset is None
+    assert scan.timezone.offset == timedelta(hours=1)
 
 
 @pytest.mark.parametrize(

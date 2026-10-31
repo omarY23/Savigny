@@ -1,6 +1,7 @@
 # app/api/routes/dependencies.py
 
 from functools import lru_cache
+from app.documents.chunking.pages import PageContextChunker
 
 from app.core.config import settings
 
@@ -123,7 +124,7 @@ def get_tender_analyzer() -> TenderAnalyzer:
         ),
         allow_external=settings.llm_allow_external,
         chunker=(
-            get_structural_chunker()
+            PageContextChunker()
         ),
         decompose=False,
     )

@@ -6,12 +6,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 from sqlalchemy import update
 
-from .database import Base, SessionLocal, engine
+from .database import Base, SessionLocal, engine, migrate_schema
 from .models import ComplianceRun, TenderDocument
 from .routers import integrations, tenders
 
 Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
 Base.metadata.create_all(bind=engine)
+migrate_schema()
 
 # Analyses run in-process; any still marked running did not survive the
 # restart and can be retried from the UI.

@@ -61,6 +61,26 @@ class PyMuPDFParser:
                     )
                 )
 
+                # Preserve detected table rows and columns as a single source
+                # unit instead of treating each column as unrelated paragraphs.
+                tables = list(page.find_tables().tables)
+                entries = []
+                for table in tables:
+                    rows = table.extract()
+                    text = "\n".join(" | ".join((cell or "").strip() for cell in row) for row in rows)
+                    if text.strip():
+                        entries.append((*table.bbox, text, "table", {"rows": rows}))
+                for raw in raw_blocks:
+                    if len(raw) < 5 or not str(raw[4]).strip():
+                        continue
+                    rect = pymupdf.Rect(raw[:4])
+                    # Remove only fully enclosed text blocks. Mixed blocks are
+                    # retained, so detecting a table cannot lose nearby prose.
+                    if any(pymupdf.Rect(table.bbox).contains(rect) for table in tables):
+                        continue
+                    entries.append((*raw[:4], raw[4], "paragraph", {}))
+                raw_blocks = sorted(entries, key=lambda entry: (entry[1], entry[0]))
+
                 for block_index, raw in enumerate(
                     raw_blocks,
                     start=1,
@@ -99,12 +119,11 @@ class PyMuPDFParser:
                         DocumentBlock(
                             id=block_id,
                             page=page_number,
-                            block_type=(
-                                "paragraph"
-                            ),
+                            block_type=raw[5],
                             text=text,
                             bbox=bbox,
                             metadata={
+                                **raw[6],
                                 "parser": (
                                     self.parser_name
                                 ),

@@ -52,6 +52,9 @@ export const api = {
 
   workspace: (tenderId: number) => request<Workspace>(`/tenders/${tenderId}/workspace`),
 
+  resetAnalysis: (tenderId: number) => request<Workspace>(`/tenders/${tenderId}/reset-analysis`, { method: "POST" }),
+  analysisReportUrl: (tenderId: number) => `${API_URL}/tenders/${tenderId}/report.md`,
+
   updateRequirement: (tenderId: number, requirementId: number, payload: RequirementUpdate) =>
     request<Requirement>(`/tenders/${tenderId}/requirements/${requirementId}`, json("PATCH", payload)),
 

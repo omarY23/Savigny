@@ -1,6 +1,7 @@
 # app/core/config.py
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field
 
 
 class Settings(BaseSettings):
@@ -61,6 +62,13 @@ class Settings(BaseSettings):
 
     # Total time one request may wait on rate limits (HTTP 429).
     external_rate_limit_wait_seconds: float = 300.0
+    # Local conservative pacing, independent of provider quota enforcement.
+    # Zero disables each control. Per-run cap uses estimated input + max output.
+    external_tokens_per_minute: int = Field(default=0, ge=0)
+    external_min_request_interval_seconds: float = Field(default=0.0, ge=0)
+    external_run_token_budget: int = Field(default=0, ge=0)
+    external_connect_retries: int = Field(default=3, ge=0, le=10)
+    external_connect_retry_delay_seconds: float = Field(default=1.0, ge=0, le=60)
 
     llm_allow_external: bool = False
     llm_external_max_sensitivity: str = "public"
@@ -106,7 +114,7 @@ class Settings(BaseSettings):
     # Increment this whenever parsing behavior changes
     # significantly so stale parsed documents are not reused.
     # v2: Docling blocks carry real page provenance.
-    document_parser_version: str = "2"
+    document_parser_version: str = "3"
 
     # Native PDF inspection
     document_min_native_chars_per_page: int = 80

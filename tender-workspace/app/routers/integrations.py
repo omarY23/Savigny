@@ -9,7 +9,7 @@ from ..models import (
     Tender,
 )
 from ..schemas import CompliancePayload, ExtractionPayload, FieldExtractionPayload
-from ..services import apply_compliance, apply_extraction
+from ..services import apply_compliance, apply_extraction, capture_workspace_report
 
 router = APIRouter(prefix="/integrations/person1", tags=["person-1-integration"])
 
@@ -63,6 +63,7 @@ def ingest_fields(payload: FieldExtractionPayload, db: Session = Depends(get_db)
         )
         created += 1
     db.commit()
+    capture_workspace_report(db, payload.tender_id, event="field-extraction")
     return {
         "tender_id": payload.tender_id,
         "fields_created": created,

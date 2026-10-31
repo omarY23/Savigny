@@ -13,7 +13,7 @@ interface Props {
 }
 
 export function RequirementDrawer({ requirement, onClose, onSave }: Props) {
-  const { t } = useI18n();
+  const { t, tx } = useI18n();
   const [dueDate, setDueDate] = useState("");
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
@@ -63,7 +63,8 @@ export function RequirementDrawer({ requirement, onClose, onSave }: Props) {
       title={<span className="mono">{requirement.external_id}</span>}
     >
       <div className="drawer-meta">
-        <span className="chip">{requirement.category}</span>
+        <span className="chip">{tx(`category.${requirement.category}`, requirement.category)}</span>
+        <span className="chip">{tx(`scope.${requirement.scope || "unspecified"}`, requirement.scope || "unspecified")}</span>
         {requirement.mandatory && <span className="chip chip-danger">{t("common.mandatory")}</span>}
       </div>
 

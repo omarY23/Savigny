@@ -236,6 +236,9 @@ class RequirementDeduplicator:
             incoming.sources,
         )
 
+        if target.scope == "unspecified":
+            target.scope = incoming.scope
+
         if (
             not target.requirement_id
             and incoming.requirement_id

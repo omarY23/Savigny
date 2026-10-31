@@ -87,11 +87,11 @@ def test_absolute_date_time_is_parsed_and_grounded() -> None:
     [deadline] = _extract(_raw())
 
     assert deadline.parsed_ok
-    assert deadline.date == datetime(2026, 10, 15, 12, 0)
+    assert deadline.date == datetime(2026, 10, 15, 12, 0, tzinfo=timezone(timedelta(hours=1)))
     assert deadline.has_time is True
     assert deadline.timezone == "CET"
-    # Local wall-clock time: no invented fixed offset.
-    assert deadline.date.tzinfo is None
+    # Explicit CET supplies its standard UTC offset.
+    assert deadline.date.utcoffset() == timedelta(hours=1)
 
     assert deadline.page == 1
     assert deadline.block_ids == ["p1-b1"]
@@ -387,7 +387,7 @@ def test_date_only_mention_merges_and_keeps_the_time() -> None:
     [merged] = _dedupe(date_only, with_time)
 
     assert merged.has_time is True
-    assert merged.date == datetime(2026, 10, 15, 12, 0)
+    assert merged.date == datetime(2026, 10, 15, 12, 0, tzinfo=timezone(timedelta(hours=1)))
     assert len(merged.sources) == 2
 
 

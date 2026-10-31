@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import logging
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
 from .schemas import CompliancePayload, ExtractionPayload
+from .reports import write_workspace_report
 from .models import (
     BidDocument,
     CheckEvidence,
@@ -131,13 +133,36 @@ def apply_extraction(db: Session, payload: ExtractionPayload) -> dict:
             select(RequiredDocument).where(RequiredDocument.tender_id == payload.tender_id)
         ).all()
     }
+    # Refresh this document's checklist without erasing another PDF's items.
+    # Legacy rows can be attributed only if all known requirement provenance
+    # points to this one source. Preserve any attached file and user notes.
+    prior_sources = {item.source_document for item in existing_requirements if item.source_document}
+    incoming_names = {item.name for item in payload.required_documents}
+    if payload.source_document:
+        for name, document in list(known_documents.items()):
+            owned = document.source_document == payload.source_document
+            legacy = not document.source_document and prior_sources == {payload.source_document}
+            if (owned or legacy) and name not in incoming_names and not document.uploaded_filename and not document.note:
+                db.delete(document)
+                del known_documents[name]
     for incoming in payload.required_documents:
         document = known_documents.get(incoming.name)
         if document is None:
-            db.add(RequiredDocument(tender_id=payload.tender_id, **incoming.model_dump()))
+            data = incoming.model_dump()
+            data["sources"] = [source.model_dump() for source in incoming.sources]
+            db.add(RequiredDocument(tender_id=payload.tender_id, source_document=payload.source_document, **data))
         else:
             document.source_section = incoming.source_section
             document.mandatory = incoming.mandatory
+            document.source_document = payload.source_document
+            document.delivery_stage = incoming.delivery_stage
+            document.condition = incoming.condition
+            document.alternatives = incoming.alternatives
+            document.sources = [source.model_dump() for source in incoming.sources]
+            if document.status in {CheckStatus.MISSING, CheckStatus.REVIEW} and not document.uploaded_filename:
+                document.status = incoming.status
+            if not document.note:
+                document.note = incoming.note
 
     db.execute(delete(TenderDeadline).where(TenderDeadline.tender_id == payload.tender_id))
     for incoming in payload.deadlines:
@@ -148,6 +173,7 @@ def apply_extraction(db: Session, payload: ExtractionPayload) -> dict:
         db.add(TenderForm(tender_id=payload.tender_id, **incoming.model_dump()))
 
     db.commit()
+    capture_workspace_report(db, payload.tender_id, event="extraction")
     return {
         "tender_id": payload.tender_id,
         "requirements_received": len(payload.requirements),
@@ -185,7 +211,54 @@ def apply_compliance(db: Session, payload: CompliancePayload) -> dict:
                 db.add(CheckEvidence(requirement_check_id=new_check.id, **evidence.model_dump()))
         updated += 1
     db.commit()
+    capture_workspace_report(db, payload.tender_id, event="compliance")
     return {"tender_id": payload.tender_id, "updated": updated, "unknown_requirement_ids": missing_ids}
+
+
+def capture_workspace_report(db: Session, tender_id: int, *, event: str) -> None:
+    """A logging failure must not turn a successful analysis into a failed job."""
+    try:
+        db.expire_all()
+        workspace = load_workspace(db, tender_id)
+        if workspace is not None:
+            write_workspace_report(workspace, event=event)
+    except Exception:
+        logging.getLogger(__name__).exception("Could not save analysis report for tender %s", tender_id)
+
+
+def reset_extracted_data(db: Session, tender_id: int) -> dict:
+    tender = db.get(Tender, tender_id)
+    if tender is None:
+        raise LookupError("Tender not found")
+    if any(item.analysis_status in {"pending", "running"} for item in tender.tender_documents) or any(
+        item.status in {"pending", "running"} for item in tender.compliance_runs
+    ):
+        raise ValueError("Wait for running analyses to finish before resetting")
+
+    # Require a successful backup before clearing derived results and edits.
+    write_workspace_report(load_workspace(db, tender_id), event="before-reset")
+    for issue in tender.issues:
+        issue.requirement_id = None
+    for task in tender.tasks:
+        task.requirement_id = None
+    db.flush()
+    tender.requirements.clear()
+    tender.required_documents.clear()
+    tender.deadlines.clear()
+    tender.forms.clear()
+    tender.compliance_runs.clear()
+    for document in tender.bid_documents:
+        document.extracted_fields.clear()
+        document.processing_status = "UPLOADED"
+    for document in tender.tender_documents:
+        document.analysis_status = "ready"
+        document.analysis_done = document.analysis_total = 0
+        document.analysis_error = ""
+        document.analyzed_at = None
+    db.commit()
+    db.expire_all()
+    capture_workspace_report(db, tender_id, event="reset")
+    return load_workspace(db, tender_id)
 
 
 def latest_bid_analysis(db: Session, tender_id: int) -> dict | None:
@@ -205,13 +278,18 @@ def calculate_readiness(
 ) -> int:
     mandatory = [item for item in requirements if item.mandatory]
     requirement_points = sum(item.check_status == CheckStatus.PASS for item in mandatory)
-    document_points = sum(item.status == CheckStatus.PASS for item in required_documents if item.mandatory)
-    total = len(mandatory) + sum(item.mandatory for item in required_documents)
+    document_points = sum(item.status == CheckStatus.PASS for item in required_documents if required_for_bid(item))
+    total = len(mandatory) + sum(required_for_bid(item) for item in required_documents)
     if total == 0:
         return 0
     raw = round(100 * (requirement_points + document_points) / total)
     issue_penalty = min(open_issue_count * 2, 10)
     return max(0, raw - issue_penalty)
+
+
+def required_for_bid(item) -> bool:
+    return (item.mandatory and getattr(item, "delivery_stage", "bid_submission") == "bid_submission"
+            and not getattr(item, "condition", ""))
 
 
 def build_submission(
@@ -230,9 +308,9 @@ def build_submission(
             warnings.append(entry)
     for item in documents:
         entry = {"id": f"DOC-{item.id}", "message": f"{item.name}: {item.note or item.status.value}", "source": item.source_section}
-        if item.mandatory and item.status in (CheckStatus.MISSING, CheckStatus.FAIL):
+        if required_for_bid(item) and item.status in (CheckStatus.MISSING, CheckStatus.FAIL):
             blockers.append(entry)
-        elif item.status == CheckStatus.REVIEW:
+        elif item.status == CheckStatus.REVIEW or getattr(item, "delivery_stage", "") == "unspecified" or getattr(item, "condition", ""):
             warnings.append(entry)
     for item in issues:
         if item.status == IssueStatus.OPEN:

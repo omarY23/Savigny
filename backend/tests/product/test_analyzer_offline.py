@@ -130,6 +130,7 @@ class FakeRouter:
 def _analyze(**kwargs):
     router = FakeRouter()
     analyzer = TenderAnalyzer(
+        reconcile=False,
         llm_router=router,
         # One chunk per page.
         chunker=StructuralChunker(

@@ -113,9 +113,11 @@ def normalize_artifact(
         raw.source_requirement_id
     )
 
+    identity = ground(raw.identity_anchor, chunk)
+    identity_text = identity.text if identity else evidence.text
     if not identifier_in_text(
         artifact_id,
-        evidence.text,
+        identity_text,
     ):
         artifact_id = None
 
@@ -141,7 +143,10 @@ def normalize_artifact(
         else None
     )
 
+    signature = ground(raw.signature_anchor, chunk, within=evidence.span)
     return RequiredArtifact(
+        signature_required=bool(signature),
+        signature_sources=[signature.source] if signature else [],
         artifact_id=artifact_id,
         source_requirement_id=(
             source_requirement_id

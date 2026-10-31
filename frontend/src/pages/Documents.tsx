@@ -3,6 +3,7 @@ import { useRef, useState, type DragEvent, type FormEvent } from "react";
 
 import { api } from "../api";
 import { BidAnalysisStatus, TenderDocumentsPanel } from "../components/TenderDocuments";
+import { AnalysisControls } from "../components/AnalysisControls";
 import { useToast } from "../components/Toast";
 import { EmptyState, Panel, PageHeader, StatusBadge, stagger } from "../components/ui";
 import { useI18n } from "../i18n";
@@ -53,6 +54,8 @@ export function Documents({ workspace, refresh }: PageProps) {
   return (
     <>
       <PageHeader eyebrow={t("documents.eyebrow")} title={t("documents.title")} lead={t("documents.lead")} />
+
+      <AnalysisControls workspace={workspace} refresh={refresh} />
 
       <TenderDocumentsPanel workspace={workspace} refresh={refresh} />
 
@@ -138,6 +141,9 @@ export function Documents({ workspace, refresh }: PageProps) {
               <div className="doc-row reveal-row" role="row" key={item.id} style={stagger(index)}>
                 <div role="cell" className="doc-name">
                   <strong>{item.name}</strong>
+                  {(item.alternatives?.length ?? 0) > 1 && <small>{t("documents.oneOf")}</small>}
+                  {item.condition && <small>{t("documents.appliesWhen", { condition: item.condition })}</small>}
+                  {item.delivery_stage === "unspecified" && <small>{t("documents.timingReview")}</small>}
                   {item.mandatory && <span className="chip chip-danger">{t("common.mandatory")}</span>}
                 </div>
                 <span role="cell" className="muted">
@@ -189,6 +195,9 @@ export function Documents({ workspace, refresh }: PageProps) {
                       </span>
                     )}
                     {form.note && <small className="muted">{form.note}</small>}
+                    {form.condition && form.condition !== form.note && <small>{t("documents.appliesWhen", { condition: form.condition })}</small>}
+                    {form.delivery_stage === "unspecified" && <small>{t("documents.timingReview")}</small>}
+                    {form.signature_sources?.map((source, index) => <small key={index}>{source.quote}</small>)}
                   </div>
                 </li>
               ))}

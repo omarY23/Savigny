@@ -9,7 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
  */
 
 const de = {
-  "app.name": "BidReady",
+  "app.name": "Lincoln",
   "app.prototype": "Prototyp · v0.1",
 
   "nav.overview": "Übersicht",
@@ -91,10 +91,16 @@ const de = {
 
   "requirements.eyebrow": "Arbeitspaket",
   "requirements.title": "Anforderungen",
-  "requirements.lead": "Jede Pflicht der Ausschreibung zuweisen, verfolgen und prüfen.",
+  "requirements.lead": "Angebotsabgabe, Eignung, Lösungsanforderungen und Vertragserfüllung getrennt prüfen und verfolgen.",
   "requirements.search": "ID, Text oder Person suchen",
   "requirements.all": "Alle",
   "requirements.allCategories": "Alle Kategorien",
+  "requirements.allScopes": "Alle Anforderungsarten",
+  "scope.bid_submission": "Angebotsabgabe",
+  "scope.eligibility": "Eignung des Bieters",
+  "scope.solution": "Anforderungen an die Lösung",
+  "scope.contract_delivery": "Vertragserfüllung",
+  "scope.unspecified": "Zuordnung offen",
   "requirements.shown": "{n} von {total}",
   "requirements.col.requirement": "Anforderung",
   "requirements.col.compliance": "Prüfung",
@@ -122,7 +128,10 @@ const de = {
   "documents.type.Reference projects": "Referenzprojekte",
   "documents.type.Declaration form": "Eigenerklärung",
   "documents.type.Pricing": "Preisblatt",
-  "documents.required": "Pflichtunterlagen",
+  "documents.required": "Unterlagen zur Angebotsabgabe",
+  "documents.oneOf": "Eine der genannten Alternativen genügt.",
+  "documents.appliesWhen": "Gilt unter folgender Bedingung: {condition}",
+  "documents.timingReview": "Abgabezeitpunkt unklar – bitte prüfen.",
   "documents.col.item": "Unterlage",
   "documents.col.source": "Fundstelle",
   "documents.col.file": "Datei",
@@ -233,6 +242,14 @@ const de = {
   "create.done": "Ausschreibung angelegt",
 
   "analysis.title": "Vergabeunterlagen",
+  "analysis.reviewTitle": "Analyse verwalten",
+  "analysis.downloadReport": "Analysebericht herunterladen",
+  "analysis.reportHint": "Alle extrahierten Daten und Quellen zur Prüfung herunterladen. Nach jeder Analyse wird automatisch ein Bericht gespeichert.",
+  "analysis.reset": "Extrahierte Daten zurücksetzen",
+  "analysis.resetConfirm": "Anforderungen einschließlich Zuweisungen und Kommentaren, extrahierte Unterlagen, Formblätter, Fristen und Prüfergebnisse dieser Ausschreibung werden gelöscht. Die hochgeladenen PDFs, Aufgaben und Rückfragen bleiben erhalten; Verknüpfungen zu Anforderungen werden entfernt. Vorher wird ein Analysebericht gespeichert. Danach beim Ausschreibungs-PDF auf Erneut analysieren klicken.",
+  "analysis.resetDone": "Extrahierte Daten zurückgesetzt. Beim Ausschreibungs-PDF auf Erneut analysieren klicken.",
+  "analysis.status.ready": "Bereit zur Analyse",
+  "analysis.bannerReady": "Die Analyse wurde zurückgesetzt. Unter Unterlagen beim Ausschreibungs-PDF auf Erneut analysieren klicken.",
   "analysis.upload": "Ausschreibungs-PDF hochladen",
   "analysis.hint": "Anforderungen, Fristen und Formblätter werden automatisch aus dem PDF extrahiert.",
   "analysis.status.pending": "In Warteschlange",
@@ -244,6 +261,9 @@ const de = {
   "analysis.started": "Analyse gestartet: {name}",
   "analysis.empty": "Noch keine Vergabeunterlagen hochgeladen.",
   "analysis.bannerEmpty": "Laden Sie die Vergabeunterlagen hoch, um Anforderungen, Fristen und Formblätter zu extrahieren.",
+  "analysis.connectionRetry": "Verbindung zu {provider} fehlgeschlagen. Neuer Versuch in {seconds} s.",
+  "analysis.pacing": "Tokenverbrauch wird begrenzt. N?chste Anfrage in {seconds} s.",
+  "analysis.rateLimited": "Warten auf {provider}: Anfragelimit erreicht. Neuer Versuch in {seconds} s.",
   "analysis.bannerRunning": "Vergabeunterlagen werden analysiert – die Ergebnisse erscheinen automatisch.",
   "analysis.bannerFailed": "Analyse fehlgeschlagen: {error}",
   "analysis.done": "Analyse abgeschlossen",
@@ -251,7 +271,7 @@ const de = {
 
   "create.file": "Vergabeunterlagen (PDF)",
   "create.fileHint": "Optional – wird nach dem Anlegen automatisch analysiert.",
-  "onboarding.title": "Willkommen bei BidReady",
+  "onboarding.title": "Willkommen bei Lincoln",
   "onboarding.lead": "Legen Sie eine Ausschreibung an und laden Sie die Vergabeunterlagen hoch – Anforderungen, Fristen und Formblätter werden daraus extrahiert.",
 
   "deadlines.relative": "Relative Fristen",
@@ -279,7 +299,7 @@ const de = {
 export type MessageKey = keyof typeof de;
 
 const en: Record<MessageKey, string> = {
-  "app.name": "BidReady",
+  "app.name": "Lincoln",
   "app.prototype": "Prototype · v0.1",
 
   "nav.overview": "Overview",
@@ -361,10 +381,16 @@ const en: Record<MessageKey, string> = {
 
   "requirements.eyebrow": "Work package",
   "requirements.title": "Requirements",
-  "requirements.lead": "Assign, track, and review every tender obligation.",
+  "requirements.lead": "Review bid submission, bidder eligibility, solution capabilities and contract delivery separately.",
   "requirements.search": "Search ID, text or owner",
   "requirements.all": "All",
   "requirements.allCategories": "All categories",
+  "requirements.allScopes": "All requirement purposes",
+  "scope.bid_submission": "Bid submission",
+  "scope.eligibility": "Bidder eligibility",
+  "scope.solution": "Solution capabilities",
+  "scope.contract_delivery": "Contract delivery",
+  "scope.unspecified": "Needs classification",
   "requirements.shown": "{n} of {total}",
   "requirements.col.requirement": "Requirement",
   "requirements.col.compliance": "Compliance",
@@ -392,7 +418,10 @@ const en: Record<MessageKey, string> = {
   "documents.type.Reference projects": "Reference projects",
   "documents.type.Declaration form": "Declaration form",
   "documents.type.Pricing": "Pricing",
-  "documents.required": "Required documents",
+  "documents.required": "Bid submission documents",
+  "documents.oneOf": "Provide one of these alternatives.",
+  "documents.appliesWhen": "Applies when: {condition}",
+  "documents.timingReview": "Submission timing is unclear — review required.",
   "documents.col.item": "Required item",
   "documents.col.source": "Tender source",
   "documents.col.file": "Uploaded file",
@@ -503,6 +532,14 @@ const en: Record<MessageKey, string> = {
   "create.done": "Tender created",
 
   "analysis.title": "Tender documents",
+  "analysis.reviewTitle": "Manage analysis",
+  "analysis.downloadReport": "Download analysis report",
+  "analysis.reportHint": "Download all extracted records and source evidence for review. A report is also saved automatically after each analysis.",
+  "analysis.reset": "Reset extracted data",
+  "analysis.resetConfirm": "This clears this tender's requirements (including assignments and comments), extracted document checklist, forms, deadlines and analysis results. Uploaded PDFs, tasks and clarification questions are kept; links to cleared requirements are removed. An analysis report is saved first. Afterwards, click Analyse again beside the tender PDF.",
+  "analysis.resetDone": "Extracted data reset. Click Analyse again beside the tender PDF.",
+  "analysis.status.ready": "Ready to analyse",
+  "analysis.bannerReady": "Analysis has been reset. Go to Documents and click Analyse again beside the tender PDF.",
   "analysis.upload": "Upload tender PDF",
   "analysis.hint": "Requirements, deadlines and forms are extracted from the PDF automatically.",
   "analysis.status.pending": "Queued",
@@ -514,6 +551,9 @@ const en: Record<MessageKey, string> = {
   "analysis.started": "Analysis started: {name}",
   "analysis.empty": "No tender documents uploaded yet.",
   "analysis.bannerEmpty": "Upload the tender documents to extract requirements, deadlines and forms.",
+  "analysis.connectionRetry": "Connection to {provider} failed. Retrying in {seconds}s.",
+  "analysis.pacing": "Limiting token usage. Next request in {seconds}s.",
+  "analysis.rateLimited": "Waiting for {provider}: rate limit reached. Retrying in {seconds}s.",
   "analysis.bannerRunning": "Tender documents are being analysed – results appear automatically.",
   "analysis.bannerFailed": "Analysis failed: {error}",
   "analysis.done": "Analysis complete",
@@ -521,7 +561,7 @@ const en: Record<MessageKey, string> = {
 
   "create.file": "Tender document (PDF)",
   "create.fileHint": "Optional – analysed automatically after creation.",
-  "onboarding.title": "Welcome to BidReady",
+  "onboarding.title": "Welcome to Lincoln",
   "onboarding.lead": "Create a tender and upload its documents – requirements, deadlines and forms are extracted from them.",
 
   "deadlines.relative": "Relative deadlines",
@@ -552,7 +592,7 @@ const dictionaries: Record<Language, Record<MessageKey, string>> = { de, en };
 
 const LOCALES: Record<Language, string> = { de: "de-DE", en: "en-GB" };
 
-const STORAGE_KEY = "bidready.language";
+const STORAGE_KEY = "lincoln.language";
 
 export type Translate = (key: MessageKey, values?: Record<string, string | number>) => string;
 
